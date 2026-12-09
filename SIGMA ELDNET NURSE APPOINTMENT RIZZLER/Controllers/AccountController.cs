@@ -21,7 +21,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             if (model.Username == "user1")
             {
-                return RedirectToAction("User1Page");
+                return RedirectToAction("Admin");
             }
             else if (model.Username == "user2")
             {
@@ -37,7 +37,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                 return View(model);
             }
         }
-        public IActionResult User1Page()
+        public IActionResult Admin()
         {
             return View();
         }
