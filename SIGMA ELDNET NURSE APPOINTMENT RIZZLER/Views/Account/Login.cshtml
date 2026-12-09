@@ -1,0 +1,18 @@
+﻿@model SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models.LoginViewModel
+
+<h2>Clinic Login</h2>
+
+
+<img src="https://lh3.googleusercontent.com/UpdezQWrpbPAFeEWW8KcKDr9aVwRsZ_FHPy1HtUYcKHk8KdIIQ3iklOdIuOk93zGPexP90JzRbvwqahW" />
+
+<form asp-action="Login" method="post">
+    <div>
+        <label asp-for="Username"></label>
+        <input asp-for="Username" />
+    </div>
+    <div>
+        <label asp-for="Password"></label>
+        <input asp-for="Password" type="password" />
+    </div>
+    <button type="submit">Log In</button>
+    </form>
