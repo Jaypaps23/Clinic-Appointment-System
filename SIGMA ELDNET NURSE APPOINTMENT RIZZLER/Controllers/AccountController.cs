@@ -37,6 +37,11 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                 return View(model);
             }
         }
+        [HttpGet]
+        public IActionResult Logout()
+        { 
+            return RedirectToAction("Login");  
+        }
         public IActionResult Admin()
         {
             return View();

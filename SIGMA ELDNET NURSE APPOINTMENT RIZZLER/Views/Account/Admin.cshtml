@@ -255,6 +255,79 @@
             background-color: var(--gray);
             color: var(--white);
         }
+
+        .status-approved {
+            background-color: #dbeafe;
+            color: var(--dark-azure);
+        }
+
+        .status-completed {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .user-info {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .page-heading h2 {
+            font-size: 1.8rem;
+            color: var(--dark-azure);
+        }
+
+        .page-heading p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding: 1.5rem;
+        }
+
+            .quick-actions .btn-quick {
+                background-color: var(--white);
+                color: var(--black);
+                border: 1px solid #cbd5e1;
+                border-radius: 5px;
+                padding: 0.75rem;
+                font-weight: 700;
+                cursor: pointer;
+                text-align: center;
+                text-decoration: none;
+            }
+
+                .quick-actions .btn-quick:hover {
+                    background-color: var(--yellow);
+                    color: var(--dark-azure);
+                }
+
+
+        .logoutbtn {
+            width: 10%;
+            padding: 0.8rem;
+            background-color: var(--dark-azure);
+            color: var(--yellow);
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+            .logoutbtn:hover {
+                background-color: #09273e;
+            }
+
+            .logoutbtn:active {
+                transform: scale(0.99);
+            }
     </style>
 </head>
 <body>
@@ -266,11 +339,14 @@
         </div>
         <ul class="nav-links">
 
-            @*the fucking nav menu*@
+            @*the nav menu*@
             <li><a href="#" class="active">Dashboard</a></li>
             <li><a href="#">Appointments</a></li>                   @*APOINTMENT BUTTON*@
-            <li><a href="#">Nurses &amp; Staff</a></li>             @*SHAWTY nurse button*@
-            <li><a href="#">Patients</a></li>                       @*retard button*@
+            <li><a href="#">Staff</a></li>                          @*staff button*@
+            <li><a href="#">Patients</a></li>                       @*patients button*@
+            <li><a href="#">Doctors</a></li>                        @*doctor button*@
+            <li><a href="#">Consultation Records</a></li>
+            <li><a href="#">About / Contact</a></li>
             
         </ul>
         <a asp-controller="Account" asp-action="Login" class="logout-link">Log Out</a>
@@ -278,49 +354,102 @@
 
     <div class="main-wrapper">
         <header class="topbar">
-            <h1>Hello, Admin my name is knee grow</h1>
+            <h1>Hello, Admin</h1>
+            <span class="user-info">System Admin &middot; Admin</span>
             <span class="admin-badge">SAFE &bull; STABLE &bull; OFFICIAL</span>
+            
+            <a asp-action="Logout" type="submit" class="logoutbtn">Log out</a>
+            
         </header>
 
         <main class="content">
+            <div class="page-heading">
+                <h2>Dashboard</h2>
+                <p>Clinic overview</p>
+            </div>
             <section class="stats-grid">
-                <div class="stat-card">
-                    <h3>Today's Appointments</h3>
-                    <div class="number">@*appointments count*@</div>
-                </div>
-                <div class="stat-card accent-gray">
-                    <h3>Active Nurses</h3>
-                    <div class="number">@*Active Nurses count*@</div>
-                </div>
                 <div class="stat-card accent-yellow">
-                    <h3>Pending Approvals</h3>
+                    <h3>Pending Appointment</h3>
                     <div class="number"> @*pending approval count*@ </div>
                 </div>
-            </section>
-
-            <section class="panel">
-                <div class="panel-header">
-                    <h2>Recent Nurse Appointments</h2>
-
-                    @*new appoinment BUTTON*@
-                    <button type="button" class="btn-action">+ New Appointment</button>
-
-
+                <div class="stat-card">
+                    <h3>Total Patients</h3>
+                    <div class="number">5</div>
                 </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Patient Name</th>
-                            <th>Assigned Nurse</th>
-                            <th>Schedule</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @*people name goes here nigga!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!*@
-                    </tbody>
-                </table>
+                <div class="stat-card accent-gray">
+                    <h3>Active Doctors</h3>
+                    <div class="number">3</div>
+                </div>
+                <div class="stat-card accent-yellow">
+                    <h3>Consultation Records</h3>
+                    <div class="number">3</div>
+                </div>
             </section>
+            @*the table and quick action*@
+            <div style="display: grid; grid-template-columns: 3fr 1fr; gap: 1.5rem; align-items: start;">
+                <section class="panel">
+                    <div class="panel-header">
+                        <h2>Recent Nurse Appointments</h2>
+
+                        @*new appoinment BUTTON*@
+                        <button type="button" class="btn-action">+ New Appointment</button>
+
+
+                    </div>
+                
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Patient Name</th>
+                                <th>Assigned Nurse</th>
+                                <th>Doctor</th>
+                                <th>Schedule</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @*sample people*@
+                            <tr>
+                                <td>lexi lore</td>
+                                <td>&mdash;</td>
+                                <td>Dr. Allen</td>
+                                <td>2026-12-02</td>
+                                <td><span class="status-badge status-pending">Pending</span></td>
+                            </tr>
+                            <tr>
+                                <td>ivana alawi</td>
+                                <td>&mdash;</td>
+                                <td>Dr. Manubag</td>
+                                <td>2026-12-02</td>
+                                <td><span class="status-badge status-approved">Approved</span></td>
+                            </tr>
+                            <tr>
+                                <td>juan carlos</td>
+                                <td>&mdash;</td>
+                                <td>Dr. Mabanag</td>
+                                <td>2026-12-03</td>
+                                <td><span class="status-badge status-completed">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td>gattouz</td>
+                                <td>&mdash;</td>
+                                <td>Dr. Oten</td>
+                                <td>2026-12-04</td>
+                                <td><span class="status-badge status-cancelled">Cancelled</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+                <section class="panel">
+                    <div class="panel-header"><h2>Quick Actions</h2></div>
+                    <div class="quick-actions">
+                        <button type="button" class="btn-quick">Add Patient</button>
+                        <button type="button" class="btn-quick">Add Doctor</button>
+                        <button type="button" class="btn-quick">Add Staff</button>
+                        <button type="button" class="btn-quick">New Appointment</button>
+                    </div>
+                </section>
+            </div>
         </main>
     </div>
 
