@@ -1,18 +1,144 @@
 ﻿@model SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models.LoginViewModel
 
-<h2>Clinic Login</h2>
+<style>
+    :root {
+        --dark-azure: #0d3858;
+        --gray: #646060;
+        --yellow: #ffde59;
+        --black: #000000;
+    }
+
+    body {
+        background-image: linear-gradient(rgba(13, 56, 88, 0.55), rgba(13, 56, 88, 0.55));
+        background-color: #f4f6f8;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: var(--black);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+    }
+
+    .login-card {
+        background-color: #ffffff;
+        border-top: 6px solid var(--dark-azure);
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        padding: 2.5rem 2rem;
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .brand-header {
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .brand-title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--gray);
+        margin: 0;
+        text-transform: uppercase;
+        line-height: 1.2;
+    }
+
+    .brand-highlight {
+        display: block;
+        color: var(--yellow);
+        background-color: var(--dark-azure);
+        padding: 4px 10px;
+        border-radius: 4px;
+        margin-top: 6px;
+        letter-spacing: 1px;
+    }
+
+    .tagline {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--dark-azure);
+        letter-spacing: 3px;
+        margin-top: 10px;
+        text-transform: uppercase;
+    }
+
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+
+        .form-group label {
+            display: block;
+            font-weight: 700;
+            color: var(--gray);
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.7rem 0.85rem;
+            border: 2px solid var(--gray);
+            border-radius: 6px;
+            font-size: 1rem;
+            color: var(--black);
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+            .form-group input:focus {
+                outline: none;
+                border-color: var(--dark-azure);
+                box-shadow: 0 0 0 3px rgba(13, 56, 88, 0.15);
+            }
+
+    .btn-login {
+        width: 100%;
+        padding: 0.8rem;
+        background-color: var(--dark-azure);
+        color: var(--yellow);
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        cursor: pointer;
+        transition: background-color 0.2s, transform 0.1s;
+    }
+
+        .btn-login:hover {
+            background-color: #09273e;
+        }
+
+        .btn-login:active {
+            transform: scale(0.99);
+        }
+</style>
+@{
+    Layout = null;
+}
 
 
-<img src="https://lh3.googleusercontent.com/UpdezQWrpbPAFeEWW8KcKDr9aVwRsZ_FHPy1HtUYcKHk8KdIIQ3iklOdIuOk93zGPexP90JzRbvwqahW" />
 
-<form asp-action="Login" method="post">
-    <div>
-        <label asp-for="Username"></label>
-        <input asp-for="Username" />
+<div class="login-card">
+    <div class="brand-header">
+        <h2 class="brand-title">
+            Clinic Appointment
+            <span class="brand-highlight">Shenanigans</span>
+        </h2>
+        <div class="tagline">Safe &bull; Stable &bull; Official</div>
     </div>
-    <div>
-        <label asp-for="Password"></label>
-        <input asp-for="Password" type="password" />
-    </div>
-    <button type="submit">Log In</button>
+
+    <form asp-action="Login" method="post">
+        <div class="form-group">
+            <label asp-for="Username"></label>
+            <input asp-for="Username" placeholder="Enter your username" />
+        </div>
+        <div class="form-group">
+            <label asp-for="Password"></label>
+            <input asp-for="Password" type="password" placeholder="Enter your password" />
+        </div>
+        <button type="submit" class="btn-login">Log In</button>
     </form>
+</div>

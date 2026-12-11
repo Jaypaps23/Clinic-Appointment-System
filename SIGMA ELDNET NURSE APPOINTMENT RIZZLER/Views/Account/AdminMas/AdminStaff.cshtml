@@ -1,0 +1,43 @@
+﻿@{
+    Layout = "AdminMas/_AdminLayout";
+    ViewData["Title"] = "Staff";
+    ViewData["Active"] = "Staff";
+}
+
+<div class="page-heading">
+    <h2>Staff</h2>
+    <p>Manage clinic staff</p>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Staff List</h2>
+        <div class="panel-tools">
+            <input type="search" class="search-box" placeholder="Search..." />
+            <button type="button" class="btn-action" data-open>+ Add Staff</button>
+        </div>
+    </div>
+    <table>
+        <thead><tr><th>Name</th><th>Role</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="crudBody">
+            <tr><td data-f="name">Sample Nurse</td><td data-f="role">Nurse</td><td data-f="contact">0917-000-0001</td><td data-f="status"><span class="status-badge status-active">Active</span></td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
+            <tr><td data-f="name">Sample Receptionist</td><td data-f="role">Receptionist</td><td data-f="contact">0917-000-0002</td><td data-f="status"><span class="status-badge status-active">Active</span></td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
+        </tbody>
+    </table>
+</section>
+
+<div class="modal" data-title="Staff">
+    <div class="modal-box">
+        <h3></h3>
+        <form class="crud-form">
+            <div class="form-group"><label>Name</label><input type="text" name="name" required /></div>
+            <div class="form-group"><label>Role</label><select name="role" required><option>Nurse</option><option>Receptionist</option><option>Administrator</option></select></div>
+            <div class="form-group"><label>Contact</label><input type="tel" name="contact" required /></div>
+            <div class="form-group"><label>Status</label><select name="status" required><option>Active</option><option>Inactive</option></select></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" data-close>Cancel</button>
+                <button type="submit" class="btn-action">Save</button>
+            </div>
+        </form>
+    </div>
+</div>

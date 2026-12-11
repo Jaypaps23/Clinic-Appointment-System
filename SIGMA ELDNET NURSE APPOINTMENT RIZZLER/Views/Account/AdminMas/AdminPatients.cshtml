@@ -1,0 +1,44 @@
+﻿@{
+    Layout = "AdminMas/_AdminLayout";
+    ViewData["Title"] = "Patients";
+    ViewData["Active"] = "Patients";
+}
+
+<div class="page-heading">
+    <h2>Patients</h2>
+    <p>Manage patient records</p>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Patients List</h2>
+        <div class="panel-tools">
+            <input type="search" class="search-box" placeholder="Search..." />
+            <button type="button" class="btn-action" data-open>+ Add Patient</button>
+        </div>
+    </div>
+    <table>
+        <thead><tr><th>Name</th><th>Age</th><th>Contact</th><th>Last Visit</th><th>Actions</th></tr></thead>
+        <tbody id="crudBody">
+            <tr><td data-f="name">Felix San Thomas</td><td data-f="age">24</td><td data-f="contact">0917-000-0003</td><td data-f="lastvisit">2026-12-02</td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
+            <tr><td data-f="name">Sir Thomas De Norte</td><td data-f="age">29</td><td data-f="contact">0917-000-0004</td><td data-f="lastvisit">2026-12-02</td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
+            <tr><td data-f="name">Sir Harley White Jr.</td><td data-f="age">35</td><td data-f="contact">0917-000-0005</td><td data-f="lastvisit">2026-12-03</td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
+        </tbody>
+    </table>
+</section>
+
+<div class="modal" data-title="Patient">
+    <div class="modal-box">
+        <h3></h3>
+        <form class="crud-form">
+            <div class="form-group"><label>Name</label><input type="text" name="name" required /></div>
+            <div class="form-group"><label>Age</label><input type="number" name="age" required /></div>
+            <div class="form-group"><label>Contact</label><input type="tel" name="contact" required /></div>
+            <div class="form-group"><label>Last Visit</label><input type="date" name="lastvisit" required /></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" data-close>Cancel</button>
+                <button type="submit" class="btn-action">Save</button>
+            </div>
+        </form>
+    </div>
+</div>

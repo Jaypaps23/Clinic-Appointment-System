@@ -1,0 +1,44 @@
+﻿@{
+    Layout = "AdminMas/_AdminLayout";
+    ViewData["Title"] = "Dashboard";
+    ViewData["Active"] = "Dashboard";
+}
+
+<div class="page-heading">
+    <h2>Dashboard</h2>
+    <p>Clinic overview</p>
+</div>
+
+<section class="stats-grid">
+    <div class="stat-card accent-yellow"><h3>Pending Appointment</h3><div class="number">1</div></div>
+    <div class="stat-card"><h3>Total Patients</h3><div class="number">5</div></div>
+    <div class="stat-card accent-gray"><h3>Active Doctors</h3><div class="number">3</div></div>
+    <div class="stat-card accent-yellow"><h3>Consultation Records</h3><div class="number">3</div></div>
+</section>
+
+<div style="display: grid; grid-template-columns: 3fr 1fr; gap: 1.5rem; align-items: start;">
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Recent Nurse Appointments</h2>
+            <a asp-controller="Account" asp-action="Appointment" class="btn-action" style="text-decoration:none">View All</a>
+        </div>
+        <table>
+            <thead><tr><th>Patient Name</th><th>Assigned Nurse</th><th>Doctor</th><th>Schedule</th><th>Status</th></tr></thead>
+            <tbody>
+                <tr><td>Jorj Washthetone</td><td>&mdash;</td><td>Dr. Allen</td><td>2026-12-02</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+                <tr><td>Mark Zuckericeberg</td><td>&mdash;</td><td>Dr. Manubag</td><td>2026-12-02</td><td><span class="status-badge status-approved">Approved</span></td></tr>
+                <tr><td>Juan San Carlos</td><td>&mdash;</td><td>Dr. Mabanag</td><td>2026-12-03</td><td><span class="status-badge status-completed">Completed</span></td></tr>
+                <tr><td>Felix San Thomas</td><td>&mdash;</td><td>Dr. Trey</td><td>2026-12-04</td><td><span class="status-badge status-cancelled">Cancelled</span></td></tr>
+            </tbody>
+        </table>
+    </section>
+    <section class="panel">
+        <div class="panel-header"><h2>Quick Actions</h2></div>
+        <div class="quick-actions">
+            <a asp-controller="Account" asp-action="Patients" class="btn-quick" style="text-decoration:none">Add Patient</a>
+            <a asp-controller="Account" asp-action="Doctors" class="btn-quick" style="text-decoration:none">Add Doctor</a>
+            <a asp-controller="Account" asp-action="Staff" class="btn-quick" style="text-decoration:none">Add Staff</a>
+            <a asp-controller="Account" asp-action="Appointment" class="btn-quick" style="text-decoration:none">New Appointment</a>
+        </div>
+    </section>
+</div>
