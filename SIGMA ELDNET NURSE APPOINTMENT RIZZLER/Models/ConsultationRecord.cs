@@ -4,7 +4,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models
 {
     public class ConsultationRecord
     {
-        [Key]
+
         public int Cons_id { get; set; }
         public int App_id { get; set; }
         public int Pt_id { get; set; }
