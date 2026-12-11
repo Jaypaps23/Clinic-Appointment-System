@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Views\Account\AdminConsultationRecords.cshtml" />
+    <None Include="Views\Account\AdminMas\AdminConsultationRecords.cshtml" />
   </ItemGroup>
 
 </Project>
