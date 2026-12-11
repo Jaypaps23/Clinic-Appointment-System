@@ -64,37 +64,37 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         [HttpGet]
         public IActionResult Dashboard()
         {
-            return RedirectToAction("Admin");
+            return View("Admin");
         }
         [HttpGet]
         public IActionResult Appointment()
         {
-            return RedirectToAction("AdminAppointment");
+            return View("AdminAppointment");
         }
         [HttpGet]
         public IActionResult Staff()
         {
-            return RedirectToAction("AdminStaff");
+            return View("AdminStaff");
         }
         [HttpGet]
         public IActionResult Patients()
         {
-            return RedirectToAction("AdminPatients");
+            return View("AdminPatients");
         }
         [HttpGet]
         public IActionResult Doctors()
         {
-            return RedirectToAction("AdminDcotors");
+            return View("AdminDoctors");
         }
         [HttpGet]
         public IActionResult ConsultationRecords()
         {
-            return RedirectToAction("AdminConsultationRecords");
+            return View("AdminConsultationRecords");
         }
         [HttpGet]
         public IActionResult About()
         {
-            return RedirectToAction("AdminAbout");
+            return View("AdminAbout");
         }
     }
 }

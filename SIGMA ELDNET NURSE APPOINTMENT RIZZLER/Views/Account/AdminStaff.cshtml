@@ -340,13 +340,13 @@
         <ul class="nav-links">
 
             @*the nav menu*@
-            <li><a href="#" class="active">Dashboard</a></li>
-            <li><a href="#">Appointments</a></li>                   @*APOINTMENT BUTTON*@
-            <li><a href="#">Staff</a></li>                          @*staff button*@
-            <li><a href="#">Patients</a></li>                       @*patients button*@
-            <li><a href="#">Doctors</a></li>                        @*doctor button*@
-            <li><a href="#">Consultation Records</a></li>
-            <li><a href="#">About / Contact</a></li>
+            <li><a asp-controller="Account" asp-action="Dashboard">Dashboard</a></li>
+            <li><a asp-controller="Account" asp-action="Appointment">Appointments</a></li>                   @*APOINTMENT BUTTON*@
+            <li><a asp-controller="Account" asp-action="Staff" class="active">Staff</a></li>                          @*staff button*@
+            <li><a asp-controller="Account" asp-action="Patients">Patients</a></li>                       @*patients button*@
+            <li><a asp-controller="Account" asp-action="Doctors">Doctors</a></li>                        @*doctor button*@
+            <li><a asp-controller="Account" asp-action="ConsultationRecords">Consultation Records</a></li>
+            <li><a asp-controller="Account" asp-action="About">About / Contact</a></li>
             
         </ul>
         <a asp-controller="Account" asp-action="Login" class="logout-link">Log Out</a>
@@ -357,8 +357,6 @@
             <h1>Hello, Admin</h1>
             <span class="user-info">System Admin &middot; Admin</span>
             <span class="admin-badge">SAFE &bull; STABLE &bull; OFFICIAL</span>
-            
-            <a asp-action="Logout" type="submit" class="logoutbtn">Log out</a>
             
         </header>
     </div>
