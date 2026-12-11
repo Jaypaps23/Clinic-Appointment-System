@@ -21,7 +21,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             if (model.Username == "user1")
             {
-                return RedirectToAction("User1Page");
+                return View("AdminMas/Admin");
             }
             else if (model.Username == "user2")
             {
@@ -37,7 +37,12 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                 return View(model);
             }
         }
-        public IActionResult User1Page()
+        [HttpGet]
+        public IActionResult Logout()
+        { 
+            return RedirectToAction("Login");  
+        }
+        public IActionResult Admin()
         {
             return View();
         }
@@ -48,6 +53,48 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         public IActionResult User3Page()
         {
             return View();
+        }
+
+
+
+
+
+
+        //admin nav bar
+        [HttpGet]
+        public IActionResult Dashboard()
+        {
+            return View("AdminMas/Admin");
+        }
+        [HttpGet]
+        public IActionResult Appointment()
+        {
+            return View("AdminMas/AdminAppointment");
+        }
+        [HttpGet]
+        public IActionResult Staff()
+        {
+            return View("AdminMas/AdminStaff");
+        }
+        [HttpGet]
+        public IActionResult Patients()
+        {
+            return View("AdminMas/AdminPatients");
+        }
+        [HttpGet]
+        public IActionResult Doctors()
+        {
+            return View("AdminMas/AdminDoctors");
+        }
+        [HttpGet]
+        public IActionResult ConsultationRecords()
+        {
+            return View("AdminMas/AdminConsultationRecords");
+        }
+        [HttpGet]
+        public IActionResult About()
+        {
+            return View("AdminMas/AdminAbout");
         }
     }
 }

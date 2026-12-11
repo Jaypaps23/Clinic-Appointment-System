@@ -1,0 +1,43 @@
+﻿@{
+    Layout = "AdminMas/_AdminLayout";
+    ViewData["Title"] = "Consultation Records";
+    ViewData["Active"] = "Records";
+}
+
+<div class="page-heading">
+    <h2>Consultation Records</h2>
+    <p>Manage consultation records</p>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Consultation Records List</h2>
+        <div class="panel-tools">
+            <input type="search" class="search-box" placeholder="Search..." />
+            <button type="button" class="btn-action" data-open>+ Add Record</button>
+        </div>
+    </div>
+    <table>
+        <thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Diagnosis</th><th>Actions</th></tr></thead>
+        <tbody id="crudBody">
+            <tr><td data-f="patient">juan carlos</td><td data-f="doctor">Dr. Mabanag</td><td data-f="date">2026-12-03</td><td data-f="diagnosis">Common cold</td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
+            <tr><td data-f="patient">ivana alawi</td><td data-f="doctor">Dr. Manubag</td><td data-f="date">2026-12-02</td><td data-f="diagnosis">Routine check-up</td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
+        </tbody>
+    </table>
+</section>
+
+<div class="modal" data-title="Record">
+    <div class="modal-box">
+        <h3></h3>
+        <form class="crud-form">
+            <div class="form-group"><label>Patient</label><input type="text" name="patient" required /></div>
+            <div class="form-group"><label>Doctor</label><input type="text" name="doctor" required /></div>
+            <div class="form-group"><label>Date</label><input type="date" name="date" required /></div>
+            <div class="form-group"><label>Diagnosis</label><input type="text" name="diagnosis" required /></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" data-close>Cancel</button>
+                <button type="submit" class="btn-action">Save</button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -11,4 +11,8 @@
     <Folder Include="wwwroot\image\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="Views\Account\AdminMas\AdminConsultationRecords.cshtml" />
+  </ItemGroup>
+
 </Project>
