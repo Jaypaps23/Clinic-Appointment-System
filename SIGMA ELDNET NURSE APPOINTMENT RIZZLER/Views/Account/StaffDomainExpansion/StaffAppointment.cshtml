@@ -1,0 +1,81 @@
+﻿@{
+    Layout = "StaffDomainExpansion/_StaffLayout";
+    ViewData["Title"] = "Appointments";
+    ViewData["Active"] = "Appointments";
+}
+
+<div class="page-top">
+    <div class="page-heading">
+        <h2>Appointments</h2>
+        <p>Manage and track appointment status</p>
+    </div>
+    <button type="button" class="btn-primary" id="newAppt">+ New Appointment</button>
+</div>
+
+<div class="pill-row" id="pillRow">
+    <button type="button" class="filter-pill active" data-status="">All (<span class="count">0</span>)</button>
+    <button type="button" class="filter-pill" data-status="Pending">Pending (<span class="count">0</span>)</button>
+    <button type="button" class="filter-pill" data-status="Approved">Approved (<span class="count">0</span>)</button>
+    <button type="button" class="filter-pill" data-status="Completed">Completed (<span class="count">0</span>)</button>
+    <button type="button" class="filter-pill" data-status="Cancelled">Cancelled (<span class="count">0</span>)</button>
+</div>
+
+<div class="filter-row">
+    <div class="form-group"><label>Search patient</label><input type="text" id="fSearch" placeholder="Type a name..." /></div>
+    <div class="form-group">
+        <label>Doctor</label>
+        <select id="fDoctor">
+            <option value="">All doctors</option>
+            <option>Dr. John Smith</option>
+            <option>Dr. Emily Cruz</option>
+            <option>Dr. Raj Patel</option>
+        </select>
+    </div>
+    <div class="form-group"><label>Date</label><input type="text" id="fDate" placeholder="YYYY-MM-DD" /></div>
+</div>
+
+<section class="panel">
+    <table>
+        <thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="apptBody">
+            <tr data-status="Pending"><td data-f="id">101</td><td data-f="patient">Maria Santos</td><td data-f="doctor">Dr. John Smith</td><td data-f="date">2026-12-02</td><td data-f="time">09:00</td><td data-f="status"></td><td class="row-actions"></td></tr>
+            <tr data-status="Approved"><td data-f="id">102</td><td data-f="patient">Juan Dela Cruz</td><td data-f="doctor">Dr. Emily Cruz</td><td data-f="date">2026-12-02</td><td data-f="time">10:30</td><td data-f="status"></td><td class="row-actions"></td></tr>
+            <tr data-status="Completed"><td data-f="id">103</td><td data-f="patient">Ana Reyes</td><td data-f="doctor">Dr. John Smith</td><td data-f="date">2026-12-03</td><td data-f="time">11:00</td><td data-f="status"></td><td class="row-actions"></td></tr>
+            <tr data-status="Cancelled"><td data-f="id">104</td><td data-f="patient">Carlo Mendoza</td><td data-f="doctor">Dr. Raj Patel</td><td data-f="date">2026-12-04</td><td data-f="time">13:30</td><td data-f="status"></td><td class="row-actions"></td></tr>
+            <tr data-status="Pending"><td data-f="id">105</td><td data-f="patient">Liza Garcia</td><td data-f="doctor">Dr. John Smith</td><td data-f="date">2026-12-05</td><td data-f="time">14:00</td><td data-f="status"></td><td class="row-actions"></td></tr>
+            <tr data-status="Approved"><td data-f="id">106</td><td data-f="patient">Mario Lopez</td><td data-f="doctor">Dr. Emily Cruz</td><td data-f="date">2026-12-05</td><td data-f="time">15:30</td><td data-f="status"></td><td class="row-actions"></td></tr>
+        </tbody>
+    </table>
+</section>
+
+<div class="modal" id="apptModal">
+    <div class="modal-box">
+        <h3 id="apptTitle"></h3>
+        <form id="apptForm">
+            <div class="form-group"><label>Patient</label><input type="text" name="patient" required /></div>
+            <div class="form-group">
+                <label>Doctor</label>
+                <select name="doctor" required>
+                    <option>Dr. John Smith</option>
+                    <option>Dr. Emily Cruz</option>
+                    <option>Dr. Raj Patel</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Date</label><input type="date" name="date" required /></div>
+            <div class="form-group"><label>Time</label><input type="time" name="time" required /></div>
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status">
+                    <option>Pending</option>
+                    <option>Approved</option>
+                    <option>Completed</option>
+                    <option>Cancelled</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="apptClose">Close</button>
+                <button type="submit" class="btn-action" id="apptSave">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
