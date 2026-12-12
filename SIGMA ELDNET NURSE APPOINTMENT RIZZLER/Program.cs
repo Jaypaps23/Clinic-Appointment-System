@@ -1,7 +1,12 @@
+using MongoDB.Driver;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+var connectionUrl = "mongodb+srv://jpmanubag23_db_user:nmNyW7KxONC6DmCm@clinicrizz.qjpfr1b.mongodb.net"; 
+builder.Services.AddSingleton<IMongoClient>(new MongoClient(connectionUrl));
 
 var app = builder.Build();
 

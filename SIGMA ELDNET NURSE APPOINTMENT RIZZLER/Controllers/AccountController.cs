@@ -1,11 +1,18 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using MongoDB.Driver;
 using SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models;
 
 namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
 {
     public class AccountController : Controller
     {
+        private readonly IMongoCollection<LoginViewModel> _accounts;
 
+        public AccountController(IMongoClient mongoClient)
+        {
+            var database = mongoClient.GetDatabase("clinicrizzdb");
+            _accounts = database.GetCollection<LoginViewModel>("testaccount");
+        }
         public IActionResult Index()
         {
             return View();
@@ -17,13 +24,16 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         }
         //larping different users kai cenat
         [HttpPost]
-        public IActionResult Login(LoginViewModel model)
+        public async Task<IActionResult> Login(LoginViewModel model)
         {
-            if (model.Username == "user1")
+            var user = await _accounts
+        .Find(a => a.Username == model.Username && a.Password == model.Password)
+        .FirstOrDefaultAsync();
+            if (user.Username == "kaicenatadmin")
             {
                 return View("AdminMas/Admin");
             }
-            else if (model.Username == "user2")
+            else if (user.Username == "rizzler")
             {
                 return RedirectToAction("User2Page");
             }
