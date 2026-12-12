@@ -15,6 +15,10 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View();
         }
+        [HttpGet]
+        public IActionResult SignUp() {
+            return View("SignUp");
+        }
         //larping different users kai cenat
         [HttpPost]
         public IActionResult Login(LoginViewModel model)
@@ -42,6 +46,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         { 
             return RedirectToAction("Login");  
         }
+        
         public IActionResult Admin()
         {
             return View();
