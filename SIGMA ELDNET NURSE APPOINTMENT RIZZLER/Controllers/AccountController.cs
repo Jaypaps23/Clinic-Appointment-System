@@ -29,7 +29,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             }
             else if (model.Username == "user2")
             {
-                return RedirectToAction("User2Page");
+                return View("DoctorDomain/DoctorSchedule");
             }
             else if (model.Username == "user3")
             {
@@ -100,6 +100,29 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         public IActionResult About()
         {
             return View("AdminMas/AdminAbout");
+        }
+
+        
+        //Doctor nav bar
+        [HttpGet]
+        public IActionResult drSchedule()
+        {
+            return View("DoctorDomain/DoctorSchedule");
+        }
+        [HttpGet]
+        public IActionResult drAppointment()
+        {
+            return View("DoctorDomain/DoctorAppointment");
+        }
+        [HttpGet]
+        public IActionResult drConsultationRecords()
+        {
+            return View("DoctorDomain/DoctorConsultationRecord");
+        }
+        [HttpGet]
+        public IActionResult drAbout()
+        {
+            return View("DoctorDomain/DoctorAbout");
         }
     }
 }

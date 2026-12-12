@@ -1,0 +1,45 @@
+﻿@{
+    Layout = "DoctorDomain/_DoctorLayout";
+    ViewData["Title"] = "My Schedule";
+    ViewData["Active"] = "Schedule";
+}
+
+<div class="page-heading">
+    <h2>My Schedule</h2>
+    <p>Dr. John Paul Manubag &middot; General Medicine</p>
+</div>
+
+<div class="two-col">
+    <section class="panel">
+        <div class="panel-header"><h2>Weekly Shift</h2></div>
+        <table>
+            <thead><tr><th>Day</th><th>Start</th><th>End</th><th>Available</th></tr></thead>
+            <tbody>
+                <tr><td>Monday</td><td>09:00</td><td>17:00</td><td><span class="pill">Yes</span></td></tr>
+                <tr><td>Tuesday</td><td>09:00</td><td>17:00</td><td><span class="pill">Yes</span></td></tr>
+                <tr><td>Wednesday</td><td>09:00</td><td>13:00</td><td><span class="pill">Yes</span></td></tr>
+                <tr><td>Thursday</td><td>09:00</td><td>17:00</td><td><span class="pill">Yes</span></td></tr>
+                <tr><td>Friday</td><td>&mdash;</td><td>&mdash;</td><td><span class="pill pill-no">No</span></td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header"><h2>Appointments by Date</h2></div>
+        <div class="panel-body">
+            <div class="form-group">
+                <label>Select date</label>
+                <input type="date" id="apptDate" value="2026-12-02" />
+            </div>
+
+            <div class="appt-item" data-date="2026-12-02"><span><b>09:00</b>Maria Santos</span><span class="pill">Approved</span></div>
+            <div class="appt-item" data-date="2026-12-02"><span><b>10:30</b>Juan Dela Cruz</span><span class="pill">Approved</span></div>
+            <div class="appt-item" data-date="2026-12-02"><span><b>14:00</b>Liza Garcia</span><span class="pill">Pending</span></div>
+            <div class="appt-item" data-date="2026-12-03"><span><b>11:00</b>Ana Reyes</span><span class="pill">Approved</span></div>
+
+            <p class="empty-note" id="noAppt">No appointments on this date.</p>
+            <a asp-controller="Account" asp-action="DoctorConsultationRecords" class="btn-wide">Open Consultation Record</a>
+        </div>
+    </section>
+</div>
+
