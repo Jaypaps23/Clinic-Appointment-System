@@ -6,12 +6,12 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
 {
     public class AccountController : Controller
     {
-        private readonly IMongoCollection<LoginViewModel> _accounts;
+        private readonly IMongoCollection<LoginViewModel> accounts;
 
         public AccountController(IMongoClient mongoClient)
         {
             var database = mongoClient.GetDatabase("clinicrizzdb");
-            _accounts = database.GetCollection<LoginViewModel>("testaccount");
+            accounts = database.GetCollection<LoginViewModel>("testaccount");
         }
         public IActionResult Index()
         {
@@ -26,7 +26,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         [HttpPost]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
-            var user = await _accounts
+            var user = await accounts
         .Find(a => a.Username == model.Username && a.Password == model.Password)
         .FirstOrDefaultAsync();
             if (user.Username == "kaicenatadmin")
