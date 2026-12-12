@@ -1,0 +1,44 @@
+﻿@{
+    Layout = "AdminMas/_AdminLayout";
+    ViewData["Title"] = "Doctors";
+    ViewData["Active"] = "Doctors";
+}
+
+<div class="page-heading">
+    <h2>Doctors</h2>
+    <p>Manage doctors</p>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Doctors List</h2>
+        <div class="panel-tools">
+            <input type="search" class="search-box" placeholder="Search..." />
+            <button type="button" class="btn-action" data-open>+ Add Doctor</button>
+        </div>
+    </div>
+    <table>
+        <thead><tr><th>Name</th><th>Specialization</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="crudBody">
+            <tr><td data-f="name">Dr. John Paul Manubag</td><td data-f="spec">General Medicine</td><td data-f="contact">0917-000-0006</td><td data-f="status"><span class="status-badge status-active">Active</span></td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
+            <tr><td data-f="name">Dr. Negan Mabanag</td><td data-f="spec">Pediatrics</td><td data-f="contact">0917-000-0007</td><td data-f="status"><span class="status-badge status-active">Active</span></td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
+            <tr><td data-f="name">Dr. Jhon Sanchez</td><td data-f="spec">Cardiology</td><td data-f="contact">0917-000-0008</td><td data-f="status"><span class="status-badge status-inactive">Inactive</span></td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
+        </tbody>
+    </table>
+</section>
+
+<div class="modal" data-title="Doctor">
+    <div class="modal-box">
+        <h3></h3>
+        <form class="crud-form">
+            <div class="form-group"><label>Name</label><input type="text" name="name" required /></div>
+            <div class="form-group"><label>Specialization</label><input type="text" name="spec" required /></div>
+            <div class="form-group"><label>Contact</label><input type="tel" name="contact" required /></div>
+            <div class="form-group"><label>Status</label><select name="status" required><option>Active</option><option>Inactive</option></select></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" data-close>Cancel</button>
+                <button type="submit" class="btn-action">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
