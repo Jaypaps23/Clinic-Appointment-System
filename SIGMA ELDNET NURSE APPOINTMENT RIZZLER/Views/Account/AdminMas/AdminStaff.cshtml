@@ -1,5 +1,5 @@
 ﻿@{
-    Layout = "AdminMas/_AdminLayout";
+    Layout = "~/Views/Account/AdminMas/_AdminLayout.cshtml";
     ViewData["Title"] = "Staff";
     ViewData["Active"] = "Staff";
 }
@@ -29,7 +29,7 @@
 <div class="modal" data-title="Staff">
     <div class="modal-box">
         <h3></h3>
-        <form class="crud-form">
+        <form class="crud-form" novalidate>
             <div class="form-group"><label>Name</label><input type="text" name="name" required /></div>
             <div class="form-group"><label>Role</label><select name="role" required><option>Nurse</option><option>Receptionist</option><option>Administrator</option></select></div>
             <div class="form-group"><label>Contact</label><input type="tel" name="contact" required /></div>

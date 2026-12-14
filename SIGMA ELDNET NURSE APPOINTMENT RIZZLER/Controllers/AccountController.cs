@@ -22,6 +22,10 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View();
         }
+        // [HttpGet]
+        // public IActionResult SignUp() {
+        //     return View("SignUp");
+        // }
         //larping different users kai cenat
         [HttpPost]
         public async Task<IActionResult> Login(LoginViewModel model)
@@ -35,11 +39,11 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             }
             else if (user.Username == "rizzler")
             {
-                return RedirectToAction("User2Page");
+                return View("DoctorDomain/DoctorSchedule");
             }
             else if (model.Username == "sigma")
             {
-                return RedirectToAction("User3Page");
+                return View("StaffDomainExpansion/StaffAppointment");
             }
 
             else
@@ -52,6 +56,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         { 
             return RedirectToAction("Login");  
         }
+        
         public IActionResult Admin()
         {
             return View();
@@ -105,6 +110,62 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         public IActionResult About()
         {
             return View("AdminMas/AdminAbout");
+        }
+
+        
+        //Doctor nav bar
+        [HttpGet]
+        public IActionResult drSchedule()
+        {
+            return View("DoctorDomain/DoctorSchedule");
+        }
+        [HttpGet]
+        public IActionResult drAppointment()
+        {
+            return View("DoctorDomain/DoctorAppointment");
+        }
+        [HttpGet]
+        public IActionResult drConsultationRecords()
+        {
+            return View("DoctorDomain/DoctorConsultationRecord");
+        }
+        [HttpGet]
+        public IActionResult drAbout()
+        {
+            return View("DoctorDomain/DoctorAbout");
+        }
+
+
+        //staff nav bar
+        [HttpGet]
+        public IActionResult stfSchedule()
+        {
+            return View("StaffDomainExpansion/StaffSchedule");
+        }
+        [HttpGet]
+        public IActionResult stfAppointment()
+        {
+            return View("StaffDomainExpansion/StaffAppointment");
+        }
+        [HttpGet]
+        public IActionResult stfConsultationRecord()
+        {
+            return View("StaffDomainExpansion/StaffConsultationRecords");
+        }
+        [HttpGet]
+        public IActionResult stfAbout()
+        {
+            return View("StaffDomainExpansion/StaffAbout");
+        }
+        [HttpGet]
+        public IActionResult stfPatient()
+        {
+            return View("StaffDomainExpansion/StaffPatient");
+        }
+        [HttpGet]
+        public IActionResult stfDoctor()
+        {
+            return View("StaffDomainExpansion/StaffDoctor");
         }
     }
 }
