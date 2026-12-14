@@ -1,18 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MongoDB.Driver;
+using SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Data;
 using SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
 {
-    public class AccountController : Controller
+    public class AccountController(DatabaseContext db) : Controller
     {
-        private readonly IMongoCollection<LoginViewModel> accounts;
-
-        public AccountController(IMongoClient mongoClient)
-        {
-            var database = mongoClient.GetDatabase("clinicrizzdb");
-            accounts = database.GetCollection<LoginViewModel>("testaccount");
-        }
+       
         public IActionResult Index()
         {
             return View();
@@ -30,14 +25,18 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         [HttpPost]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
-            var user = await accounts
-        .Find(a => a.Username == model.Username && a.Password == model.Password)
-        .FirstOrDefaultAsync();
-            if (user.Username == "kaicenatadmin")
+            var account = await db.Accounts
+          .AsNoTracking()
+          .FirstOrDefaultAsync(a => a.Username == model.Username);
+            if (account == null)
+            {
+                return View(model);
+            }
+            if (account.Username == "skibidi")
             {
                 return View("AdminMas/Admin");
             }
-            else if (user.Username == "rizzler")
+            else if (account.Username == "odezah")
             {
                 return View("DoctorDomain/DoctorSchedule");
             }

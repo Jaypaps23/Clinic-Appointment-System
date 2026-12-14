@@ -1,12 +1,19 @@
-using MongoDB.Driver;
+using Microsoft.EntityFrameworkCore;
+using SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-var connectionUrl = "mongodb+srv://jpmanubag23_db_user:nmNyW7KxONC6DmCm@clinicrizz.qjpfr1b.mongodb.net"; 
-builder.Services.AddSingleton<IMongoClient>(new MongoClient(connectionUrl));
+const string neonConnectionString =
+    "postgresql://neondb_owner:npg_beZawL6pxB0N@ep-curly-bar-bihyhfb8-pooler.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+
+
+
+builder.Services.AddDbContext<DatabaseContext>(options =>
+    options.UseNpgsql(
+        "Host=ep-curly-bar-bihyhfb8-pooler.c-5.ap-southeast-1.aws.neon.tech;Port=5432;Database=neondb;Username=neondb_owner;Password=npg_beZawL6pxB0N;SSL Mode=Require;Trust Server Certificate=true"));
 
 var app = builder.Build();
 
