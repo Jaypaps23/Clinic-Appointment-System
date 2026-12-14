@@ -1,0 +1,451 @@
+﻿@{
+    string Cls(string key) => ViewData["Active"]?.ToString() == key ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Clinic MVC</title>
+    <style>
+        :root {
+            --dark-azure: #0d3858;
+            --gray: #646060;
+            --yellow: #ffde59;
+            --black: #000000;
+            --bg-light: #f4f6f8;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--black);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Topbar */
+        .topbar {
+            background-color: var(--white);
+            border-bottom: 3px solid var(--gray);
+            padding: .9rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            background-color: var(--yellow);
+            border: 2px solid var(--dark-azure);
+        }
+
+        .brand h1 {
+            font-size: 1.3rem;
+            color: var(--dark-azure);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            color: var(--gray);
+            font-size: .9rem;
+        }
+
+        .logout-btn {
+            background-color: var(--dark-azure);
+            color: var(--yellow);
+            padding: .45rem 1rem;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: .85rem;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+            .logout-btn:hover {
+                background-color: #09273e;
+            }
+
+        /* Layout */
+        .body-wrap {
+            display: flex;
+            flex: 1;
+        }
+
+        .sidenav {
+            width: 240px;
+            background-color: var(--dark-azure);
+            padding: 1.5rem 1rem;
+        }
+
+            .sidenav ul {
+                list-style: none;
+                display: flex;
+                flex-direction: column;
+                gap: .5rem;
+            }
+
+            .sidenav a {
+                display: block;
+                padding: .75rem 1rem;
+                color: var(--white);
+                text-decoration: none;
+                border-radius: 6px;
+                font-weight: 600;
+                transition: background-color .2s, color .2s;
+            }
+
+                .sidenav a:hover, .sidenav a.active {
+                    background-color: var(--yellow);
+                    color: var(--dark-azure);
+                }
+
+        .content {
+            flex: 1;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            min-width: 0;
+        }
+
+        .page-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .page-heading h2 {
+            font-size: 1.8rem;
+            color: var(--dark-azure);
+        }
+
+        .page-heading p {
+            color: var(--gray);
+            font-size: .9rem;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background-color: var(--dark-azure);
+            color: var(--yellow);
+            border: none;
+            padding: .75rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: .9rem;
+        }
+
+            .btn-primary:hover {
+                background-color: #09273e;
+            }
+
+        .btn-action {
+            background-color: var(--yellow);
+            color: var(--dark-azure);
+            border: none;
+            padding: .5rem 1rem;
+            border-radius: 5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: .85rem;
+        }
+
+            .btn-action:hover {
+                opacity: .9;
+            }
+
+        .btn-cancel {
+            background: var(--gray);
+            color: var(--white);
+            border: none;
+            padding: .5rem 1rem;
+            border-radius: 5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: .85rem;
+        }
+
+        .btn-status, .btn-edit, .btn-delete {
+            border: 1px solid #cbd5e1;
+            background: var(--white);
+            color: var(--dark-azure);
+            border-radius: 5px;
+            padding: .3rem .7rem;
+            font-weight: 700;
+            font-size: .8rem;
+            cursor: pointer;
+            margin-right: .25rem;
+        }
+
+            .btn-status:hover, .btn-edit:hover {
+                background-color: var(--yellow);
+            }
+
+        .btn-delete {
+            color: var(--gray);
+        }
+
+            .btn-delete:hover {
+                background-color: var(--gray);
+                color: var(--white);
+            }
+
+        /* Filters */
+        .pill-row {
+            display: flex;
+            gap: .75rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill {
+            border: 1px solid #cbd5e1;
+            background: var(--white);
+            color: var(--dark-azure);
+            border-radius: 20px;
+            padding: .45rem 1.1rem;
+            font-weight: 700;
+            font-size: .85rem;
+            cursor: pointer;
+        }
+
+            .filter-pill:hover {
+                background-color: var(--yellow);
+            }
+
+            .filter-pill.active {
+                background-color: var(--dark-azure);
+                color: var(--yellow);
+                border-color: var(--dark-azure);
+            }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: .9rem;
+        }
+
+        .filter-row .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: .8rem;
+            font-weight: 700;
+            color: var(--gray);
+            text-transform: uppercase;
+            margin-bottom: .3rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: .65rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: .95rem;
+            font-family: inherit;
+            background: var(--white);
+        }
+
+            .form-group input:focus, .form-group select:focus {
+                outline: 2px solid var(--yellow);
+                border-color: var(--dark-azure);
+            }
+
+        /* Panels / tables */
+        .panel {
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.08);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background-color: var(--gray);
+            color: var(--white);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+            .panel-header h2 {
+                font-size: 1.1rem;
+            }
+
+        .panel-tools {
+            display: flex;
+            gap: .75rem;
+            align-items: center;
+        }
+
+        .search-box {
+            padding: .45rem .75rem;
+            border: none;
+            border-radius: 5px;
+            font-size: .85rem;
+            width: 200px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem 1.25rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--dark-azure);
+            font-size: .85rem;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .row-actions {
+            white-space: nowrap;
+        }
+
+        .status-badge {
+            padding: .25rem .65rem;
+            border-radius: 4px;
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+        .status-pending {
+            background-color: var(--yellow);
+            color: var(--black);
+        }
+
+        .status-cancelled, .status-inactive {
+            background-color: var(--gray);
+            color: var(--white);
+        }
+
+        .status-approved {
+            background-color: #dbeafe;
+            color: var(--dark-azure);
+        }
+
+        .status-completed, .status-active {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(13,56,88,.55);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+            .modal.show {
+                display: flex;
+            }
+
+        .modal-box {
+            background: var(--white);
+            border-top: 5px solid var(--yellow);
+            border-radius: 8px;
+            padding: 1.5rem;
+            width: 440px;
+            max-width: 92vw;
+            box-shadow: 0 10px 30px rgba(0,0,0,.25);
+        }
+
+            .modal-box h3 {
+                color: var(--dark-azure);
+                margin-bottom: 1rem;
+            }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: .6rem;
+            margin-top: 1rem;
+        }
+
+            .modal-actions .btn-action {
+                background-color: var(--dark-azure);
+                color: var(--yellow);
+            }
+
+        .about-body {
+            padding: 1.5rem;
+            line-height: 1.6;
+        }
+
+            .about-body h3 {
+                color: var(--dark-azure);
+                margin: 1rem 0 .4rem;
+            }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-logo"></div>
+            <h1>Clinic MVC</h1>
+        </div>
+        <div class="topbar-right">
+            <span class="user-info">Anna Taylor &middot; STAFF</span>
+            <a asp-controller="Account" asp-action="Login" class="logout-btn">Logout</a>
+        </div>
+    </header>
+
+    <div class="body-wrap">
+        <nav class="sidenav">
+            <ul>
+                <li><a asp-controller="Account" asp-action="StfAppointment" class="@Cls("Appointments")">Appointments</a></li>
+                <li><a asp-controller="Account" asp-action="StfPatient" class="@Cls("Patients")">Patients</a></li>
+                <li><a asp-controller="Account" asp-action="StfDoctor" class="@Cls("Doctors")">Doctors</a></li>
+                <li><a asp-controller="Account" asp-action="StfConsultationRecord" class="@Cls("Records")">Consultation Records</a></li>
+                <li><a asp-controller="Account" asp-action="StfAbout" class="@Cls("About")">About / Contact</a></li>
+            </ul>
+        </nav>
+        <main class="content">
+            @RenderBody()
+        </main>
+    </div>
+</body>
+</html>

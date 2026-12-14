@@ -1,0 +1,36 @@
+﻿@{
+    Layout = "DoctorDomain/_DoctorLayout";
+    ViewData["Title"] = "Appointments";
+    ViewData["Active"] = "Appointments";
+}
+
+<div class="page-heading">
+    <h2>Appointments</h2>
+    <p>Review and update your patients' appointments</p>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>My Appointments</h2>
+        <div class="panel-tools">
+            <select class="filter-select" id="statusFilter">
+                <option value="">All statuses</option>
+                <option>Pending</option>
+                <option>Approved</option>
+                <option>Completed</option>
+                <option>Cancelled</option>
+            </select>
+            <input type="search" class="search-box" placeholder="Search..." />
+        </div>
+    </div>
+    <table>
+        <thead><tr><th>Patient</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="crudBody">
+            <tr><td data-f="patient">Maria Santos</td><td data-f="date">2026-12-02</td><td data-f="time">09:00</td><td data-f="status"><span class="status-badge status-approved">Approved</span></td><td class="row-actions"><button type="button" class="btn-status" data-set="Completed">Complete</button><button type="button" class="btn-status" data-set="Cancelled">Cancel</button></td></tr>
+            <tr><td data-f="patient">Juan Dela Cruz</td><td data-f="date">2026-12-02</td><td data-f="time">10:30</td><td data-f="status"><span class="status-badge status-approved">Approved</span></td><td class="row-actions"><button type="button" class="btn-status" data-set="Completed">Complete</button><button type="button" class="btn-status" data-set="Cancelled">Cancel</button></td></tr>
+            <tr><td data-f="patient">Liza Garcia</td><td data-f="date">2026-12-02</td><td data-f="time">14:00</td><td data-f="status"><span class="status-badge status-pending">Pending</span></td><td class="row-actions"><button type="button" class="btn-status" data-set="Approved">Approve</button><button type="button" class="btn-status" data-set="Cancelled">Cancel</button></td></tr>
+            <tr><td data-f="patient">Ana Reyes</td><td data-f="date">2026-12-03</td><td data-f="time">11:00</td><td data-f="status"><span class="status-badge status-approved">Approved</span></td><td class="row-actions"><button type="button" class="btn-status" data-set="Completed">Complete</button><button type="button" class="btn-status" data-set="Cancelled">Cancel</button></td></tr>
+        </tbody>
+    </table>
+</section>
+

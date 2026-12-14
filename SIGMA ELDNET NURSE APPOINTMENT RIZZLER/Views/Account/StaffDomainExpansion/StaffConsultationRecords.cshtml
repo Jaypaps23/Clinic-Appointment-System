@@ -1,0 +1,24 @@
+﻿@{
+    Layout = "StaffDomainExpansion/_StaffLayout";
+    ViewData["Title"] = "Consultation Records";
+    ViewData["Active"] = "Records";
+}
+
+<div class="page-heading">
+    <h2>Consultation Records</h2>
+    <p>View completed consultations</p>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Records</h2>
+        <div class="panel-tools"><input type="search" class="search-box" placeholder="Search..." data-filter="recBody" /></div>
+    </div>
+    <table>
+        <thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Diagnosis</th></tr></thead>
+        <tbody id="recBody">
+            <tr><td>Ana Reyes</td><td>Dr. John Smith</td><td>2026-12-03</td><td>Routine check-up</td></tr>
+            <tr><td>Juan Dela Cruz</td><td>Dr. Emily Cruz</td><td>2026-12-02</td><td>Common cold</td></tr>
+        </tbody>
+    </table>
+</section>
