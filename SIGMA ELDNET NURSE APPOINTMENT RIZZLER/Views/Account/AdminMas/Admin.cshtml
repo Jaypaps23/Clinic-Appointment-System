@@ -1,44 +1,71 @@
 ﻿@{
-    Layout = "AdminMas/_AdminLayout";
+    Layout = "~/Views/Account/AdminMas/_AdminLayout.cshtml";
     ViewData["Title"] = "Dashboard";
     ViewData["Active"] = "Dashboard";
 }
 
-<div class="page-heading">
-    <h2>Dashboard</h2>
-    <p>Clinic overview</p>
-</div>
-
-<section class="stats-grid">
-    <div class="stat-card accent-yellow"><h3>Pending Appointment</h3><div class="number">1</div></div>
-    <div class="stat-card"><h3>Total Patients</h3><div class="number">5</div></div>
-    <div class="stat-card accent-gray"><h3>Active Doctors</h3><div class="number">3</div></div>
-    <div class="stat-card accent-yellow"><h3>Consultation Records</h3><div class="number">3</div></div>
+<section class="hero">
+    <div>
+        <h2>CliniCare Clinic Overview</h2>
+        <a asp-controller="Account" asp-action="Appointment" class="btn-primary hero-btn"><span class="plus">+</span> New Appointment</a>
+    </div>
+    <div class="hero-right">
+        <div class="glass glass-big"><span>Consultation Records:</span><strong>3</strong></div>
+        <div class="glass glass-legend">
+            <span><i class="dot d-pending"></i>1 Pending</span>
+            <span><i class="dot d-approved"></i>1 Approved</span>
+            <span><i class="dot d-completed"></i>1 Completed</span>
+            <span><i class="dot d-cancelled"></i>1 Cancelled</span>
+        </div>
+    </div>
 </section>
 
-<div style="display: grid; grid-template-columns: 3fr 1fr; gap: 1.5rem; align-items: start;">
-    <section class="panel">
-        <div class="panel-header">
-            <h2>Recent Nurse Appointments</h2>
-            <a asp-controller="Account" asp-action="Appointment" class="btn-action" style="text-decoration:none">View All</a>
-        </div>
+<section class="stat-row">
+    <div class="stat-tile">
+        <div class="stat-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></div>
+        <div><div class="label">Pending Appointment</div><div class="num">1</div><div class="sub">Requires Review</div></div>
+    </div>
+    <div class="stat-tile">
+        <div class="stat-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.5-4 3.2-6 6.5-6s6 2 6.5 6" /><circle cx="17" cy="9" r="2.5" /><path d="M16.5 14c3 .2 4.6 2 5 5" /></svg></div>
+        <div><div class="label">Total Patients</div><div class="num">5</div><div class="sub">Registered</div></div>
+    </div>
+    <div class="stat-tile">
+        <div class="stat-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M12 8v8M8 12h8" /></svg></div>
+        <div><div class="label">Active Doctors</div><div class="num">3</div><div class="sub">On-duty</div></div>
+    </div>
+</section>
+
+<section class="dash-bottom">
+    <div class="panel">
+        <div class="panel-header"><h2>Recent Nurse Appointments</h2></div>
         <table>
             <thead><tr><th>Patient Name</th><th>Assigned Nurse</th><th>Doctor</th><th>Schedule</th><th>Status</th></tr></thead>
             <tbody>
-                <tr><td>Jorj Washthetone</td><td>&mdash;</td><td>Dr. Allen</td><td>2026-12-02</td><td><span class="status-badge status-pending">Pending</span></td></tr>
-                <tr><td>Mark Zuckericeberg</td><td>&mdash;</td><td>Dr. Manubag</td><td>2026-12-02</td><td><span class="status-badge status-approved">Approved</span></td></tr>
-                <tr><td>Juan San Carlos</td><td>&mdash;</td><td>Dr. Mabanag</td><td>2026-12-03</td><td><span class="status-badge status-completed">Completed</span></td></tr>
-                <tr><td>Felix San Thomas</td><td>&mdash;</td><td>Dr. Trey</td><td>2026-12-04</td><td><span class="status-badge status-cancelled">Cancelled</span></td></tr>
+                <tr><td>Lexi Lore</td><td>&mdash;</td><td>Dr. Allen</td><td>2026-12-02</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+                <tr><td>Ivana Alawi</td><td>&mdash;</td><td>Dr. Manubag</td><td>2026-12-02</td><td><span class="status-badge status-approved">Approved</span></td></tr>
+                <tr><td>Juan Carlos</td><td>&mdash;</td><td>Dr. Mabanag</td><td>2026-12-03</td><td><span class="status-badge status-completed">Completed</span></td></tr>
+                <tr><td>Gattouz</td><td>&mdash;</td><td>Dr. Oten</td><td>2026-12-04</td><td><span class="status-badge status-cancelled">Cancelled</span></td></tr>
             </tbody>
         </table>
-    </section>
-    <section class="panel">
-        <div class="panel-header"><h2>Quick Actions</h2></div>
-        <div class="quick-actions">
-            <a asp-controller="Account" asp-action="Patients" class="btn-quick" style="text-decoration:none">Add Patient</a>
-            <a asp-controller="Account" asp-action="Doctors" class="btn-quick" style="text-decoration:none">Add Doctor</a>
-            <a asp-controller="Account" asp-action="Staff" class="btn-quick" style="text-decoration:none">Add Staff</a>
-            <a asp-controller="Account" asp-action="Appointment" class="btn-quick" style="text-decoration:none">New Appointment</a>
+    </div>
+
+    <div class="panel upcoming">
+        <div>
+            <h3>Upcoming</h3>
+            <ul class="timeline">
+                <li style="--c:#cfd4da">Lexi Lore<small>2026-12-02 &middot; 09:00</small></li>
+                <li style="--c:#2f7bd6">Ivana Alawi<small>2026-12-02 &middot; 10:30</small></li>
+                <li style="--c:#26b08c">Juan Carlos<small>2026-12-03 &middot; 11:00</small></li>
+                <li style="--c:#d36bf0">Gattouz<small>2026-12-04 &middot; 13:30</small></li>
+            </ul>
         </div>
-    </section>
-</div>
+        <div>
+            <div class="cal-head">
+                <button type="button" class="cal-nav" id="calPrev" title="Previous month">&lsaquo;</button>
+                <span id="calTitle"></span>
+                <button type="button" class="cal-nav" id="calNext" title="Next month">&rsaquo;</button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+        </div>
+    </div>
+</section>
