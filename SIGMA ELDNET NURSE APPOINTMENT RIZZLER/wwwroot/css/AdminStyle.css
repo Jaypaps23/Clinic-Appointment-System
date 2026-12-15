@@ -692,6 +692,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     grid-template-columns: 1.45fr 1fr;
     gap: 1.5rem;
     align-items: stretch;
+    width:2000px;
 }
 
     .dash-bottom th, .dash-bottom td {
@@ -1265,3 +1266,764 @@ tbody tr {
         animation: none !important;
     }
 }
+/* ---------- Clinic Scheduling Modal ---------- */
+.modal-box.sched-modal {
+    padding: 0;
+    border-top: none;
+    border-radius: 22px;
+    width: 540px;
+    max-width: 94vw;
+    overflow: hidden;
+    box-shadow: 0 20px 48px rgba(10, 25, 47, .42);
+}
+
+.sched-head {
+    background: linear-gradient(105deg, #2773c7 0%, #153c66 48%, #0d233d 100%);
+    padding: 1.4rem 1.75rem 1.5rem;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.sched-pill {
+    display: inline-block;
+    background: rgba(255, 255, 255, .18);
+    color: #e6f2ff;
+    font-size: .64rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: .28rem .72rem;
+    border-radius: 20px;
+    margin-bottom: .5rem;
+}
+
+.sched-head h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -.2px;
+}
+
+.sched-x {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, .15);
+    color: #fff;
+    font-size: 1.15rem;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color .2s ease, transform .18s ease;
+}
+
+    .sched-x:hover {
+        background: rgba(255, 255, 255, .28);
+        transform: scale(1.08);
+    }
+
+.sched-body {
+    padding: 1.5rem 1.75rem 1.6rem;
+    background: #fff;
+}
+
+.sched-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.15rem;
+}
+
+    .sched-grid .form-group {
+        margin-bottom: 0;
+    }
+
+    .sched-grid label {
+        font-size: .68rem;
+        letter-spacing: .5px;
+        color: #64748b;
+        margin-bottom: .38rem;
+    }
+
+    .sched-grid select,
+    .sched-grid input {
+        border-radius: 12px;
+        padding: .65rem .85rem;
+        font-size: .88rem;
+        font-weight: 600;
+        color: var(--text);
+        border: 1px solid #dbe2ea;
+        background: #fff;
+    }
+
+.sched-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .65rem;
+    margin-top: 1.45rem;
+}
+
+.btn-modal-close {
+    background: #fff;
+    color: var(--navy);
+    border: 1px solid #dbe2ea;
+    border-radius: 10px;
+    padding: .58rem 1.15rem;
+    font-size: .85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, transform .18s ease;
+}
+
+    .btn-modal-close:hover {
+        background: #f3f6fa;
+        border-color: #bcc7d4;
+    }
+
+@media (max-width: 600px) {
+    .sched-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* ---------- Figma Appointment Row Actions & Modal ---------- */
+.btn-row-view,
+.btn-row-cancel {
+    border: none;
+    border-radius: 8px;
+    padding: .34rem .8rem;
+    font-size: .78rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform .15s ease, box-shadow .15s ease, background-color .2s ease;
+}
+
+.btn-row-view {
+    background: #0084c9;
+    color: #fff;
+    margin-right: .3rem;
+}
+
+    .btn-row-view:hover {
+        background: #006da6;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(0, 132, 201, .35);
+    }
+
+.btn-row-cancel {
+    background: #f87171;
+    color: #fff;
+}
+
+    .btn-row-cancel:hover {
+        background: #ef4444;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(239, 68, 68, .35);
+    }
+
+.modal-box.sched-modal {
+    padding: 0;
+    border-top: none;
+    border-radius: 22px;
+    width: 540px;
+    max-width: 94vw;
+    overflow: hidden;
+    box-shadow: 0 20px 48px rgba(10, 25, 47, .42);
+}
+
+.sched-head {
+    background: linear-gradient(105deg, #2773c7 0%, #153c66 48%, #0d233d 100%);
+    padding: 1.4rem 1.75rem 1.5rem;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.sched-pill {
+    display: inline-block;
+    background: rgba(255, 255, 255, .18);
+    color: #e6f2ff;
+    font-size: .64rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: .28rem .72rem;
+    border-radius: 20px;
+    margin-bottom: .5rem;
+}
+
+.sched-head h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.sched-x {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, .15);
+    color: #fff;
+    font-size: 1.15rem;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color .2s ease, transform .18s ease;
+}
+
+    .sched-x:hover {
+        background: rgba(255, 255, 255, .28);
+        transform: scale(1.08);
+    }
+
+.sched-body {
+    padding: 1.5rem 1.75rem 1.6rem;
+    background: #fff;
+}
+
+.sched-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.15rem;
+}
+
+    .sched-grid .form-group {
+        margin-bottom: 0;
+    }
+
+.sched-body label {
+    font-size: .68rem;
+    letter-spacing: .5px;
+    color: #64748b;
+    margin-bottom: .38rem;
+}
+
+.sched-body select,
+.sched-body input {
+    border-radius: 12px;
+    padding: .65rem .85rem;
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--text);
+    border: 1px solid #dbe2ea;
+    background: #fff;
+}
+
+.sched-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .65rem;
+    margin-top: 1.45rem;
+}
+
+.btn-modal-close {
+    background: #fff;
+    color: var(--navy);
+    border: 1px solid #dbe2ea;
+    border-radius: 10px;
+    padding: .58rem 1.15rem;
+    font-size: .85rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+    .btn-modal-close:hover {
+        background: #f3f6fa;
+    }
+
+@media (max-width: 600px) {
+    .sched-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------- Soft Cancellation Modal (SRS 5.2) ---------- */
+.sched-head.cancel-head {
+    background: linear-gradient(105deg, #e11d48 0%, #be123c 55%, #9f1239 100%);
+}
+
+.cancel-alert {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #9f1239;
+    border-radius: 12px;
+    padding: .85rem 1rem;
+    font-size: .78rem;
+    line-height: 1.45;
+    margin-bottom: 1rem;
+}
+
+    .cancel-alert strong {
+        font-weight: 800;
+    }
+
+.btn-danger-solid {
+    background: #e11d48;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: .58rem 1.15rem;
+    font-size: .85rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color .2s ease, transform .15s ease, box-shadow .15s ease;
+}
+
+    .btn-danger-solid:hover {
+        background: #be123c;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px rgba(225, 29, 72, .35);
+    }
+
+/* ---------- Doctor Profile View Modal ---------- */
+.doc-profile-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1rem 1.15rem;
+    margin-bottom: .95rem;
+}
+
+.doc-profile-left {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+}
+
+.doc-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #0084c9;
+    color: #fff;
+    font-weight: 800;
+    font-size: .95rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.doc-profile-name {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.doc-profile-spec {
+    font-size: .78rem;
+    font-weight: 600;
+    color: #0084c9;
+    margin-top: .1rem;
+}
+
+.doc-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .85rem;
+    margin-bottom: .85rem;
+}
+
+.doc-info-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: .8rem 1rem;
+}
+
+.doc-info-label {
+    font-size: .64rem;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: .28rem;
+}
+
+.doc-info-val {
+    font-size: .86rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+/* ---------- Consultation Record Modals ---------- */
+.cons-cost-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    padding: .8rem 1rem;
+}
+
+.cons-cost-val {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #15803d;
+}
+
+.cons-rx-val {
+    font-size: .86rem;
+    font-weight: 700;
+    color: #0084c9;
+}
+
+.confidential-check-card {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    padding: .75rem 1rem;
+    margin-top: 1rem;
+    cursor: pointer;
+    font-size: .78rem;
+    font-weight: 700;
+    color: #b45309;
+}
+
+    .confidential-check-card input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: #d97706;
+        cursor: pointer;
+        margin: 0;
+    }
+
+/* ---------- Topbar Notifications Popover ---------- */
+.greet-tools {
+    position: relative;
+}
+
+.bell-wrap {
+    position: relative;
+    display: inline-flex;
+}
+
+.bell-dot {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #26b08c;
+    border: 2px solid #fff;
+    pointer-events: none;
+}
+
+.notif-popover {
+    display: none;
+    position: absolute;
+    top: calc(100% + .65rem);
+    right: 0;
+    width: 370px;
+    max-width: 92vw;
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: 0 20px 48px rgba(10, 25, 47, .28);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    z-index: 250;
+}
+
+    .notif-popover.show {
+        display: block;
+        animation: popIn .18s ease;
+    }
+
+.notif-head {
+    background: linear-gradient(105deg, #2773c7 0%, #153c66 52%, #0d233d 100%);
+    padding: 1rem 1.2rem;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+}
+
+.notif-head-left {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+
+.notif-bell-ico {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .14);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+    .notif-bell-ico svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: #fff;
+        stroke-width: 2px;
+    }
+
+.notif-title-row {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .95rem;
+    font-weight: 800;
+}
+
+.notif-badge {
+    background: #26b08c;
+    color: #fff;
+    font-size: .68rem;
+    font-weight: 800;
+    padding: .1rem .48rem;
+    border-radius: 20px;
+}
+
+.notif-sub {
+    font-size: .68rem;
+    color: #cfe0ee;
+    margin-top: .1rem;
+}
+
+.notif-head-actions {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.notif-mark-btn {
+    background: none;
+    border: none;
+    color: #dbeafe;
+    font-size: .72rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    padding: .25rem .4rem;
+    border-radius: 6px;
+}
+
+    .notif-mark-btn:hover {
+        background: rgba(255, 255, 255, .14);
+        color: #fff;
+    }
+
+.notif-tabs {
+    display: flex;
+    gap: .45rem;
+    padding: .75rem 1.1rem .65rem;
+    border-bottom: 1px solid #edf1f5;
+    background: #fff;
+}
+
+.notif-tab {
+    background: #f1f5f9;
+    color: #475569;
+    border: none;
+    border-radius: 20px;
+    padding: .34rem .78rem;
+    font-size: .72rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+    .notif-tab:hover:not(.active) {
+        background: #e2e8f0;
+    }
+
+    .notif-tab.active {
+        background: #0f2741;
+        color: #fff;
+    }
+
+.notif-list {
+    max-height: 315px;
+    overflow-y: auto;
+    padding: .75rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+}
+
+.notif-card {
+    border-radius: 14px;
+    padding: .8rem .95rem;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+    .notif-card.amber {
+        background: #fffbeb;
+        border-color: #fde68a;
+    }
+
+    .notif-card.blue {
+        background: #f0f9ff;
+        border-color: #bae6fd;
+    }
+
+    .notif-card.read {
+        opacity: .72;
+    }
+
+.notif-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .62rem;
+    font-weight: 800;
+    letter-spacing: .4px;
+    margin-bottom: .3rem;
+}
+
+.notif-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    text-transform: uppercase;
+}
+
+    .notif-tag i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .notif-tag.amber {
+        color: #d97706;
+    }
+
+        .notif-tag.amber i {
+            background: #f59e0b;
+        }
+
+    .notif-tag.blue {
+        color: #0284c7;
+    }
+
+        .notif-tag.blue i {
+            background: #0084c9;
+        }
+
+    .notif-tag.teal {
+        color: #0d9488;
+    }
+
+        .notif-tag.teal i {
+            background: #14b8a6;
+        }
+
+.notif-time {
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.notif-card-title {
+    font-size: .8rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: .18rem;
+}
+
+.notif-card-desc {
+    font-size: .7rem;
+    color: #64748b;
+    margin-bottom: .55rem;
+}
+
+.notif-card-actions {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.notif-btn-teal {
+    background: #26b08c;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: .28rem .68rem;
+    font-size: .7rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+    .notif-btn-teal:hover {
+        background: #1b8f70;
+    }
+
+.notif-btn-blue {
+    background: #0084c9;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: .28rem .68rem;
+    font-size: .7rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+    .notif-btn-blue:hover {
+        background: #006da6;
+    }
+
+.notif-btn-ghost {
+    background: #fff;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: .26rem .65rem;
+    font-size: .7rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+    .notif-btn-ghost:hover {
+        background: #f1f5f9;
+    }
+
+.notif-foot {
+    padding: .65rem 1.15rem;
+    border-top: 1px solid #edf1f5;
+    background: #f8fafc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .72rem;
+}
+
+    .notif-foot span {
+        color: #94a3b8;
+        font-weight: 600;
+    }
+
+    .notif-foot a {
+        color: #0084c9;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+        .notif-foot a:hover {
+            text-decoration: underline;
+        }
