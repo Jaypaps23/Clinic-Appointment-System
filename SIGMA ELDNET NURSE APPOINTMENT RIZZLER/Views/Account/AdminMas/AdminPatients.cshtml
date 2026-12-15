@@ -60,66 +60,20 @@
             </tr>
         </thead>
         <tbody id="crudBody">
-            <tr>
-                <td>PT-001</td>
-                <td data-f="name"><strong>Jorj Washthetone</strong></td>
-                <td data-f="bday">1995-04-12 &bull; Male</td>
-                <td data-f="contact">0917-555-0101</td>
-                <td data-f="email">jorj@email.com</td>
-                <td data-f="address">Cebu City</td>
-                <td class="row-actions">
-                    <button type="button" class="btn-view">&#128065; View</button>
-                    <button type="button" class="btn-edit">&#9998; Edit</button>
-                </td>
-            </tr>
-            <tr>
-                <td>PT-002</td>
-                <td data-f="name"><strong>Mark Zuckericeberg</strong></td>
-                <td data-f="bday">1988-05-14 &bull; Male</td>
-                <td data-f="contact">0917-555-0102</td>
-                <td data-f="email">mark@email.com</td>
-                <td data-f="address">Banilad, Cebu</td>
-                <td class="row-actions">
-                    <button type="button" class="btn-view">&#128065; View</button>
-                    <button type="button" class="btn-edit">&#9998; Edit</button>
-                </td>
-            </tr>
-            <tr>
-                <td>PT-003</td>
-                <td data-f="name"><strong>Juan San Carlos</strong></td>
-                <td data-f="bday">1992-08-21 &bull; Male</td>
-                <td data-f="contact">0917-555-0103</td>
-                <td data-f="email">juan@email.com</td>
-                <td data-f="address">Mandaue City</td>
-                <td class="row-actions">
-                    <button type="button" class="btn-view">&#128065; View</button>
-                    <button type="button" class="btn-edit">&#9998; Edit</button>
-                </td>
-            </tr>
-            <tr>
-                <td>PT-004</td>
-                <td data-f="name"><strong>Felix San Thomas</strong></td>
-                <td data-f="bday">1990-11-03 &bull; Male</td>
-                <td data-f="contact">0917-555-0104</td>
-                <td data-f="email">felix@email.com</td>
-                <td data-f="address">Lahug, Cebu City</td>
-                <td class="row-actions">
-                    <button type="button" class="btn-view">&#128065; View</button>
-                    <button type="button" class="btn-edit">&#9998; Edit</button>
-                </td>
-            </tr>
-            <tr>
-                <td>PT-005</td>
-                <td data-f="name"><strong>Anna Maria Cruz</strong></td>
-                <td data-f="bday">1994-07-15 &bull; Female</td>
-                <td data-f="contact">0917-555-0105</td>
-                <td data-f="email">anna@email.com</td>
-                <td data-f="address">Talamban, Cebu</td>
-                <td class="row-actions">
-                    <button type="button" class="btn-view">&#128065; View</button>
-                    <button type="button" class="btn-edit">&#9998; Edit</button>
-                </td>
-            </tr>
+            @foreach (var pt in Model)
+            {
+                var age = DateTime.Today.Year - pt.pt_birthday.Year;
+                if (pt.pt_birthday.Date > DateTime.Today.AddYears(-age)) { age--; }
+                <tr>
+                    <td>@pt.pt_fname @pt.pt_lname</td>
+                    <td>@age</td>
+                    <td data-f="contact">@pt.pt_contact_number</td>
+                    <td data-f="lastvisit">—</td>
+                    <td class="row-actions">
+                        <a asp-action="Details" asp-route-id="@pt.pt_id">View</a>
+                    </td>
+                </tr>
+            }
         </tbody>
     </table>
 </section>
