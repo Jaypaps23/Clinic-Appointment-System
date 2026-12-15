@@ -204,11 +204,57 @@
     </div>
 </div>
 
+<!-- Soft Cancellation Modal (SRS Section 5.2) -->
+<div id="cancel-modal"
+     class="modal"
+     onclick="if (event.target === this) closeCancelModal()">
+    <div class="modal-box sched-modal">
+        <!-- Header -->
+        <div class="sched-head cancel-head">
+            <div>
+                <span class="sched-pill">SRS SECTION 5.2 &bull; SOFT CANCELLATION</span>
+                <h3 id="cancel-modal-title">Cancel Booking (APP-01)</h3>
+            </div>
+
+            <button type="button"
+                    onclick="closeCancelModal()"
+                    aria-label="Close cancel modal"
+                    class="sched-x">
+                &times;
+            </button>
+        </div>
+
+        <!-- Form -->
+        <form id="cancel-form" onsubmit="confirmRowCancellation(event)" class="sched-body">
+            <div class="cancel-alert" id="cancel-alert-text">
+                Are you sure you want to cancel appointment <strong>APP-01</strong> for <strong>Jorj Washthetone</strong> (2026-12-02 &bull; 09:00 AM)? Per SRS 5.2, the status will update to <strong>Cancelled</strong> without hard deletion.
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="cancel-note">CANCELLATION NOTE</label>
+                <input id="cancel-note" type="text" placeholder="e.g. Cancelled at patient or clinic request" />
+            </div>
+
+            <!-- Footer -->
+            <div class="sched-footer">
+                <button type="button" onclick="closeCancelModal()" class="btn-modal-close">
+                    Close
+                </button>
+
+                <button type="submit" class="btn-danger-solid">
+                    Confirm Cancellation
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
     let activeAppointmentId = null;
+    let pendingCancelRow = null;
 
     function openAppointmentModal(data = null) {
-        const isEdit = data && data.id;
+        const isEdit = Boolean(data && data.id);
         activeAppointmentId = isEdit ? data.id : null;
 
         document.getElementById("appointment-modal-badge").textContent =
@@ -252,14 +298,47 @@
 
     function cancelRowBooking(btn) {
         const tr = btn.closest("tr");
-        if (!confirm(`Cancel appointment ${tr.dataset.id}?`)) return;
-        tr.dataset.filter = "cancelled";
-        tr.querySelector('[data-f="status"]').innerHTML = '<span class="status-badge status-cancelled">Cancelled</span>';
-        tr.querySelector(".row-actions").innerHTML = '<button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button>';
+        pendingCancelRow = tr;
+
+        const appId = tr.dataset.id;
+        const patient = tr.querySelector('[data-f="patient"]').textContent.trim();
+        const schedule = tr.querySelector('[data-f="schedule"]').textContent.trim();
+
+        document.getElementById("cancel-modal-title").textContent = `Cancel Booking (${appId})`;
+        document.getElementById("cancel-alert-text").innerHTML =
+            `Are you sure you want to cancel appointment <strong>${appId}</strong> for <strong>${patient}</strong> (${schedule})? Per SRS 5.2, the status will update to <strong>Cancelled</strong> without hard deletion.`;
+        document.getElementById("cancel-note").value = tr.dataset.cancelNote || "";
+
+        document.getElementById("cancel-modal").classList.add("show");
+    }
+
+    function closeCancelModal() {
+        pendingCancelRow = null;
+        document.getElementById("cancel-modal").classList.remove("show");
+    }
+
+    function confirmRowCancellation(event) {
+        event.preventDefault();
+        if (!pendingCancelRow) return;
+
+        const note = document.getElementById("cancel-note").value.trim();
+        if (note) {
+            pendingCancelRow.dataset.cancelNote = note;
+        }
+
+        pendingCancelRow.dataset.filter = "cancelled";
+        pendingCancelRow.querySelector('[data-f="status"]').innerHTML =
+            '<span class="status-badge status-cancelled">Cancelled</span>';
+        pendingCancelRow.querySelector(".row-actions").innerHTML =
+            '<button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button>';
+
         refreshStats();
+        applyActiveFilter();
+        closeCancelModal();
     }
 
     function closeAppointmentModal() {
+        activeAppointmentId = null;
         document.getElementById("appointment-modal").classList.remove("show");
     }
 
@@ -311,6 +390,7 @@
 
         tr.dataset.filter = statusKey;
         refreshStats();
+        applyActiveFilter();
         closeAppointmentModal();
     }
 
@@ -323,20 +403,26 @@
         document.getElementById("statCompleted").textContent = rows.filter(r => r.dataset.filter === "completed").length;
     }
 
+    function applyActiveFilter() {
+        const activePill = document.querySelector(".filter-pill.active");
+        const filter = activePill ? activePill.dataset.filter : "all";
+        document.querySelectorAll("#crudBody tr").forEach(row => {
+            row.style.display = (filter === "all" || row.dataset.filter === filter) ? "" : "none";
+        });
+    }
+
     document.querySelectorAll(".filter-pill").forEach(pill => {
         pill.addEventListener("click", () => {
             document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
             pill.classList.add("active");
-            const filter = pill.dataset.filter;
-            document.querySelectorAll("#crudBody tr").forEach(row => {
-                row.style.display = (filter === "all" || row.dataset.filter === filter) ? "" : "none";
-            });
+            applyActiveFilter();
         });
     });
 
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
             closeAppointmentModal();
+            closeCancelModal();
         }
     });
 </script>
