@@ -31,7 +31,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                 .FirstOrDefaultAsync(a => a.Username == model.Username);
 
             // Check if the account exists first.
-            if (account == null)
+            if (account == null || account.PasswordHash != model.PasswordHash)
             {
                 ViewBag.Error = "Invalid username or password.";
                 return View("Login");
