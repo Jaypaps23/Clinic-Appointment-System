@@ -140,3 +140,150 @@
         </form>
     </div>
 </div>
+
+
+<!--ADDD PATIENT -->
+<div id="patient-modal"
+     class="modal"
+     onclick="if (event.target === this) closePatientModal()">
+    <div class="modal-box sched-modal">
+        <!-- Header -->
+        <div class="sched-head">
+            <div>
+                <span id="patient-modal-badge" class="sched-pill">NEW PATIENT REGISTRATION</span>
+                <h3 id="patient-modal-title">Add New Patient</h3>
+            </div>
+
+            <button type="button"
+                    onclick="closePatientModal()"
+                    aria-label="Close patient modal"
+                    class="sched-x">
+                &times;
+            </button>
+        </div>
+
+        <!-- Form -->
+        <form id="patient-form" onsubmit="savePatient(event)" class="sched-body">
+            <div class="sched-grid">
+                <div class="form-group">
+                    <label for="pt-fname">FIRST NAME (PT_FNAME)</label>
+                    <input id="pt-fname" type="text" placeholder="e.g. Maria" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="pt-lname">LAST NAME (PT_LNAME)</label>
+                    <input id="pt-lname" type="text" placeholder="e.g. Santos" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="pt-bday">BIRTHDAY (YYYY-MM-DD)</label>
+                    <input id="pt-bday" type="date" value="1995-04-12" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="pt-gender">GENDER (PT_GENDER)</label>
+                    <select id="pt-gender">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="pt-contact">CONTACT NUMBER</label>
+                    <input id="pt-contact" type="tel" placeholder="0917-000-0000" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="pt-email">EMAIL ADDRESS</label>
+                    <input id="pt-email" type="email" placeholder="patient@email.com" required />
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+                <label for="pt-address">HOME ADDRESS (PT_ADDRESS)</label>
+                <input id="pt-address" type="text" placeholder="Banilad, Cebu City" required />
+            </div>
+
+            <!-- Footer -->
+            <div class="sched-footer">
+                <button type="button" onclick="closePatientModal()" class="btn-modal-close">
+                    Close
+                </button>
+
+                <button id="patient-save-button" type="submit" class="btn-action">
+                    Create Patient
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    let activePatientId = null;
+
+    function openPatientModal(data = {}) {
+        activePatientId = data.id || null;
+
+        document.getElementById("patient-modal-badge").textContent =
+            data.id ? `PATIENT PROFILE • ${data.id}` : "NEW PATIENT REGISTRATION";
+
+        document.getElementById("patient-modal-title").textContent =
+            data.id ? `Edit Patient Record (${data.id})` : "Add New Patient";
+
+        document.getElementById("pt-fname").value = data.fname || "";
+        document.getElementById("pt-lname").value = data.lname || "";
+        document.getElementById("pt-bday").value = data.bday || "1995-04-12";
+        document.getElementById("pt-gender").value = data.gender || "Male";
+        document.getElementById("pt-contact").value = data.contact || "";
+        document.getElementById("pt-email").value = data.email || "";
+        document.getElementById("pt-address").value = data.address || "";
+
+        document.getElementById("patient-save-button").textContent =
+            data.id ? "Save Patient Changes" : "Create Patient";
+
+        document.getElementById("patient-modal").classList.add("show");
+    }
+
+    function closePatientModal() {
+        document.getElementById("patient-modal").classList.remove("show");
+    }
+
+    function savePatient(event) {
+        event.preventDefault();
+
+        const fname = document.getElementById("pt-fname").value.trim();
+        const lname = document.getElementById("pt-lname").value.trim();
+        const bday = document.getElementById("pt-bday").value;
+        const gender = document.getElementById("pt-gender").value;
+        const contact = document.getElementById("pt-contact").value.trim();
+        const email = document.getElementById("pt-email").value.trim();
+        const address = document.getElementById("pt-address").value.trim();
+
+        const tbody = document.getElementById("crudBody");
+        if (tbody) {
+            const nextNum = String(tbody.querySelectorAll("tr").length + 1).padStart(3, "0");
+            const newId = `PT-${nextNum}`;
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                    <td>${newId}</td>
+                    <td><strong>${fname} ${lname}</strong></td>
+                    <td>${bday} &bull; ${gender}</td>
+                    <td>${contact}</td>
+                    <td>${email}</td>
+                    <td>${address}</td>
+                    <td class="row-actions">
+                        <button type="button" class="btn-row-view">View</button>
+                    </td>
+                `;
+            tbody.appendChild(tr);
+        }
+
+        closePatientModal();
+    }
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closePatientModal();
+        }
+    });
+</script>
