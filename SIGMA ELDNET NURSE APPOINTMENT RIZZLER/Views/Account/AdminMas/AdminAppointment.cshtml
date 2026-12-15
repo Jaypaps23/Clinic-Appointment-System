@@ -5,11 +5,14 @@
     ViewData["Active"] = "Appointment";
 }
 
+
+
+
 <div class="page-heading">
     <div class="hero-left">
         <h2>Appointments Management</h2>
         <p>Schedule visits, assign nurses, and update booking statuses (Pending, Approved, Completed, Cancelled).</p>
-        <button type="button" class="btn-primary" data-open>+ New Appointment</button>
+        <button asp-controller="Account" asp-action="CreateAppointment" type="button" class="btn-primary" data-open>+ New Appointment</button>
     </div>
     <div class="hero-right">
         <div class="glass glass-big">
@@ -143,3 +146,73 @@
         </form>
     </div>
 </div>
+
+
+<div class="modal" id="apptModal">
+    <div class="modal-box sched-modal">
+        <div class="sched-head">
+            <div>
+                <span class="sched-pill">CLINIC SCHEDULING</span>
+                <h3>New Clinic Appointment</h3>
+            </div>
+            <button type="button" class="sched-x" id="apptCloseX" aria-label="Close">&times;</button>
+        </div>
+
+        <form id="apptForm" class="sched-body" novalidate>
+            <div class="sched-grid">
+                <div class="form-group">
+                    <label>PATIENT (PT_ID)</label>
+                    <select name="pt_id" required>
+                        <option value="PT-001">Jorj Washthetone (PT-001)</option>
+                        <option value="PT-002">Maria Santos (PT-002)</option>
+                        <option value="PT-003">Carlos Reyes (PT-003)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>ATTENDING DOCTOR (DOC_ID)</label>
+                    <select name="doc_id" required>
+                        <option value="DOC-01">Dr. Ernest Allen (General)</option>
+                        <option value="DOC-02">Dr. John Smith (Pediatrics)</option>
+                        <option value="DOC-03">Dr. Emily Cruz (Internal Med)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>ASSIGN NURSE (STAFF_ID)</label>
+                    <select name="staff_id" required>
+                        <option value="STF-03">John Paul Matias (STF-03)</option>
+                        <option value="STF-01">Angela Gomez (STF-01)</option>
+                        <option value="STF-02">Mark Villanueva (STF-02)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>BOOKING STATUS (APP_STATUS)</label>
+                    <select name="app_status" required>
+                        <option value="Approved" selected>Approved</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>DATE (YYYY-MM-DD)</label>
+                    <input type="date" name="app_date" value="2026-12-02" required />
+                </div>
+
+                <div class="form-group">
+                    <label>TIME SLOT</label>
+                    <input type="text" name="app_time" value="09:00 AM" placeholder="09:00 AM" required />
+                </div>
+            </div>
+
+            <div class="sched-footer">
+                <button type="button" class="btn-modal-close" id="apptClose">Close</button>
+                <button type="submit" class="btn-action">Create Appointment</button>
+            </div>
+        </form>
+    </div>
+</div>
+

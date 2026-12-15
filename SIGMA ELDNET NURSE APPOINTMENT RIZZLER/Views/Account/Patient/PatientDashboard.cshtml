@@ -6,15 +6,15 @@
 
 <section class="hero">
     <div>
-        <h2>Welcome to CliniCare</h2>
-        <a asp-controller="Account" asp-action="PatientAppointment" class="btn-primary hero-btn"><span class="plus">+</span> Book Appointment</a>
+        <h2>Patient Operations Overview</h2>
+        <a asp-controller="Account" asp-action="Patient" class="btn-primary hero-btn"><span class="plus">+</span> Manage Queue</a>
     </div>
     <div class="hero-right">
-        <div class="glass glass-big"><span>Consultation Records:</span><strong>1</strong></div>
+        <div class="glass glass-big"><span>Today's Appointments:</span><strong>0</strong></div>
         <div class="glass glass-legend">
-            <span><i class="dot d-pending"></i>1 Pending</span>
+            <span><i class="dot d-pending"></i>0 Pending</span>
             <span><i class="dot d-approved"></i>0 Approved</span>
-            <span><i class="dot d-completed"></i>1 Completed</span>
+            <span><i class="dot d-completed"></i>0 Completed</span>
             <span><i class="dot d-cancelled"></i>0 Cancelled</span>
         </div>
     </div>
@@ -23,25 +23,24 @@
 <section class="stat-row">
     <div class="stat-tile">
         <div class="stat-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></div>
-        <div><div class="label">Next Appointment</div><div class="num">Dec 2</div><div class="sub">Dr. John Smith &middot; 09:00</div></div>
+        <div><div class="label">Pending Requests</div><div class="num">0</div><div class="sub">Awaiting Triage</div></div>
     </div>
     <div class="stat-tile">
         <div class="stat-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.5-4 3.2-6 6.5-6s6 2 6.5 6" /><circle cx="17" cy="9" r="2.5" /><path d="M16.5 14c3 .2 4.6 2 5 5" /></svg></div>
-        <div><div class="label">My Appointments</div><div class="num">2</div><div class="sub">Total booked</div></div>
+        <div><div class="label">Registered Patients</div><div class="num">0</div><div class="sub">Directory Total</div></div>
     </div>
     <div class="stat-tile">
         <div class="stat-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M12 8v8M8 12h8" /></svg></div>
-        <div><div class="label">Consultation Records</div><div class="num">1</div><div class="sub">On file</div></div>
+        <div><div class="label">On-Duty Doctors</div><div class="num">0</div><div class="sub">Available Today</div></div>
     </div>
 </section>
 
 <section class="dash-bottom">
     <div class="panel">
-        <div class="panel-header"><h2>My Appointments</h2></div>
+        <div class="panel-header"><h2>Today's Appointment Queue</h2></div>
         <table>
-            <thead><tr><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+            <thead><tr><th>Patient</th><th>Doctor</th><th>Assigned Nurse</th><th>Schedule</th><th>Status</th></tr></thead>
             <tbody>
-                
             </tbody>
         </table>
     </div>
@@ -50,7 +49,6 @@
         <div>
             <h3>Upcoming</h3>
             <ul class="timeline">
-                
             </ul>
         </div>
         <div>
@@ -63,3 +61,4 @@
         </div>
     </div>
 </section>
+

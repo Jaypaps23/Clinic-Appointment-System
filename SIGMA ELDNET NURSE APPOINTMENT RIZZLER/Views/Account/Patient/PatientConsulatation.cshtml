@@ -1,0 +1,42 @@
+﻿@{
+    Layout = "~/Views/Account/Patient/_PatientLayout.cshtml";
+    ViewData["Title"] = "Consultation";
+    ViewData["Active"] = "Consultation";
+}
+
+<div class="page-top">
+    <div class="page-heading">
+        <h2>Consultation &amp; Triage</h2>
+        <p>Log patient vitals and review consultation history</p>
+    </div>
+    <button type="button" class="btn-primary" id="newTriage">+ Log Vitals</button>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Consultation Records</h2>
+        <div class="panel-tools"><input type="search" class="search-box" placeholder="Search..." data-filter="consBody" /></div>
+    </div>
+    <table>
+        <thead><tr><th>Date</th><th>Patient</th><th>Doctor</th><th>Vitals / Symptoms</th><th>Diagnosis</th><th>Actions</th></tr></thead>
+        <tbody id="consBody">
+        </tbody>
+    </table>
+</section>
+
+<div class="modal" id="triageModal">
+    <div class="modal-box">
+        <h3>Log Patient Vitals</h3>
+        <form id="triageForm" novalidate>
+            <div class="form-group"><label>Patient Name</label><input type="text" name="patient" required /></div>
+            <div class="form-group"><label>Attending Doctor</label><input type="text" name="doctor" required /></div>
+            <div class="form-group"><label>Blood Pressure &amp; Temp</label><input type="text" name="vitals" placeholder="120/80 mmHg • 36.8 °C" required /></div>
+            <div class="form-group"><label>Chief Complaint / Symptoms</label><input type="text" name="symptoms" required /></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="triageClose">Close</button>
+                <button type="submit" class="btn-action">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+

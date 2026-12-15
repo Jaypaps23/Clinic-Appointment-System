@@ -105,7 +105,14 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("AdminMas/AdminSettings");
         }
-
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CreateAppointment(string pt_id, string doc_id, string staff_id, string app_status, DateTime app_date, string app_time)
+        {
+            // TODO: Save appointment record to PostgreSQL database
+            TempData["SuccessMessage"] = $"Appointment created for {pt_id} on {app_date:yyyy-MM-dd} at {app_time}.";
+            return RedirectToAction("Appointment");
+        }
 
 
         //Doctor nav bar
@@ -176,6 +183,11 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         public IActionResult PatientRecords()
         {
             return View("Patient/PatientRecords");
+        }
+        [HttpGet]
+        public IActionResult PatientConsulatation()
+        {
+            return View("Patient/PatientConsulatation");
         }
 
     }

@@ -111,6 +111,7 @@ body {
             background: var(--teal);
             box-shadow: 0 6px 14px rgba(38,176,140,.45);
         }
+
 /* tiny icon */
 .ico {
     width: 20px;
@@ -247,11 +248,11 @@ body {
     }
 
     .page-heading p {
-        color: var(--gray);
+        color: #cfe0ee;
         font-size: .9rem;
     }
 
-/* ---------- Buttons (hover = colour wipe + lift + glow) ---------- */
+/* ---------- Buttons ---------- */
 .btn-primary, .btn-action, .btn-quick, .btn-wide, .btn-status, .btn-edit, .btn-delete, .btn-cancel, .filter-pill, .cal-nav {
     cursor: pointer;
     font-family: inherit;
@@ -909,18 +910,6 @@ tbody tr {
         box-shadow: 0 0 0 3px rgba(47,123,214,.2);
     }
 
-.field-error {
-    display: block;
-    color: #b42318;
-    font-size: .78rem;
-    font-weight: 600;
-    margin-top: .25rem;
-}
-
-.invalid {
-    border-color: #b42318 !important;
-}
-
 /* ---------- Modal ---------- */
 .modal {
     display: none;
@@ -964,15 +953,6 @@ tbody tr {
     gap: .6rem;
     margin-top: 1rem;
 }
-
-.about-body {
-    padding: 1.5rem;
-    line-height: 1.6;
-}
-
-    .about-body h3 {
-        margin: 1rem 0 .4rem;
-    }
 
 @keyframes fadeIn {
     from {
@@ -1060,6 +1040,3 @@ tbody tr {
         animation: none !important;
     }
 }
-
-
-/* ---------- Patient-only additions go below ---------- */
