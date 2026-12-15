@@ -1,39 +1,125 @@
 ﻿@{
     Layout = "~/Views/Account/AdminMas/_AdminLayout.cshtml";
     ViewData["Title"] = "Doctors";
+    ViewData["Subtitle"] = "Doctor Profiles & Schedules • Physician Roster";
     ViewData["Active"] = "Doctors";
 }
 
 <div class="page-heading">
-    <h2>Doctors</h2>
-    <p>Manage doctors</p>
+    <div class="hero-left">
+        <h2>Doctors &amp; Availability</h2>
+        <p>Manage physician specializations, active statuses (doc_isactive), and weekly schedule time slots.</p>
+        <button type="button" class="btn-primary" data-open>+ Add Doctor</button>
+    </div>
 </div>
 
-<section class="panel">
-    <div class="panel-header">
-        <h2>Doctors List</h2>
-        <div class="panel-tools">
-            <input type="search" class="search-box" placeholder="Search..." />
-            <button type="button" class="btn-action" data-open>+ Add Doctor</button>
+<section class="stat-row">
+    <div class="stat-tile">
+        <div>
+            <div class="label">Active Doctors</div>
+            <div class="num">3</div>
+            <div class="sub">Registered Physicians</div>
         </div>
+        <div class="stat-ico teal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3" /><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4" /></svg></div>
     </div>
-    <table>
-        <thead><tr><th>Name</th><th>Specialization</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead>
-        <tbody id="crudBody">
-            <tr><td data-f="name">Dr. John Paul Manubag</td><td data-f="spec">General Medicine</td><td data-f="contact">0917-000-0006</td><td data-f="status"><span class="status-badge status-active">Active</span></td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
-            <tr><td data-f="name">Dr. Mabanag</td><td data-f="spec">Pediatrics</td><td data-f="contact">0917-000-0007</td><td data-f="status"><span class="status-badge status-active">Active</span></td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
-            <tr><td data-f="name">Dr. Oten</td><td data-f="spec">Cardiology</td><td data-f="contact">0917-000-0008</td><td data-f="status"><span class="status-badge status-inactive">Inactive</span></td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
-        </tbody>
-    </table>
+    <div class="stat-tile">
+        <div>
+            <div class="label">On-Duty Today</div>
+            <div class="num">3</div>
+            <div class="sub">Available for Booking</div>
+        </div>
+        <div class="stat-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M12 8v8M8 12h8" /></svg></div>
+    </div>
+    <div class="stat-tile">
+        <div>
+            <div class="label">Specializations</div>
+            <div class="num">3</div>
+            <div class="sub">Clinical Departments</div>
+        </div>
+        <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h4" /></svg></div>
+    </div>
 </section>
+
+<div class="two-col">
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Clinic Doctors</h2>
+            <span class="entity-tag">Entity: Doctor (doc_id)</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Doctor Name</th>
+                    <th>Specialization</th>
+                    <th>Contact Email</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="crudBody">
+                <tr>
+                    <td data-f="name"><strong>Dr. Ernest Allen</strong></td>
+                    <td data-f="spec">General Medicine</td>
+                    <td data-f="contact">dr.allen@clinicare.ph</td>
+                    <td data-f="status"><span class="status-badge status-active">Active</span></td>
+                    <td class="row-actions"><button type="button" class="entity-link btn-edit" style="border:none;background:none;">View &bull; Edit</button></td>
+                </tr>
+                <tr>
+                    <td data-f="name"><strong>Dr. John Paul Manubag</strong></td>
+                    <td data-f="spec">Internal Medicine</td>
+                    <td data-f="contact">dr.manubag@clinicare.ph</td>
+                    <td data-f="status"><span class="status-badge status-active">Active</span></td>
+                    <td class="row-actions"><button type="button" class="entity-link btn-edit" style="border:none;background:none;">View &bull; Edit</button></td>
+                </tr>
+                <tr>
+                    <td data-f="name"><strong>Dr. Mabanag</strong></td>
+                    <td data-f="spec">Pediatrics</td>
+                    <td data-f="contact">dr.mabanag@clinicare.ph</td>
+                    <td data-f="status"><span class="status-badge status-active">Active</span></td>
+                    <td class="row-actions"><button type="button" class="entity-link btn-edit" style="border:none;background:none;">View &bull; Edit</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Weekly Schedule Slots</h2>
+            <span class="entity-link">Doctor Schedule</span>
+        </div>
+        <div class="panel-body">
+            <div class="slot-card">
+                <div>
+                    <small>Mon &ndash; Wed (Dr. Allen)</small>
+                    <strong>08:00 AM &ndash; 05:00 PM</strong>
+                </div>
+                <span class="status-badge status-nurse">Available</span>
+            </div>
+            <div class="slot-card">
+                <div>
+                    <small>Thu &ndash; Fri (Dr. Manubag)</small>
+                    <strong>08:00 AM &ndash; 05:00 PM</strong>
+                </div>
+                <span class="status-badge status-nurse">Available</span>
+            </div>
+            <div class="slot-card">
+                <div>
+                    <small>Saturday (Dr. Mabanag)</small>
+                    <strong>09:00 AM &ndash; 01:00 PM</strong>
+                </div>
+                <span class="status-badge status-approved">On Call</span>
+            </div>
+        </div>
+    </section>
+</div>
 
 <div class="modal" data-title="Doctor">
     <div class="modal-box">
-        <h3></h3>
+        <h3>Add Doctor</h3>
         <form class="crud-form" novalidate>
-            <div class="form-group"><label>Name</label><input type="text" name="name" required /></div>
+            <div class="form-group"><label>Doctor Name</label><input type="text" name="name" required /></div>
             <div class="form-group"><label>Specialization</label><input type="text" name="spec" required /></div>
-            <div class="form-group"><label>Contact</label><input type="tel" name="contact" required /></div>
+            <div class="form-group"><label>Contact Email</label><input type="email" name="contact" required /></div>
             <div class="form-group"><label>Status</label><select name="status" required><option>Active</option><option>Inactive</option></select></div>
             <div class="modal-actions">
                 <button type="button" class="btn-cancel" data-close>Cancel</button>

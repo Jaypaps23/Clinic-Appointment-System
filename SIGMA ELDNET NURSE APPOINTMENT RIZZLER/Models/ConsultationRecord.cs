@@ -4,16 +4,16 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models
 {
     public class ConsultationRecord
     {
-
-        public int Cons_id { get; set; }
-        public int App_id { get; set; }
-        public int Pt_id { get; set; }
-        public int Doc_id { get; set; }
-        public DateTime Cons_date { get; set; }
-        public string Cons_symptoms { get; set; } = string.Empty;
-        public string Cons_diagnosis { get; set; } = string.Empty;
-        public string Cons_treatment_notes { get; set; } = string.Empty;
-        public string Cons_prescription { get; set; } = string.Empty;
-        public bool Cons_is_confidential { get; set; }
+        [Key]
+        public int ConsId { get; set; }
+        public int AppId { get; set; }
+        public int PtId { get; set; }
+        public int DocId { get; set; }
+        public DateTime ConsDate { get; set; }
+        public string ConsSymptoms { get; set; } = string.Empty;
+        public string ConsDiagnosis { get; set; } = string.Empty;
+        public string ConsTreatmentNotes { get; set; } = string.Empty;
+        public string ConsPrescription { get; set; } = string.Empty;
+        public bool ConsIsConfidential { get; set; }
     }
 }

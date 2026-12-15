@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Data;
 using SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
 {
-    public class AccountController : Controller
+    public class AccountController(DatabaseContext db) : Controller
     {
-
+       
         public IActionResult Index()
         {
             return View();
@@ -21,19 +23,43 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         // }
         //larping different users kai cenat
         [HttpPost]
-        public IActionResult Login(LoginViewModel model)
+        public async Task<IActionResult> Login(Accounts model)
         {
-            if (model.Username == "user1")
+            var account = await db.Accounts.AsNoTracking().FirstOrDefaultAsync(a => a.Username == model.Username);
+           var staff = await db.ClinicStaff.AsNoTracking().FirstOrDefaultAsync(s => s.StaffId == account.StaffId);
+            if (account == null)
             {
+                return View(model);
+            }
+            HttpContext.Session.SetInt32("AccountId", account.AccountId);
+            HttpContext.Session.SetInt32("StaffId", account.StaffId);
+            HttpContext.Session.SetString("Username", account.Username);
+            HttpContext.Session.SetString("Role", account.Role);
+            HttpContext.Session.SetString("FullName", staff != null ? $"{staff.StaffFname} {staff.StaffLname}" : account.Username);
+            if (account.Role == "Admin")
+            {
+               
                 return View("AdminMas/Admin");
             }
-            else if (model.Username == "user2")
+            else if (account.Role == "Doctor")
+
             {
+                var doctor = await db.Doctor.AsNoTracking().FirstOrDefaultAsync(d => d.StaffId == account.StaffId && d.DocIsActive);
+
+                if (doctor != null)
+                {
+                    HttpContext.Session.SetInt32("DocId", doctor.DocId);
+                    HttpContext.Session.SetString("DocSpec", doctor.DocSpec);
+                }
                 return View("DoctorDomain/DoctorSchedule");
             }
-            else if (model.Username == "user3")
+            else if (account.Role == "Nurse")
             {
                 return View("StaffDomainExpansion/StaffAppointment");
+            }
+            else if (model.Username == "user4")
+            {
+                return View("Patient/PatientDashboard");
             }
 
             else
@@ -84,6 +110,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         [HttpGet]
         public IActionResult Patients()
         {
+
             return View("AdminMas/AdminPatients");
         }
         [HttpGet]
@@ -97,12 +124,13 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             return View("AdminMas/AdminConsultationRecords");
         }
         [HttpGet]
-        public IActionResult About()
+        public IActionResult Settings()
         {
-            return View("AdminMas/AdminAbout");
+            return View("AdminMas/AdminSettings");
         }
 
-        
+
+
         //Doctor nav bar
         [HttpGet]
         public IActionResult drSchedule()
@@ -119,11 +147,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("DoctorDomain/DoctorConsultationRecord");
         }
-        [HttpGet]
-        public IActionResult drAbout()
-        {
-            return View("DoctorDomain/DoctorAbout");
-        }
+        
 
 
         //staff nav bar
@@ -142,11 +166,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("StaffDomainExpansion/StaffConsultationRecords");
         }
-        [HttpGet]
-        public IActionResult stfAbout()
-        {
-            return View("StaffDomainExpansion/StaffAbout");
-        }
+       
         [HttpGet]
         public IActionResult stfPatient()
         {
@@ -157,5 +177,29 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("StaffDomainExpansion/StaffDoctor");
         }
+
+
+        //patient nav bar
+        [HttpGet]
+        public IActionResult PatientDashboard()
+        {
+            return View("Patient/PatientDashboard");
+        }
+        [HttpGet]
+        public IActionResult PatientDoctor()
+        {
+            return View("Patient/PatientDoctor");
+        }
+        [HttpGet]
+        public IActionResult PatientAppointment()
+        {
+            return View("Patient/PatientAppointment");
+        }
+        [HttpGet]
+        public IActionResult PatientRecords()
+        {
+            return View("Patient/PatientRecords");
+        }
+
     }
 }

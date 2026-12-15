@@ -1,0 +1,400 @@
+﻿/* ===== CliniCare login page ===== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --navy: #08304f;
+    --navy-dark: #062845;
+    --blue: #0a84c6;
+    --sky: #4fc3f7;
+    --teal: #1fa88a;
+    --teal-dark: #168a71;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    background: #fff;
+    color: #0b1a26;
+    overflow-x: hidden;
+    position: relative;
+}
+
+    body::before, body::after {
+        content: "";
+        position: fixed;
+        background: var(--blue);
+        border-radius: 50%;
+        width: 340px;
+        height: 340px;
+        z-index: 0;
+    }
+
+    body::before {
+        top: -190px;
+        left: -170px;
+    }
+
+    body::after {
+        bottom: -190px;
+        right: -170px;
+    }
+
+.login-stage {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.login-card {
+    width: 400px;
+    min-height: 450px;
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(8,48,79,.25);
+    padding: 2.2rem 2.4rem;
+    margin-right: -36px;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: rise .5s ease;
+}
+
+    .login-card h2 {
+        font-size: 1.5rem;
+        font-weight: 500;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        margin-bottom: 2.4rem;
+    }
+
+    .login-card form {
+        width: 100%;
+    }
+
+.login-error {
+    width: 100%;
+    background: #fdecea;
+    color: #b42318;
+    border-radius: 6px;
+    padding: .6rem .8rem;
+    font-size: .85rem;
+    margin-bottom: 1rem;
+}
+
+.field {
+    margin-bottom: 1.1rem;
+}
+
+.input-row {
+    display: flex;
+    align-items: center;
+    height: 56px;
+    background: #fff;
+    border: 1px solid #9fb0bd;
+    border-left: 6px solid #2f6fc4;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.12);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+    .input-row:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(10,132,198,.25);
+    }
+
+    .input-row:focus-within {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px rgba(10,132,198,.25);
+    }
+
+    .input-row svg {
+        width: 24px;
+        height: 24px;
+        margin: 0 .8rem;
+        flex-shrink: 0;
+        color: #425466;
+    }
+
+    .input-row .sep {
+        width: 1px;
+        height: 22px;
+        background: #425466;
+        margin-right: .9rem;
+    }
+
+    .input-row input {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 1rem;
+        font-family: inherit;
+    }
+
+    .input-row.invalid {
+        border-color: #b42318;
+    }
+
+.field-error {
+    display: block;
+    color: #b42318;
+    font-size: .78rem;
+    font-weight: 600;
+    margin-top: .3rem;
+}
+
+.options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .75rem;
+    margin: .2rem 0 1.5rem;
+}
+
+    .options label {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        cursor: pointer;
+    }
+
+    .options input {
+        accent-color: var(--teal);
+        width: 15px;
+        height: 15px;
+    }
+
+    .options a {
+        color: #0b1a26;
+        text-decoration: underline;
+        transition: color .2s ease;
+    }
+
+        .options a:hover {
+            color: var(--blue);
+        }
+
+.login-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    margin: 0 auto;
+    width: 150px;
+    height: 52px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    color: #fff;
+    cursor: pointer;
+    background-image: linear-gradient(90deg, #1b8f70 50%, #26b08c 50%);
+    background-size: 200% 100%;
+    background-position: right;
+    background-repeat: no-repeat;
+    transition: background-position .35s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+    .login-btn svg {
+        width: 20px;
+        height: 20px;
+        transition: transform .25s ease;
+    }
+
+    .login-btn:hover {
+        background-position: left;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(31,168,138,.45);
+    }
+
+        .login-btn:hover svg {
+            transform: translateX(4px);
+        }
+
+    .login-btn:active {
+        transform: translateY(0) scale(.96);
+        box-shadow: none;
+    }
+
+    .login-btn:focus-visible {
+        outline: 3px solid rgba(79,195,247,.75);
+        outline-offset: 3px;
+    }
+
+.login-brand {
+    width: 414px;
+    min-height: 517px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #0a3a63 0%, var(--navy-dark) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-left: 36px;
+    text-align: center;
+    color: #fff;
+    animation: rise .6s ease;
+}
+
+    .login-brand svg {
+        width: 150px;
+        height: 150px;
+        margin-bottom: .6rem;
+    }
+
+    .login-brand h1 {
+        font-size: 3.2rem;
+        font-weight: 700;
+        color: #3fa9f5;
+        letter-spacing: -1px;
+    }
+
+        .login-brand h1 b {
+            color: #dff1ff;
+        }
+
+    .login-brand p {
+        letter-spacing: 3px;
+        font-size: .95rem;
+    }
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (max-width: 860px) {
+    .login-brand {
+        display: none;
+    }
+
+    .login-card {
+        margin-right: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+.about-link, .back-link {
+    display: inline-block;
+    text-decoration: none;
+    color: #fff;
+    font-weight: 700;
+    font-size: .85rem;
+    border-radius: 20px;
+    padding: .55rem 1.2rem;
+    background-image: linear-gradient(90deg, #168a71 50%, #08304f 50%);
+    background-size: 200% 100%;
+    background-position: right;
+    background-repeat: no-repeat;
+    transition: background-position .35s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+    .about-link:hover, .back-link:hover {
+        background-position: left;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(22,138,113,.4);
+    }
+
+    .about-link:active, .back-link:active {
+        transform: scale(.95);
+        box-shadow: none;
+    }
+
+.about-link {
+    position: fixed;
+    top: 1.2rem;
+    right: 1.5rem;
+    z-index: 5;
+}
+
+.about-section {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+}
+
+.about-card {
+    width: 400px;
+    min-height: 450px;
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(8,48,79,.25);
+    padding: 2.2rem 2.4rem;
+    margin-left: -37px;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: rise .5s ease;
+}
+
+.about-head {
+    background-image: linear-gradient(180deg, #0a3a63, #062845);
+    color: #fff;
+    padding: 1.4rem 2rem;
+}
+
+    .about-head p {
+        opacity: .85;
+        font-size: .9rem;
+        margin-top: .2rem;
+    }
+
+.about-body {
+    
+    grid-template-columns: 1.4fr 1fr;
+    gap: 2rem;
+    padding: 2rem;
+    line-height: 1.6;
+}
+
+    .about-body h3 {
+        color: #08304f;
+        margin-bottom: .5rem;
+    }
+
+.about-foot {
+    padding: 0 2rem 2rem;
+    background-image: linear-gradient(180deg, #0a3a63, #062845);
+    color: #fff;
+    padding:2rem;
+}
+
+@media (max-width: 860px) {
+    .about-body {
+        grid-template-columns: 1fr;
+    }
+}
