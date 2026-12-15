@@ -105,11 +105,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("AdminMas/AdminConsultationRecords");
         }
-        [HttpGet]
-        public IActionResult About()
-        {
-            return View("AdminMas/AdminAbout");
-        }
+        
 
         
         //Doctor nav bar
@@ -128,11 +124,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("DoctorDomain/DoctorConsultationRecord");
         }
-        [HttpGet]
-        public IActionResult drAbout()
-        {
-            return View("DoctorDomain/DoctorAbout");
-        }
+        
 
 
         //staff nav bar
@@ -151,11 +143,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("StaffDomainExpansion/StaffConsultationRecords");
         }
-        [HttpGet]
-        public IActionResult stfAbout()
-        {
-            return View("StaffDomainExpansion/StaffAbout");
-        }
+       
         [HttpGet]
         public IActionResult stfPatient()
         {

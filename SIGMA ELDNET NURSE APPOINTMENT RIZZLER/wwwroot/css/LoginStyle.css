@@ -58,7 +58,7 @@ body {
 }
 
 .login-card {
-    width: 395px;
+    width: 400px;
     min-height: 450px;
     background: #fff;
     border-radius: 22px;
@@ -346,12 +346,19 @@ body {
 }
 
 .about-card {
-    width: 900px;
-    max-width: 94vw;
+    width: 400px;
+    min-height: 450px;
     background: #fff;
     border-radius: 22px;
     box-shadow: 0 10px 30px rgba(8,48,79,.25);
-    overflow: hidden;
+    padding: 2.2rem 2.4rem;
+    margin-left: -37px;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: rise .5s ease;
 }
 
 .about-head {
@@ -367,7 +374,7 @@ body {
     }
 
 .about-body {
-    display: grid;
+    
     grid-template-columns: 1.4fr 1fr;
     gap: 2rem;
     padding: 2rem;
@@ -381,6 +388,9 @@ body {
 
 .about-foot {
     padding: 0 2rem 2rem;
+    background-image: linear-gradient(180deg, #0a3a63, #062845);
+    color: #fff;
+    padding:2rem;
 }
 
 @media (max-width: 860px) {
