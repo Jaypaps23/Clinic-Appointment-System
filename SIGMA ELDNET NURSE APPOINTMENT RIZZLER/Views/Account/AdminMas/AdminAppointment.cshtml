@@ -72,7 +72,7 @@
             </tr>
         </thead>
         <tbody id="crudBody">
-            <tr data-filter="pending" data-id="APP-01" data-patient="Jorj Washthetone (PT-001)" data-nurse="John Paul Matias (STF-03)" data-doctor="Dr. Ernest Allen (General)" data-date="2026-12-02" data-time="09:00 AM" data-reason="General Checkup" data-status="Pending">
+            <tr data-filter="pending" data-id="APP-01">
                 <td>APP-01</td>
                 <td data-f="patient"><strong>Jorj Washthetone</strong></td>
                 <td data-f="nurse">&mdash;</td>
@@ -85,7 +85,7 @@
                     <button type="button" class="btn-row-cancel" onclick="cancelRowBooking(this)">Cancel</button>
                 </td>
             </tr>
-            <tr data-filter="approved" data-id="APP-02" data-patient="Mark Zuckericeberg (PT-002)" data-nurse="John Paul Matias (STF-03)" data-doctor="Dr. John Paul Manubag (Internal)" data-date="2026-12-02" data-time="10:30 AM" data-reason="Follow-up Consultation" data-status="Approved">
+            <tr data-filter="approved" data-id="APP-02">
                 <td>APP-02</td>
                 <td data-f="patient"><strong>Mark Zuckericeberg</strong></td>
                 <td data-f="nurse">John Paul Matias</td>
@@ -98,7 +98,7 @@
                     <button type="button" class="btn-row-cancel" onclick="cancelRowBooking(this)">Cancel</button>
                 </td>
             </tr>
-            <tr data-filter="completed" data-id="APP-03" data-patient="Juan San Carlos (PT-003)" data-nurse="John Paul Matias (STF-03)" data-doctor="Dr. Mabanag (Pediatrics)" data-date="2026-12-03" data-time="02:00 PM" data-reason="Fever &amp; Cough" data-status="Completed">
+            <tr data-filter="completed" data-id="APP-03">
                 <td>APP-03</td>
                 <td data-f="patient"><strong>Juan San Carlos</strong></td>
                 <td data-f="nurse">John Paul Matias</td>
@@ -110,7 +110,7 @@
                     <button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button>
                 </td>
             </tr>
-            <tr data-filter="cancelled" data-id="APP-04" data-patient="Felix San Thomas (PT-004)" data-nurse="Unassigned" data-doctor="Dr. Trey (General)" data-date="2026-12-04" data-time="11:00 AM" data-reason="Routine Screening" data-status="Cancelled">
+            <tr data-filter="cancelled" data-id="APP-04">
                 <td>APP-04</td>
                 <td data-f="patient"><strong>Felix San Thomas</strong></td>
                 <td data-f="nurse">&mdash;</td>
@@ -151,38 +151,24 @@
             <div class="sched-grid">
                 <div class="form-group">
                     <label for="appointment-patient">PATIENT (PT_ID)</label>
-                    <select id="appointment-patient">
-                        <option value="Jorj Washthetone (PT-001)">Jorj Washthetone (PT-001)</option>
-                        <option value="Mark Zuckericeberg (PT-002)">Mark Zuckericeberg (PT-002)</option>
-                        <option value="Juan San Carlos (PT-003)">Juan San Carlos (PT-003)</option>
-                        <option value="Felix San Thomas (PT-004)">Felix San Thomas (PT-004)</option>
-                        <option value="Anna Maria Cruz (PT-005)">Anna Maria Cruz (PT-005)</option>
-                    </select>
+                    <input id="appointment-patient" type="text" placeholder="e.g. Jorj Washthetone" required />
                 </div>
 
                 <div class="form-group">
                     <label for="appointment-doctor">ATTENDING DOCTOR (DOC_ID)</label>
-                    <select id="appointment-doctor">
-                        <option value="Dr. Ernest Allen (General)">Dr. Ernest Allen (General)</option>
-                        <option value="Dr. John Paul Manubag (Internal)">Dr. John Paul Manubag (Internal)</option>
-                        <option value="Dr. Mabanag (Pediatrics)">Dr. Mabanag (Pediatrics)</option>
-                        <option value="Dr. Trey (General)">Dr. Trey (General)</option>
-                    </select>
+                    <input id="appointment-doctor" type="text" placeholder="e.g. Dr. Allen" required />
                 </div>
 
                 <div class="form-group">
                     <label for="appointment-nurse">ASSIGNED NURSE (STAFF_ID)</label>
-                    <select id="appointment-nurse">
-                        <option value="John Paul Matias (STF-03)">John Paul Matias (STF-03)</option>
-                        <option value="Unassigned">Unassigned</option>
-                    </select>
+                    <input id="appointment-nurse" type="text" placeholder="e.g. John Paul Matias" />
                 </div>
 
                 <div class="form-group">
                     <label for="appointment-status">BOOKING STATUS</label>
                     <select id="appointment-status">
-                        <option value="Approved">Approved</option>
                         <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
                         <option value="Completed">Completed</option>
                         <option value="Cancelled">Cancelled</option>
                     </select>
@@ -190,18 +176,18 @@
 
                 <div class="form-group">
                     <label for="appointment-date">VISIT DATE (YYYY-MM-DD)</label>
-                    <input id="appointment-date" type="date" value="2026-12-02" required />
+                    <input id="appointment-date" type="date" required />
                 </div>
 
                 <div class="form-group">
                     <label for="appointment-time">TIME SLOT</label>
-                    <input id="appointment-time" type="text" value="09:00 AM" placeholder="09:00 AM" required />
+                    <input id="appointment-time" type="text" placeholder="e.g. 09:00 AM" required />
                 </div>
             </div>
 
             <div class="form-group" style="margin-top: 1rem;">
                 <label for="appointment-reason">REASON FOR CONSULTATION (APP_REASON)</label>
-                <input id="appointment-reason" type="text" value="General Checkup" placeholder="General Checkup" required />
+                <input id="appointment-reason" type="text" placeholder="e.g. General Checkup" required />
             </div>
 
             <!-- Footer -->
@@ -221,60 +207,52 @@
 <script>
     let activeAppointmentId = null;
 
-    function openAppointmentModal(data = {}) {
-        activeAppointmentId = data.id || null;
+    function openAppointmentModal(data = null) {
+        const isEdit = data && data.id;
+        activeAppointmentId = isEdit ? data.id : null;
 
         document.getElementById("appointment-modal-badge").textContent =
-            data.id ? `VIEW & MANAGE BOOKING • ${data.id}` : "CLINIC SCHEDULING";
+            isEdit ? `VIEW & MANAGE BOOKING • ${data.id}` : "CLINIC SCHEDULING";
 
         document.getElementById("appointment-modal-title").textContent =
-            data.id ? `Booking Details & Approval (${data.id})` : "New Clinic Appointment";
+            isEdit ? `Booking Details & Approval (${data.id})` : "New Clinic Appointment";
 
-        document.getElementById("appointment-patient").value =
-            data.patient || "Jorj Washthetone (PT-001)";
-
-        document.getElementById("appointment-doctor").value =
-            data.doctor || "Dr. Ernest Allen (General)";
-
-        document.getElementById("appointment-nurse").value =
-            data.nurse || "John Paul Matias (STF-03)";
-
-        document.getElementById("appointment-status").value =
-            data.status || "Approved";
-
-        document.getElementById("appointment-date").value =
-            data.date || "2026-12-02";
-
-        document.getElementById("appointment-time").value =
-            data.time || "09:00 AM";
-
-        document.getElementById("appointment-reason").value =
-            data.reason || "General Checkup";
+        document.getElementById("appointment-patient").value = isEdit ? data.patient : "";
+        document.getElementById("appointment-doctor").value = isEdit ? data.doctor : "";
+        document.getElementById("appointment-nurse").value = isEdit ? data.nurse : "";
+        document.getElementById("appointment-status").value = isEdit ? data.status : "Pending";
+        document.getElementById("appointment-date").value = isEdit ? data.date : "";
+        document.getElementById("appointment-time").value = isEdit ? data.time : "";
+        document.getElementById("appointment-reason").value = isEdit ? data.reason : "";
 
         document.getElementById("appointment-save-button").textContent =
-            data.id ? "Save Booking Changes" : "Create Appointment";
+            isEdit
+                ? (data.status === "Pending" ? "Approve & Save Booking" : "Save Booking Changes")
+                : "Create Appointment";
 
         document.getElementById("appointment-modal").classList.add("show");
     }
 
     function editRowModal(btn) {
         const tr = btn.closest("tr");
+        const nurseRaw = tr.querySelector('[data-f="nurse"]').textContent.trim();
+        const scheduleParts = tr.querySelector('[data-f="schedule"]').textContent.split("•");
+
         openAppointmentModal({
             id: tr.dataset.id,
-            patient: tr.dataset.patient,
-            doctor: tr.dataset.doctor,
-            nurse: tr.dataset.nurse,
-            status: tr.dataset.status,
-            date: tr.dataset.date,
-            time: tr.dataset.time,
-            reason: tr.dataset.reason
+            patient: tr.querySelector('[data-f="patient"]').textContent.trim(),
+            nurse: (nurseRaw === "—" || nurseRaw === "-") ? "" : nurseRaw,
+            doctor: tr.querySelector('[data-f="doctor"]').textContent.trim(),
+            date: scheduleParts[0] ? scheduleParts[0].trim() : "",
+            time: scheduleParts[1] ? scheduleParts[1].trim() : "",
+            reason: tr.querySelector('[data-f="reason"]').textContent.trim(),
+            status: tr.querySelector('[data-f="status"]').textContent.trim()
         });
     }
 
     function cancelRowBooking(btn) {
         const tr = btn.closest("tr");
         if (!confirm(`Cancel appointment ${tr.dataset.id}?`)) return;
-        tr.dataset.status = "Cancelled";
         tr.dataset.filter = "cancelled";
         tr.querySelector('[data-f="status"]').innerHTML = '<span class="status-badge status-cancelled">Cancelled</span>';
         tr.querySelector(".row-actions").innerHTML = '<button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button>';
@@ -288,17 +266,15 @@
     function saveAppointment(event) {
         event.preventDefault();
 
-        const patientFull = document.getElementById("appointment-patient").value;
-        const doctorFull = document.getElementById("appointment-doctor").value;
-        const nurseFull = document.getElementById("appointment-nurse").value;
+        const patient = document.getElementById("appointment-patient").value.trim();
+        const doctor = document.getElementById("appointment-doctor").value.trim();
+        const nurseVal = document.getElementById("appointment-nurse").value.trim();
+        const nurseDisplay = nurseVal || "&mdash;";
         const status = document.getElementById("appointment-status").value;
         const date = document.getElementById("appointment-date").value;
-        const time = document.getElementById("appointment-time").value;
-        const reason = document.getElementById("appointment-reason").value;
+        const time = document.getElementById("appointment-time").value.trim();
+        const reason = document.getElementById("appointment-reason").value.trim();
 
-        const patientName = patientFull.replace(/\s*\([^)]*\)/, "");
-        const doctorName = doctorFull.replace(/\s*\([^)]*\)/, "");
-        const nurseName = nurseFull === "Unassigned" ? "&mdash;" : nurseFull.replace(/\s*\([^)]*\)/, "");
         const statusKey = status.toLowerCase();
         const actionsHtml = (statusKey === "pending" || statusKey === "approved")
             ? '<button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button> <button type="button" class="btn-row-cancel" onclick="cancelRowBooking(this)">Cancel</button>'
@@ -314,9 +290,9 @@
             tr.dataset.id = newId;
             tr.innerHTML = `
                     <td>${newId}</td>
-                    <td data-f="patient"><strong>${patientName}</strong></td>
-                    <td data-f="nurse">${nurseName}</td>
-                    <td data-f="doctor">${doctorName}</td>
+                    <td data-f="patient"><strong>${patient}</strong></td>
+                    <td data-f="nurse">${nurseDisplay}</td>
+                    <td data-f="doctor">${doctor}</td>
                     <td data-f="schedule">${date} &bull; ${time}</td>
                     <td data-f="reason">${reason}</td>
                     <td data-f="status"><span class="status-badge status-${statusKey}">${status}</span></td>
@@ -324,24 +300,16 @@
                 `;
             tbody.appendChild(tr);
         } else {
-            tr.querySelector('[data-f="patient"]').innerHTML = `<strong>${patientName}</strong>`;
-            tr.querySelector('[data-f="nurse"]').innerHTML = nurseName;
-            tr.querySelector('[data-f="doctor"]').textContent = doctorName;
+            tr.querySelector('[data-f="patient"]').innerHTML = `<strong>${patient}</strong>`;
+            tr.querySelector('[data-f="nurse"]').innerHTML = nurseDisplay;
+            tr.querySelector('[data-f="doctor"]').textContent = doctor;
             tr.querySelector('[data-f="schedule"]').innerHTML = `${date} &bull; ${time}`;
             tr.querySelector('[data-f="reason"]').textContent = reason;
             tr.querySelector('[data-f="status"]').innerHTML = `<span class="status-badge status-${statusKey}">${status}</span>`;
             tr.querySelector(".row-actions").innerHTML = actionsHtml;
         }
 
-        tr.dataset.patient = patientFull;
-        tr.dataset.doctor = doctorFull;
-        tr.dataset.nurse = nurseFull;
-        tr.dataset.status = status;
         tr.dataset.filter = statusKey;
-        tr.dataset.date = date;
-        tr.dataset.time = time;
-        tr.dataset.reason = reason;
-
         refreshStats();
         closeAppointmentModal();
     }
