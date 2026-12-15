@@ -1389,3 +1389,158 @@ tbody tr {
         grid-template-columns: 1fr;
     }
 }
+/* ---------- Figma Appointment Row Actions & Modal ---------- */
+.btn-row-view,
+.btn-row-cancel {
+    border: none;
+    border-radius: 8px;
+    padding: .34rem .8rem;
+    font-size: .78rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform .15s ease, box-shadow .15s ease, background-color .2s ease;
+}
+
+.btn-row-view {
+    background: #0084c9;
+    color: #fff;
+    margin-right: .3rem;
+}
+
+    .btn-row-view:hover {
+        background: #006da6;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(0, 132, 201, .35);
+    }
+
+.btn-row-cancel {
+    background: #f87171;
+    color: #fff;
+}
+
+    .btn-row-cancel:hover {
+        background: #ef4444;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(239, 68, 68, .35);
+    }
+
+.modal-box.sched-modal {
+    padding: 0;
+    border-top: none;
+    border-radius: 22px;
+    width: 540px;
+    max-width: 94vw;
+    overflow: hidden;
+    box-shadow: 0 20px 48px rgba(10, 25, 47, .42);
+}
+
+.sched-head {
+    background: linear-gradient(105deg, #2773c7 0%, #153c66 48%, #0d233d 100%);
+    padding: 1.4rem 1.75rem 1.5rem;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.sched-pill {
+    display: inline-block;
+    background: rgba(255, 255, 255, .18);
+    color: #e6f2ff;
+    font-size: .64rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: .28rem .72rem;
+    border-radius: 20px;
+    margin-bottom: .5rem;
+}
+
+.sched-head h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.sched-x {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, .15);
+    color: #fff;
+    font-size: 1.15rem;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color .2s ease, transform .18s ease;
+}
+
+    .sched-x:hover {
+        background: rgba(255, 255, 255, .28);
+        transform: scale(1.08);
+    }
+
+.sched-body {
+    padding: 1.5rem 1.75rem 1.6rem;
+    background: #fff;
+}
+
+.sched-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.15rem;
+}
+
+    .sched-grid .form-group {
+        margin-bottom: 0;
+    }
+
+.sched-body label {
+    font-size: .68rem;
+    letter-spacing: .5px;
+    color: #64748b;
+    margin-bottom: .38rem;
+}
+
+.sched-body select,
+.sched-body input {
+    border-radius: 12px;
+    padding: .65rem .85rem;
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--text);
+    border: 1px solid #dbe2ea;
+    background: #fff;
+}
+
+.sched-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .65rem;
+    margin-top: 1.45rem;
+}
+
+.btn-modal-close {
+    background: #fff;
+    color: var(--navy);
+    border: 1px solid #dbe2ea;
+    border-radius: 10px;
+    padding: .58rem 1.15rem;
+    font-size: .85rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+    .btn-modal-close:hover {
+        background: #f3f6fa;
+    }
+
+@media (max-width: 600px) {
+    .sched-grid {
+        grid-template-columns: 1fr;
+    }
+}
