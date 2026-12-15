@@ -107,7 +107,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         public IActionResult Patients()
         {
 
-            return View("Index", "Patients");
+            return View("AdminMas/AdminPatients");
         }
         [HttpGet]
         public IActionResult Doctors()
