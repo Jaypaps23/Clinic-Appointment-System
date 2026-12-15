@@ -1,39 +1,116 @@
 ﻿@{
     Layout = "~/Views/Account/AdminMas/_AdminLayout.cshtml";
     ViewData["Title"] = "Staff";
+    ViewData["Subtitle"] = "Clinic Staff Accounts • Role-Based Access Control (RBAC)";
     ViewData["Active"] = "Staff";
 }
 
 <div class="page-heading">
-    <h2>Staff</h2>
-    <p>Manage clinic staff</p>
+    <div class="hero-left">
+        <h2>Staff Management</h2>
+        <p>Manage Admin, Receptionist, and Nurse accounts, contact details, and encrypted RBAC permissions.</p>
+        <button type="button" class="btn-primary" data-open>+ Add Staff</button>
+    </div>
+   
 </div>
+
+<section class="stat-row">
+    <div class="stat-tile left-ico">
+        <div class="stat-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M12 8v8M8 12h8" /></svg></div>
+        <div>
+            <div class="label">Total Staff</div>
+            <div class="num">4</div>
+            <div class="sub">Active Clinic Accounts</div>
+        </div>
+    </div>
+    <div class="stat-tile left-ico">
+        <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h4" /></svg></div>
+        <div>
+            <div class="label">Receptionists</div>
+            <div class="num">2</div>
+            <div class="sub">Front Desk Operations</div>
+        </div>
+    </div>
+    <div class="stat-tile left-ico">
+        <div class="stat-ico teal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3" /><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4" /></svg></div>
+        <div>
+            <div class="label">Nurses</div>
+            <div class="num">1</div>
+            <div class="sub">Clinic Ward &amp; Triage</div>
+        </div>
+    </div>
+</section>
 
 <section class="panel">
     <div class="panel-header">
-        <h2>Staff List</h2>
-        <div class="panel-tools">
-            <input type="search" class="search-box" placeholder="Search..." />
-            <button type="button" class="btn-action" data-open>+ Add Staff</button>
+        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+            <h2>Clinic Staff Accounts</h2>
+            <div class="panel-tools">
+                <button type="button" class="filter-pill active teal" data-filter="all">All Roles</button>
+                <button type="button" class="filter-pill" data-filter="admin">Admin</button>
+                <button type="button" class="filter-pill" data-filter="receptionist">Receptionist</button>
+                <button type="button" class="filter-pill" data-filter="nurse">Nurse</button>
+            </div>
         </div>
+        <span class="entity-tag">Entity: Clinic Staff (staff_id)</span>
     </div>
     <table>
-        <thead><tr><th>Name</th><th>Role</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead>
+            <tr>
+                <th>Staff ID</th>
+                <th>Complete Name</th>
+                <th>Assigned Role</th>
+                <th>Email</th>
+                <th>Contact Number</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
         <tbody id="crudBody">
-            <tr><td data-f="name">Sample Nurse</td><td data-f="role">Nurse</td><td data-f="contact">0917-000-0001</td><td data-f="status"><span class="status-badge status-active">Active</span></td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
-            <tr><td data-f="name">Sample Receptionist</td><td data-f="role">Receptionist</td><td data-f="contact">0917-000-0002</td><td data-f="status"><span class="status-badge status-active">Active</span></td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
+            <tr data-filter="admin">
+                <td>STF-01</td>
+                <td data-f="name"><strong>Edrian Maglinte</strong></td>
+                <td data-f="role"><span class="status-badge status-admin">Admin</span></td>
+                <td data-f="email">admin@clinicare.ph</td>
+                <td data-f="contact">0917-888-0101</td>
+                <td class="row-actions">
+                    <button type="button" class="btn-icon edit" title="Edit">&#9998;</button>
+                    <button type="button" class="btn-icon del" title="Delete">&#128465;</button>
+                </td>
+            </tr>
+            <tr data-filter="receptionist">
+                <td>STF-02</td>
+                <td data-f="name"><strong>Johnkent Maratas</strong></td>
+                <td data-f="role"><span class="status-badge status-receptionist">Receptionist</span></td>
+                <td data-f="email">desk@clinicare.ph</td>
+                <td data-f="contact">0917-888-0102</td>
+                <td class="row-actions">
+                    <button type="button" class="btn-icon edit" title="Edit">&#9998;</button>
+                    <button type="button" class="btn-icon del" title="Delete">&#128465;</button>
+                </td>
+            </tr>
+            <tr data-filter="nurse">
+                <td>STF-03</td>
+                <td data-f="name"><strong>John Paul Matias</strong></td>
+                <td data-f="role"><span class="status-badge status-nurse">Nurse</span></td>
+                <td data-f="email">nurse@clinicare.ph</td>
+                <td data-f="contact">0917-888-0103</td>
+                <td class="row-actions">
+                    <button type="button" class="btn-icon edit" title="Edit">&#9998;</button>
+                    <button type="button" class="btn-icon del" title="Delete">&#128465;</button>
+                </td>
+            </tr>
         </tbody>
     </table>
 </section>
 
 <div class="modal" data-title="Staff">
     <div class="modal-box">
-        <h3></h3>
+        <h3>Add Staff</h3>
         <form class="crud-form" novalidate>
-            <div class="form-group"><label>Name</label><input type="text" name="name" required /></div>
-            <div class="form-group"><label>Role</label><select name="role" required><option>Nurse</option><option>Receptionist</option><option>Administrator</option></select></div>
-            <div class="form-group"><label>Contact</label><input type="tel" name="contact" required /></div>
-            <div class="form-group"><label>Status</label><select name="status" required><option>Active</option><option>Inactive</option></select></div>
+            <div class="form-group"><label>Complete Name</label><input type="text" name="name" required /></div>
+            <div class="form-group"><label>Assigned Role</label><select name="role" required><option>Admin</option><option>Receptionist</option><option>Nurse</option></select></div>
+            <div class="form-group"><label>Email</label><input type="email" name="email" required /></div>
+            <div class="form-group"><label>Contact Number</label><input type="tel" name="contact" required /></div>
             <div class="modal-actions">
                 <button type="button" class="btn-cancel" data-close>Cancel</button>
                 <button type="submit" class="btn-action">Save</button>

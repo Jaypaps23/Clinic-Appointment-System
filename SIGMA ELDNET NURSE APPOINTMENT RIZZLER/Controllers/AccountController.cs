@@ -100,9 +100,14 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("AdminMas/AdminConsultationRecords");
         }
-        
+        [HttpGet]
+        public IActionResult Settings()
+        {
+            return View("AdminMas/AdminSettings");
+        }
 
-        
+
+
         //Doctor nav bar
         [HttpGet]
         public IActionResult drSchedule()
