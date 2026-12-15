@@ -1,7 +1,4 @@
-﻿/* ===== DoctorDesign.css - CliniCare styles for the Doctor pages only =====
-   Used by _DoctorLayout.cshtml. Edit freely: changes here do not affect the other roles. */
-
-/* ===== CliniCare theme v2 - matches the Figma dashboard (all roles) ===== */
+﻿
 :root {
     --navy: #0f2741;
     --blue: #2f7bd6;
@@ -1065,5 +1062,3 @@ tbody tr {
     }
 }
 
-
-/* ---------- Doctor-only additions go below ---------- */

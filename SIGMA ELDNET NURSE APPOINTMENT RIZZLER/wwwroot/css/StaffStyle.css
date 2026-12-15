@@ -1,7 +1,4 @@
-﻿/* ===== StaffDesign.css - CliniCare styles for the Staff pages only =====
-   Used by _StaffLayout.cshtml. Edit freely: changes here do not affect the other roles. */
-
-/* ===== CliniCare theme v2 - matches the Figma dashboard (all roles) ===== */
+﻿
 :root {
     --navy: #0f2741;
     --blue: #2f7bd6;
@@ -1064,6 +1061,3 @@ tbody tr {
         animation: none !important;
     }
 }
-
-
-/* ---------- Staff-only additions go below ---------- */

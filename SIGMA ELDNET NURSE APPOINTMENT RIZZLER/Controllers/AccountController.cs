@@ -57,6 +57,10 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             {
                 return View("StaffDomainExpansion/StaffAppointment");
             }
+            else if (model.Username == "user4")
+            {
+                return View("Patient/PatientDashboard");
+            }
 
             else
             {
@@ -119,9 +123,14 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("AdminMas/AdminConsultationRecords");
         }
-        
+        [HttpGet]
+        public IActionResult Settings()
+        {
+            return View("AdminMas/AdminSettings");
+        }
 
-        
+
+
         //Doctor nav bar
         [HttpGet]
         public IActionResult drSchedule()
@@ -168,5 +177,29 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("StaffDomainExpansion/StaffDoctor");
         }
+
+
+        //patient nav bar
+        [HttpGet]
+        public IActionResult PatientDashboard()
+        {
+            return View("Patient/PatientDashboard");
+        }
+        [HttpGet]
+        public IActionResult PatientDoctor()
+        {
+            return View("Patient/PatientDoctor");
+        }
+        [HttpGet]
+        public IActionResult PatientAppointment()
+        {
+            return View("Patient/PatientAppointment");
+        }
+        [HttpGet]
+        public IActionResult PatientRecords()
+        {
+            return View("Patient/PatientRecords");
+        }
+
     }
 }

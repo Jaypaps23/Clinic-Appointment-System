@@ -1,39 +1,112 @@
 ﻿@{
     Layout = "~/Views/Account/AdminMas/_AdminLayout.cshtml";
-    ViewData["Title"] = "Consultation Records";
+    ViewData["Title"] = "Consultation";
+    ViewData["Subtitle"] = "Consultation Records & Logs • Confidential Medical History";
     ViewData["Active"] = "Records";
 }
 
 <div class="page-heading">
-    <h2>Consultation Records</h2>
-    <p>Manage consultation records</p>
+    <div class="hero-left">
+        <h2>Consultation Records</h2>
+        <p>Confidential patient diagnosis, symptoms, treatment notes, prescriptions, and privacy flags.</p>
+        <button type="button" class="btn-primary" data-open>+ New Record</button>
+    </div>
+   
 </div>
+
+<section class="stat-row">
+    <div class="stat-tile left-ico">
+        <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h4" /></svg></div>
+        <div>
+            <div class="label">Total Records</div>
+            <div class="num">3</div>
+            <div class="sub">Active Clinic History</div>
+        </div>
+    </div>
+    <div class="stat-tile left-ico">
+        <div class="stat-ico amber"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V6l-8-3Z" /><circle cx="12" cy="11" r="2" /><path d="M12 13v3" /></svg></div>
+        <div>
+            <div class="label">Confidential Logs</div>
+            <div class="num">2</div>
+            <div class="sub">Restricted Access</div>
+        </div>
+    </div>
+    <div class="stat-tile left-ico">
+        <div class="stat-ico teal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3" /><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4" /></svg></div>
+        <div>
+            <div class="label">Completed Today</div>
+            <div class="num">1</div>
+            <div class="sub">Updated Records</div>
+        </div>
+    </div>
+</section>
 
 <section class="panel">
     <div class="panel-header">
-        <h2>Consultation Records List</h2>
-        <div class="panel-tools">
-            <input type="search" class="search-box" placeholder="Search..." />
-            <button type="button" class="btn-action" data-open>+ Add Record</button>
-        </div>
+        <h2>Medical Consultation Logs</h2>
+        <span class="entity-tag">Entity: Consultation Record (cons_id)</span>
     </div>
     <table>
-        <thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Diagnosis</th><th>Actions</th></tr></thead>
+        <thead>
+            <tr>
+                <th>Record ID</th>
+                <th>Patient &amp; Attending Doctor</th>
+                <th>Date</th>
+                <th>Symptoms &amp; Diagnosis</th>
+                <th>Prescription</th>
+                <th>Privacy</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
         <tbody id="crudBody">
-            <tr><td data-f="patient">juan carlos</td><td data-f="doctor">Dr. Mabanag</td><td data-f="date">2026-12-03</td><td data-f="diagnosis">Common cold</td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
-            <tr><td data-f="patient">ivana alawi</td><td data-f="doctor">Dr. Manubag</td><td data-f="date">2026-12-02</td><td data-f="diagnosis">Routine check-up</td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
+            <tr>
+                <td>CONS-01</td>
+                <td data-f="patient"><strong>Juan San Carlos</strong> &bull; Dr. Mabanag</td>
+                <td data-f="date">2026-12-03</td>
+                <td data-f="diagnosis">Fever &amp; Cough &bull; <strong>Viral URI</strong></td>
+                <td data-f="prescription">Paracetamol 500mg</td>
+                <td><span class="status-badge status-confidential">&#128274; Confidential</span></td>
+                <td class="row-actions">
+                    <button type="button" class="btn-status">View</button>
+                    <button type="button" class="btn-edit">Edit</button>
+                </td>
+            </tr>
+            <tr>
+                <td>CONS-02</td>
+                <td data-f="patient"><strong>Mark Zuckericeberg</strong> &bull; Dr. Manubag</td>
+                <td data-f="date">2026-12-02</td>
+                <td data-f="diagnosis">Routine Check &bull; <strong>Normal Vitals</strong></td>
+                <td data-f="prescription">Multivitamins</td>
+                <td><span class="status-badge status-cancelled">Standard</span></td>
+                <td class="row-actions">
+                    <button type="button" class="btn-status">View</button>
+                    <button type="button" class="btn-edit">Edit</button>
+                </td>
+            </tr>
+            <tr>
+                <td>CONS-03</td>
+                <td data-f="patient"><strong>Jorj Washthetone</strong> &bull; Dr. Allen</td>
+                <td data-f="date">2026-12-02</td>
+                <td data-f="diagnosis">Mild Hypertension &bull; <strong>Stage 1 BP</strong></td>
+                <td data-f="prescription">Amlodipine 5mg</td>
+                <td><span class="status-badge status-confidential">&#128274; Confidential</span></td>
+                <td class="row-actions">
+                    <button type="button" class="btn-status">View</button>
+                    <button type="button" class="btn-edit">Edit</button>
+                </td>
+            </tr>
         </tbody>
     </table>
 </section>
 
 <div class="modal" data-title="Record">
     <div class="modal-box">
-        <h3></h3>
+        <h3>Add Record</h3>
         <form class="crud-form" novalidate>
-            <div class="form-group"><label>Patient</label><input type="text" name="patient" required /></div>
-            <div class="form-group"><label>Doctor</label><input type="text" name="doctor" required /></div>
+            <div class="form-group"><label>Patient &amp; Attending Doctor</label><input type="text" name="patient" required /></div>
             <div class="form-group"><label>Date</label><input type="date" name="date" required /></div>
-            <div class="form-group"><label>Diagnosis</label><input type="text" name="diagnosis" required /></div>
+            <div class="form-group"><label>Symptoms &amp; Diagnosis</label><input type="text" name="diagnosis" required /></div>
+            <div class="form-group"><label>Prescription</label><input type="text" name="prescription" required /></div>
             <div class="modal-actions">
                 <button type="button" class="btn-cancel" data-close>Cancel</button>
                 <button type="submit" class="btn-action">Save</button>
