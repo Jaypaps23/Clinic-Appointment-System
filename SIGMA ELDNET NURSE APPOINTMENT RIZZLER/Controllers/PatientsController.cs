@@ -54,10 +54,10 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                 .AsNoTracking()
                 .OrderBy(p => p.pt_id)
                 .ToListAsync();
-            return View("~/Views/Account/AdminMas/AdminPatients", patients);
+            return View("~/Views/Account/AdminMas/AdminPatients.cshtml", patients);
         }
         //display patient
-       
+        
 
         //add patient
         [HttpPost]

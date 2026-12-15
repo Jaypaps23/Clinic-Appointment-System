@@ -1,4 +1,6 @@
-﻿@{
+﻿@model IEnumerable<SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models.Patient>
+
+@{
     Layout = "~/Views/Account/AdminMas/_AdminLayout.cshtml";
     ViewData["Title"] = "Patients";
     ViewData["Subtitle"] = "Patient Records Management • Registered Directory";
@@ -65,10 +67,12 @@
                 var age = DateTime.Today.Year - pt.pt_birthday.Year;
                 if (pt.pt_birthday.Date > DateTime.Today.AddYears(-age)) { age--; }
                 <tr>
+                    <td>@pt.pt_id</td>
                     <td>@pt.pt_fname @pt.pt_lname</td>
-                    <td>@age</td>
+                    <td>@pt.pt_birthday</td>
                     <td data-f="contact">@pt.pt_contact_number</td>
-                    <td data-f="lastvisit">—</td>
+                    <td>@pt.pt_email</td>
+                    <td>@pt.pt_address</td>
                     <td class="row-actions">
                         <a asp-action="Details" asp-route-id="@pt.pt_id">View</a>
                     </td>
