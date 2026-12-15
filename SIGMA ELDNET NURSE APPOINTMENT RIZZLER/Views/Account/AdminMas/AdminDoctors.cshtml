@@ -1,4 +1,5 @@
-﻿@{
+﻿@model SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models.AdminDoctorsViewModel
+@{
     Layout = "~/Views/Account/AdminMas/_AdminLayout.cshtml";
     ViewData["Title"] = "Doctors";
     ViewData["Subtitle"] = "Doctor Profiles & Schedules • Physician Roster";
@@ -57,27 +58,27 @@
                 </tr>
             </thead>
             <tbody id="crudBody">
-                <tr>
-                    <td data-f="name"><strong>Dr. Ernest Allen</strong></td>
-                    <td data-f="spec">General Medicine</td>
-                    <td data-f="contact">dr.allen@clinicare.ph</td>
-                    <td data-f="status"><span class="status-badge status-active">Active</span></td>
-                    <td class="row-actions"><button type="button" class="entity-link btn-edit" style="border:none;background:none;">View &bull; Edit</button></td>
-                </tr>
-                <tr>
-                    <td data-f="name"><strong>Dr. John Paul Manubag</strong></td>
-                    <td data-f="spec">Internal Medicine</td>
-                    <td data-f="contact">dr.manubag@clinicare.ph</td>
-                    <td data-f="status"><span class="status-badge status-active">Active</span></td>
-                    <td class="row-actions"><button type="button" class="entity-link btn-edit" style="border:none;background:none;">View &bull; Edit</button></td>
-                </tr>
-                <tr>
-                    <td data-f="name"><strong>Dr. Mabanag</strong></td>
-                    <td data-f="spec">Pediatrics</td>
-                    <td data-f="contact">dr.mabanag@clinicare.ph</td>
-                    <td data-f="status"><span class="status-badge status-active">Active</span></td>
-                    <td class="row-actions"><button type="button" class="entity-link btn-edit" style="border:none;background:none;">View &bull; Edit</button></td>
-                </tr>
+                @foreach (var doc in Model.Doctors)
+                {
+                    <tr>
+                        <td data-f="name"><strong>Doctor #@doc.DocId</strong></td>
+                        <td data-f="spec">@doc.DocSpec</td>
+                        <td data-f="contact">—</td>
+                        <td data-f="status">
+                            @if (doc.DocIsActive)
+                            {
+                                <span class="status-badge status-active">Active</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge">Inactive</span>
+                            }
+                        </td>
+                        <td class="row-actions">
+                            <button type="button" class="entity-link btn-edit" style="border:none;background:none;">View &bull; Edit</button>
+                        </td>
+                    </tr>
+                }
             </tbody>
         </table>
     </section>
