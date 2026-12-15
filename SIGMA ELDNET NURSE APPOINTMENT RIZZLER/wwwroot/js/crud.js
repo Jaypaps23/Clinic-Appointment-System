@@ -5,7 +5,7 @@
     const form = document.querySelector(".crud-form");
     const searchBox = document.querySelector(".search-box");
 
-    // Check if the page has the required CRUD elements
+    //Check if the page has the required CRUD elements
     if (!tableBody || !modal || !form) {
         return;
     }
@@ -15,20 +15,20 @@
     const modalTitle = modal.querySelector("h3");
     const fields = form.querySelectorAll("[name]");
 
-    // Open modal
+    //Open modal
     function openModal(title) {
         modalTitle.textContent = title;
         modal.classList.add("show");
     }
 
-    // Close modal
+    //Close modal
     function closeModal() {
         modal.classList.remove("show");
         form.reset();
         editingRow = null;
     }
 
-    // Get the values entered in the form
+    //Get the values entered in the form
     function getFormData() {
         const data = {};
 
@@ -39,13 +39,13 @@
         return data;
     }
 
-    // Find a table cell using its data-f attribute
+    //Find a table cell using its data-f attribute
     function getCell(row, fieldName) {
         return Array.from(row.querySelectorAll("[data-f]"))
             .find(cell => cell.dataset.f === fieldName);
     }
 
-    // Create a new table row
+    //Create a new table row
     function createRow(data) {
         const row = document.createElement("tr");
 
@@ -79,7 +79,7 @@
         return row;
     }
 
-    // Update an existing table row
+    //Update an existing table row
     function updateRow(row, data) {
         fields.forEach(function (field) {
             const cell = getCell(row, field.name);
@@ -90,7 +90,7 @@
         });
     }
 
-    // Add button
+    //Add button
     document.querySelectorAll("[data-open]").forEach(function (button) {
         button.addEventListener("click", function () {
             editingRow = null;
@@ -99,19 +99,19 @@
         });
     });
 
-    // Cancel button
+    //Cancel button
     modal.querySelectorAll("[data-close]").forEach(function (button) {
         button.addEventListener("click", closeModal);
     });
 
-    // Edit and Delete buttons
+    //Edit and Delete buttons
     tableBody.addEventListener("click", function (event) {
 
         const row = event.target.closest("tr");
 
         if (!row) return;
 
-        // Edit
+        //Edit
         if (event.target.closest(".btn-edit")) {
 
             editingRow = row;
@@ -128,7 +128,7 @@
             openModal("Edit " + modal.dataset.title);
         }
 
-        // Delete
+        //Delete
         if (event.target.closest(".btn-delete")) {
 
             if (confirm("Are you sure you want to delete this record?")) {
@@ -139,7 +139,7 @@
 
     });
 
-    // Save button
+    //Save button
     form.addEventListener("submit", function (event) {
 
         event.preventDefault();
@@ -157,7 +157,7 @@
 
     });
 
-    // Search
+    //Search
     if (searchBox) {
 
         searchBox.addEventListener("input", function () {

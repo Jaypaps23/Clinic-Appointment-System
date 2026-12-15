@@ -25,12 +25,23 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         [HttpPost]
         public async Task<IActionResult> Login(Accounts model)
         {
-            var account = await db.Accounts.AsNoTracking().FirstOrDefaultAsync(a => a.Username == model.Username);
-           var staff = await db.ClinicStaff.AsNoTracking().FirstOrDefaultAsync(s => s.StaffId == account.StaffId);
+            // Find the account using the submitted username.
+            var account = await db.Accounts
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.Username == model.Username);
+
+            // Check if the account exists first.
             if (account == null)
             {
-                return View(model);
+                ViewBag.Error = "Invalid username or password.";
+                return View("Login");
             }
+
+            // Find staff information after confirming the account exists.
+            var staff = await db.ClinicStaff
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.StaffId == account.StaffId);
+
             HttpContext.Session.SetInt32("AccountId", account.AccountId);
             HttpContext.Session.SetInt32("StaffId", account.StaffId);
             HttpContext.Session.SetString("Username", account.Username);
@@ -69,10 +80,14 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         }
         [HttpGet]
         public IActionResult Logout()
-        { 
-            return RedirectToAction("Login");  
+        {
+            // Clear all session information.
+            HttpContext.Session.Clear();
+
+            // Return to the login page.
+            return RedirectToAction("Login");
         }
-        
+
         public IActionResult Admin()
         {
             return View();
