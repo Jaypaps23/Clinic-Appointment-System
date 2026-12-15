@@ -1,7 +1,10 @@
-﻿namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models
 {
     public class Patient
     {
+        [Key]
         public int pt_id { get; set; }
         public string pt_fname { get; set; } = string.Empty;
         public string pt_lname { get; set; } = string.Empty;

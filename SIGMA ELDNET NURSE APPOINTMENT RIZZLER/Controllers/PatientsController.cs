@@ -1,10 +1,18 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Data;
 using SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models;
 
 namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
 {
     public class PatientsController : Controller
     {
+        private readonly DatabaseContext _context;
+
+        public PatientsController(DatabaseContext context)
+        {
+            _context = context;
+        }
         //Temporary patient records
         private static List<Patient> patients = new List<Patient>
         {
@@ -33,11 +41,23 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
 
         private static int nextId = 4;
 
-        //display patient
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View("~/Views/AdminMas/AdminPatients.cshtml", patients);
+
+            var role = HttpContext.Session.GetString("Role");
+            if (string.IsNullOrEmpty(role))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var patients = await _context.Patient
+                .AsNoTracking()
+                .OrderBy(p => p.pt_id)
+                .ToListAsync();
+            return View("AdminMas/AdminPatients");
         }
+        //display patient
+       
 
         //add patient
         [HttpPost]
