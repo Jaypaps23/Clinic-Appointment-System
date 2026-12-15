@@ -46,7 +46,7 @@
     <div class="panel-header">
         <h2>Registered Patients</h2>
         <div class="panel-tools">
-            <input type="search" class="search-box" placeholder="Search patients by name or ID..." />
+            <input type="search" id="patientSearch" class="search-box" placeholder="Search patients by name or ID..." />
         </div>
     </div>
     <table>
@@ -66,7 +66,7 @@
             {
                 var age = DateTime.Today.Year - pt.pt_birthday.Year;
                 if (pt.pt_birthday.Date > DateTime.Today.AddYears(-age)) { age--; }
-                <tr>
+                <tr data-id="@pt.pt_id">
                     <td>@pt.pt_id</td>
                     <td>@pt.pt_fname @pt.pt_lname</td>
                     <td>@pt.pt_birthday</td>
@@ -99,3 +99,20 @@
         </form>
     </div>
 </div>
+<script>
+    const searchInput = document.getElementById("patientSearch");
+    const tableRows = document.querySelectorAll("#crudBody tr");
+
+    searchInput.addEventListener("input", function() {
+        const query = this.value.trim().toLowerCase();
+
+        tableRows.forEach(row => {
+            const id = (row.dataset.id || "").toLowerCase();
+            const nameCell = row.cells[0];
+            const name = (nameCell ? nameCell.textContent : "").toLowerCase();
+
+            const matches = !query || id.includes(query) || name.includes(query);
+            row.style.display = matches ? "" : "none";
+        });
+    });
+</script>
