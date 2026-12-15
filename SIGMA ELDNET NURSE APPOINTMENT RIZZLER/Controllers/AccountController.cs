@@ -23,24 +23,37 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         // }
         //larping different users kai cenat
         [HttpPost]
-        public async Task<IActionResult> Login(LoginViewModel model)
+        public async Task<IActionResult> Login(Accounts model)
         {
-            var account = await db.Accounts
-          .AsNoTracking()
-          .FirstOrDefaultAsync(a => a.Username == model.Username);
+            var account = await db.Accounts.AsNoTracking().FirstOrDefaultAsync(a => a.Username == model.Username);
+           var staff = await db.ClinicStaff.AsNoTracking().FirstOrDefaultAsync(s => s.StaffId == account.StaffId);
             if (account == null)
             {
                 return View(model);
             }
-            if (account.Username == "skibidi")
+            HttpContext.Session.SetInt32("AccountId", account.AccountId);
+            HttpContext.Session.SetInt32("StaffId", account.StaffId);
+            HttpContext.Session.SetString("Username", account.Username);
+            HttpContext.Session.SetString("Role", account.Role);
+            HttpContext.Session.SetString("FullName", staff != null ? $"{staff.StaffFname} {staff.StaffLname}" : account.Username);
+            if (account.Role == "Admin")
             {
+               
                 return View("AdminMas/Admin");
             }
-            else if (account.Username == "odezah")
+            else if (account.Role == "Doctor")
+
             {
+                var doctor = await db.Doctor.AsNoTracking().FirstOrDefaultAsync(d => d.StaffId == account.StaffId && d.DocIsActive);
+
+                if (doctor != null)
+                {
+                    HttpContext.Session.SetInt32("DocId", doctor.DocId);
+                    HttpContext.Session.SetString("DocSpec", doctor.DocSpec);
+                }
                 return View("DoctorDomain/DoctorSchedule");
             }
-            else if (model.Username == "sigma")
+            else if (account.Role == "Nurse")
             {
                 return View("StaffDomainExpansion/StaffAppointment");
             }

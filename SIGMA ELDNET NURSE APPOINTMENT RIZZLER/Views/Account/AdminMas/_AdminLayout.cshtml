@@ -40,7 +40,7 @@
     <div class="main-area">
         <header class="greet">
             <div>
-                <h1>Hello, Admin!</h1>
+                <h1>Hello, @(Context.Session.GetString("FullName") ?? "Admin")!</h1>
                 <p>@ViewData["Title"] Interface</p>
             </div>
             <div class="greet-tools">

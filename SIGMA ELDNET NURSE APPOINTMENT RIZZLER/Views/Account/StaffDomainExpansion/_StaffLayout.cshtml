@@ -32,7 +32,9 @@
     <div class="main-area">
         <header class="greet">
             <div>
-                <h1>Hello, Anna!</h1>
+                
+                <h1>Hello, @(Context.Session.GetString("FullName"))!</h1>
+                <h1>Role:  @(Context.Session.GetString("Role"))</h1>
                 <p>@ViewData["Title"] Interface</p>
             </div>
             <div class="greet-tools">
