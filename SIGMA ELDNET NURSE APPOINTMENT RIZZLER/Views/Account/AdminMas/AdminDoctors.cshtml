@@ -57,26 +57,34 @@
                 </tr>
             </thead>
             <tbody id="crudBody">
-                <tr>
+                <tr data-id="1">
                     <td data-f="name"><strong>Dr. Ernest Allen</strong></td>
                     <td data-f="spec">General Medicine</td>
                     <td data-f="contact">dr.allen@clinicare.ph</td>
                     <td data-f="status"><span class="status-badge status-active">Active</span></td>
-                    <td class="row-actions"><button type="button" class="entity-link btn-edit" style="border:none;background:none;">View &bull; Edit</button></td>
+                    <td class="row-actions">
+                        <button type="button" class="entity-link btn-edit" style="border:none;background:none;">View • Edit</button>
+                    </td>
                 </tr>
-                <tr>
+
+                <tr data-id="2">
                     <td data-f="name"><strong>Dr. John Paul Manubag</strong></td>
                     <td data-f="spec">Internal Medicine</td>
                     <td data-f="contact">dr.manubag@clinicare.ph</td>
                     <td data-f="status"><span class="status-badge status-active">Active</span></td>
-                    <td class="row-actions"><button type="button" class="entity-link btn-edit" style="border:none;background:none;">View &bull; Edit</button></td>
+                    <td class="row-actions">
+                        <button type="button" class="entity-link btn-edit" style="border:none;background:none;">View • Edit</button>
+                    </td>
                 </tr>
-                <tr>
+
+                <tr data-id="3">
                     <td data-f="name"><strong>Dr. Mabanag</strong></td>
                     <td data-f="spec">Pediatrics</td>
                     <td data-f="contact">dr.mabanag@clinicare.ph</td>
                     <td data-f="status"><span class="status-badge status-active">Active</span></td>
-                    <td class="row-actions"><button type="button" class="entity-link btn-edit" style="border:none;background:none;">View &bull; Edit</button></td>
+                    <td class="row-actions">
+                        <button type="button" class="entity-link btn-edit" style="border:none;background:none;">View • Edit</button>
+                    </td>
                 </tr>
             </tbody>
         </table>
@@ -128,3 +136,140 @@
         </form>
     </div>
 </div>
+
+<script>
+    const tableBody = document.getElementById("crudBody");
+
+    const modal = document.querySelector(".modal");
+    const form = document.querySelector(".crud-form");
+
+    const modalTitle = modal.querySelector("h3");
+    const saveButton = form.querySelector(".btn-action");
+
+    let currentMode = "add";
+    let currentRow = null;
+
+    const fields = {
+        name: form.querySelector('[name="name"]'),
+        spec: form.querySelector('[name="spec"]'),
+        contact: form.querySelector('[name="contact"]'),
+        status: form.querySelector('[name="status"]')
+    };
+
+    // OPEN ADD DOCTOR MODAL
+    document.querySelector("[data-open]").addEventListener("click", function() {
+        currentMode = "add";
+        currentRow = null;
+
+        form.reset();
+
+        modalTitle.textContent = "Add Doctor";
+        saveButton.textContent = "Save";
+
+        modal.style.display = "flex";
+    });
+
+    // CLOSE MODAL
+    document.querySelector("[data-close]").addEventListener("click", closeModal);
+
+    function closeModal() {
+        modal.style.display = "none";
+        form.reset();
+        currentRow = null;
+    }
+
+    // VIEW AND EDIT DOCTOR
+    tableBody.addEventListener("click", function(event) {
+        const button = event.target.closest(".btn-edit");
+
+        if (!button) return;
+
+        currentMode = "edit";
+        currentRow = button.closest("tr");
+
+        // Load existing doctor information.
+        fields.name.value = currentRow.cells[0].textContent.trim();
+        fields.spec.value = currentRow.cells[1].textContent.trim();
+        fields.contact.value = currentRow.cells[2].textContent.trim();
+        fields.status.value = currentRow.cells[3].textContent.trim();
+
+        modalTitle.textContent = "View / Edit Doctor";
+        saveButton.textContent = "Update";
+
+        modal.style.display = "flex";
+    });
+
+    // SAVE OR UPDATE DOCTOR
+    form.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        if (!form.reportValidity()) return;
+
+        const name = fields.name.value.trim();
+        const spec = fields.spec.value.trim();
+        const contact = fields.contact.value.trim();
+        const status = fields.status.value;
+
+        if (currentMode === "add") {
+
+            const newId = Math.max(
+                0,
+                ...Array.from(tableBody.querySelectorAll("tr"))
+                    .map(row => Number(row.dataset.id) || 0)
+            ) + 1;
+
+            const newRow = tableBody.insertRow();
+
+            newRow.dataset.id = newId;
+
+            updateRow(newRow, name, spec, contact, status);
+
+            alert("Doctor added successfully!");
+        }
+
+        else if (currentMode === "edit" && currentRow) {
+
+            updateRow(currentRow, name, spec, contact, status);
+
+            alert("Doctor information updated successfully!");
+        }
+
+        closeModal();
+    });
+
+    // UPDATE DOCTOR TABLE
+    function updateRow(row, name, spec, contact, status) {
+
+        row.innerHTML = `
+                <td data-f="name"></td>
+                <td data-f="spec"></td>
+                <td data-f="contact"></td>
+                <td data-f="status"></td>
+                <td class="row-actions">
+                    <button type="button" class="entity-link btn-edit"
+                        style="border:none;background:none;">
+                        View • Edit
+                    </button>
+                </td>
+            `;
+
+        row.cells[0].innerHTML = "";
+        const strong = document.createElement("strong");
+        strong.textContent = name;
+        row.cells[0].appendChild(strong);
+
+        row.cells[1].textContent = spec;
+        row.cells[2].textContent = contact;
+
+        const badge = document.createElement("span");
+
+        badge.className = status === "Active"
+            ? "status-badge status-active"
+            : "status-badge";
+
+        badge.textContent = status;
+
+        row.cells[3].appendChild(badge);
+    }
+
+</script>

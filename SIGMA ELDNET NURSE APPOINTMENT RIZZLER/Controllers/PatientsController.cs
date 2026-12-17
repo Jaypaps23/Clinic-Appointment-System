@@ -57,66 +57,45 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             return View("~/Views/Account/AdminMas/AdminPatients.cshtml", patients);
         }
         //display patient
+        
 
-
-        // ADD PATIENT
+        //add patient
         [HttpPost]
-        public async Task<IActionResult> Create(Patient patient)
+        public IActionResult Create(Patient patient)
         {
-            if (ModelState.IsValid)
-            {
-                _context.Patient.Add(patient);
+            patient.pt_id = nextId++;
 
-                await _context.SaveChangesAsync();
-
-                return RedirectToAction("Index");
-            }
+            patients.Add(patient);
 
             return RedirectToAction("Index");
         }
 
-
-        // EDIT PATIENT
+        //edit patient
         [HttpPost]
-        public async Task<IActionResult> Edit(Patient updatedPatient)
+        public IActionResult Edit(Patient updatedPatient)
         {
-            var patient = await _context.Patient
-                .FirstOrDefaultAsync(p => p.pt_id == updatedPatient.pt_id);
+            var patient = patients.FirstOrDefault(p => p.pt_id == updatedPatient.pt_id);
 
             if (patient == null)
-            {
                 return NotFound();
-            }
 
             patient.pt_fname = updatedPatient.pt_fname;
             patient.pt_lname = updatedPatient.pt_lname;
-            patient.pt_birthday = updatedPatient.pt_birthday;
-            patient.pt_gender = updatedPatient.pt_gender;
             patient.pt_contact_number = updatedPatient.pt_contact_number;
-            patient.pt_email = updatedPatient.pt_email;
-            patient.pt_address = updatedPatient.pt_address;
-
-            await _context.SaveChangesAsync();
 
             return RedirectToAction("Index");
         }
 
-
-        // DELETE PATIENT
+        //delete patiient
         [HttpPost]
-        public async Task<IActionResult> Delete(int id)
+        public IActionResult Delete(int id)
         {
-            var patient = await _context.Patient
-                .FirstOrDefaultAsync(p => p.pt_id == id);
+            var patient = patients.FirstOrDefault(p => p.pt_id == id);
 
             if (patient == null)
-            {
                 return NotFound();
-            }
 
-            _context.Patient.Remove(patient);
-
-            await _context.SaveChangesAsync();
+            patients.Remove(patient);
 
             return RedirectToAction("Index");
         }
