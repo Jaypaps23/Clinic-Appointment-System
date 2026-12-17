@@ -1,0 +1,177 @@
+@{
+    Layout = "~/Views/Account/Receptionist/_ReceptionistLayout.cshtml";
+    ViewData["Title"] = "Patients & Walk-Ins";
+    ViewData["Subtitle"] = "Walk-In Patient Registration & Contact Directory (REC-4 & REC-5)";
+    ViewData["Active"] = "Patients";
+}
+
+<div class="page-heading">
+    <div class="hero-left">
+        <h2>Patient Check-In &amp; Walk-In Registration</h2>
+        <p>Register new walk-in patients, verify contact details, and inspect patient portal access levels.</p>
+    </div>
+    <input type="search" class="search-hero-input" id="patientSearch" placeholder="Search patient name, ID, or phone..." />
+</div>
+
+<div class="two-col-patients">
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Quick Walk-In Registration</h2>
+            <span class="status-badge status-verified">New Profile</span>
+        </div>
+        <form asp-controller="Account" asp-action="RegisterWalkInPatient" method="post" class="panel-body">
+            <div class="sched-grid">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" name="FirstName" placeholder="e.g. Maria" required />
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" name="LastName" placeholder="e.g. Santos" required />
+                </div>
+            </div>
+            <div class="sched-grid">
+                <div class="form-group">
+                    <label>Birthday (YYYY-MM-DD)</label>
+                    <input type="date" name="Birthday" value="1996-06-15" required />
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select name="Gender">
+                        <option>Female</option>
+                        <option>Male</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Contact Number</label>
+                <input type="tel" name="ContactNumber" placeholder="0917-000-0000" required />
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="Email" placeholder="patient@email.com" required />
+            </div>
+            <div class="form-group">
+                <label>Address</label>
+                <input type="text" name="Address" placeholder="Banilad, Cebu City" required />
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;margin-top:1.5rem;">+ Save &amp; Check-In Patient</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Registered Patients &amp; Access Levels</h2>
+            <span style="font-size:.74rem;color:#64748b;font-weight:700;">5 Registered Records</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Complete Name</th>
+                    <th>Birthday &amp; Gender</th>
+                    <th>Contact Info</th>
+                    <th>Access Level (REC-5)</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="patientDirBody">
+                <tr>
+                    <td>PT-001</td>
+                    <td><strong>Jorj Washthetone</strong></td>
+                    <td>1995-04-12 &bull; Male</td>
+                    <td>0917-555-0101<br /><small style="color:#64748b;">jorj@email.com</small></td>
+                    <td><span class="status-badge status-verified">Patient (Verified)</span></td>
+                    <td class="row-actions">
+                        <button type="button" class="btn-outline-sm" onclick="openPatientDetailsModal('PT-001','Jorj Washthetone','1995-04-12 • Male','0917-555-0101','jorj@email.com')">Details</button>
+                        <a asp-controller="Account" asp-action="ReceptionistAppointment" class="btn-blue-sm">+ Book</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td>PT-002</td>
+                    <td><strong>Mark Zuckericeberg</strong></td>
+                    <td>1988-05-14 &bull; Male</td>
+                    <td>0917-555-0102<br /><small style="color:#64748b;">mark@email.com</small></td>
+                    <td><span class="status-badge status-verified">Patient (Verified)</span></td>
+                    <td class="row-actions">
+                        <button type="button" class="btn-outline-sm" onclick="openPatientDetailsModal('PT-002','Mark Zuckericeberg','1988-05-14 • Male','0917-555-0102','mark@email.com')">Details</button>
+                        <a asp-controller="Account" asp-action="ReceptionistAppointment" class="btn-blue-sm">+ Book</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td>PT-003</td>
+                    <td><strong>Juan San Carlos</strong></td>
+                    <td>1992-08-21 &bull; Male</td>
+                    <td>0917-555-0103<br /><small style="color:#64748b;">juan@email.com</small></td>
+                    <td><span class="status-badge status-verified">Patient (Walk-In)</span></td>
+                    <td class="row-actions">
+                        <button type="button" class="btn-outline-sm" onclick="openPatientDetailsModal('PT-003','Juan San Carlos','1992-08-21 • Male','0917-555-0103','juan@email.com')">Details</button>
+                        <a asp-controller="Account" asp-action="ReceptionistAppointment" class="btn-blue-sm">+ Book</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td>PT-004</td>
+                    <td><strong>Felix San Thomas</strong></td>
+                    <td>1990-11-03 &bull; Male</td>
+                    <td>0917-555-0104<br /><small style="color:#64748b;">felix@email.com</small></td>
+                    <td><span class="status-badge status-verified">Patient (Verified)</span></td>
+                    <td class="row-actions">
+                        <button type="button" class="btn-outline-sm" onclick="openPatientDetailsModal('PT-004','Felix San Thomas','1990-11-03 • Male','0917-555-0104','felix@email.com')">Details</button>
+                        <a asp-controller="Account" asp-action="ReceptionistAppointment" class="btn-blue-sm">+ Book</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td>PT-005</td>
+                    <td><strong>Anna Maria Cruz</strong></td>
+                    <td>1994-07-15 &bull; Female</td>
+                    <td>0917-555-0105<br /><small style="color:#64748b;">anna@email.com</small></td>
+                    <td><span class="status-badge status-verified">Patient (Walk-In)</span></td>
+                    <td class="row-actions">
+                        <button type="button" class="btn-outline-sm" onclick="openPatientDetailsModal('PT-005','Anna Maria Cruz','1994-07-15 • Female','0917-555-0105','anna@email.com')">Details</button>
+                        <a asp-controller="Account" asp-action="ReceptionistAppointment" class="btn-blue-sm">+ Book</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<!-- Patient Details Modal -->
+<div class="modal" id="patientDetailsModal" onclick="if (event.target === this) closePatientDetailsModal()">
+    <div class="modal-box">
+        <div class="sched-head">
+            <div>
+                <span class="sched-pill" id="pdCode">PATIENT PROFILE</span>
+                <h3 id="pdName">Patient Details</h3>
+            </div>
+            <button type="button" onclick="closePatientDetailsModal()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">&times;</button>
+        </div>
+        <div class="sched-body">
+            <p style="font-size:.86rem;margin-bottom:.45rem;"><strong>Birthday &amp; Gender:</strong> <span id="pdDemog"></span></p>
+            <p style="font-size:.86rem;margin-bottom:.45rem;"><strong>Contact Number:</strong> <span id="pdPhone"></span></p>
+            <p style="font-size:.86rem;margin-bottom:.45rem;"><strong>Email Address:</strong> <span id="pdEmail"></span></p>
+            <div class="sched-footer">
+                <button type="button" class="btn-outline-sm" onclick="closePatientDetailsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById("patientSearch").addEventListener("input", function () {
+        const q = this.value.toLowerCase();
+        document.querySelectorAll("#patientDirBody tr").forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+        });
+    });
+
+    function openPatientDetailsModal(id, name, demog, phone, email) {
+        document.getElementById("pdCode").textContent = "PATIENT PROFILE • " + id;
+        document.getElementById("pdName").textContent = name;
+        document.getElementById("pdDemog").textContent = demog;
+        document.getElementById("pdPhone").textContent = phone;
+        document.getElementById("pdEmail").textContent = email;
+        document.getElementById("patientDetailsModal").classList.add("show");
+    }
+    function closePatientDetailsModal() { document.getElementById("patientDetailsModal").classList.remove("show"); }
+</script>

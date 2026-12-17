@@ -33,7 +33,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             }
             else if (model.Username == "user3")
             {
-                return View("StaffDomainExpansion/StaffAppointment");
+                return View("Receptionist/ReceptionistAppointment");
             }
             else if (model.Username == "user4")
             {
@@ -131,36 +131,40 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("DoctorDomain/DoctorConsultationRecord");
         }
-        
+
 
 
         //staff nav bar
         [HttpGet]
-        public IActionResult stfSchedule()
+        public IActionResult ReceptionistDashboard()
         {
-            return View("StaffDomainExpansion/StaffSchedule");
+            return View("Receptionist/ReceptionistDashboard");
         }
+
         [HttpGet]
-        public IActionResult stfAppointment()
+        public IActionResult ReceptionistAppointment()
         {
-            return View("StaffDomainExpansion/StaffAppointment");
+            return View("Receptionist/ReceptionistAppointment");
         }
+
         [HttpGet]
-        public IActionResult stfConsultationRecord()
+        public IActionResult ReceptionistConsultation()
         {
-            return View("StaffDomainExpansion/StaffConsultationRecords");
+            return View("Receptionist/ReceptionistConsultation");
         }
-       
+
         [HttpGet]
-        public IActionResult stfPatient()
+        public IActionResult ReceptionistPatients()
         {
-            return View("StaffDomainExpansion/StaffPatient");
+            return View("Receptionist/ReceptionistPatients");
         }
+
         [HttpGet]
-        public IActionResult stfDoctor()
+        public IActionResult ReceptionistDoctor()
         {
-            return View("StaffDomainExpansion/StaffDoctor");
+            return View("Receptionist/ReceptionistDoctor");
         }
+
 
 
         //patient nav bar
@@ -169,26 +173,25 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("Patient/PatientDashboard");
         }
+
         [HttpGet]
-        public IActionResult PatientDoctor()
+        public IActionResult PatientBookAppointment()
         {
-            return View("Patient/PatientDoctor");
+            return View("Patient/PatientBookAppointment");
         }
+
         [HttpGet]
         public IActionResult PatientAppointment()
         {
             return View("Patient/PatientAppointment");
         }
+
         [HttpGet]
-        public IActionResult PatientRecords()
+        public IActionResult PatientConsultation()
         {
-            return View("Patient/PatientRecords");
+            return View("Patient/PatientConsultation");
         }
-        [HttpGet]
-        public IActionResult PatientConsulatation()
-        {
-            return View("Patient/PatientConsulatation");
-        }
+
 
     }
 }

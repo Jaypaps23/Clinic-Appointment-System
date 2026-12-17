@@ -1,64 +1,81 @@
-﻿@{
+@{
     Layout = "~/Views/Account/Patient/_PatientLayout.cshtml";
     ViewData["Title"] = "Dashboard";
+    ViewData["Subtitle"] = "Patient Dashboard • Personal Visits & Real-Time Status";
     ViewData["Active"] = "Dashboard";
 }
 
-<section class="hero">
-    <div>
-        <h2>Patient Operations Overview</h2>
-        <a asp-controller="Account" asp-action="Patient" class="btn-primary hero-btn"><span class="plus">+</span> Manage Queue</a>
+<div class="page-heading">
+    <div class="hero-left">
+        <span class="hero-pill">CLINICARE PATIENT PORTAL</span>
+        <h2>Your Health &amp; Clinic Visits, Simplified</h2>
+        <p>Reserve your preferred doctor in advance, monitor real-time booking statuses, and review your personal consultation history.</p>
+        <div class="hero-actions">
+            <a asp-controller="Account" asp-action="PatientBookAppointment" class="btn-primary">+ Book New Appointment</a>
+        </div>
     </div>
     <div class="hero-right">
-        <div class="glass glass-big"><span>Today's Appointments:</span><strong>0</strong></div>
-        <div class="glass glass-legend">
-            <span><i class="dot d-pending"></i>0 Pending</span>
-            <span><i class="dot d-approved"></i>0 Approved</span>
-            <span><i class="dot d-completed"></i>0 Completed</span>
-            <span><i class="dot d-cancelled"></i>0 Cancelled</span>
-        </div>
-    </div>
-</section>
-
-<section class="stat-row">
-    <div class="stat-tile">
-        <div class="stat-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></div>
-        <div><div class="label">Pending Requests</div><div class="num">0</div><div class="sub">Awaiting Triage</div></div>
-    </div>
-    <div class="stat-tile">
-        <div class="stat-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.5-4 3.2-6 6.5-6s6 2 6.5 6" /><circle cx="17" cy="9" r="2.5" /><path d="M16.5 14c3 .2 4.6 2 5 5" /></svg></div>
-        <div><div class="label">Registered Patients</div><div class="num">0</div><div class="sub">Directory Total</div></div>
-    </div>
-    <div class="stat-tile">
-        <div class="stat-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M12 8v8M8 12h8" /></svg></div>
-        <div><div class="label">On-Duty Doctors</div><div class="num">0</div><div class="sub">Available Today</div></div>
-    </div>
-</section>
-
-<section class="dash-bottom">
-    <div class="panel">
-        <div class="panel-header"><h2>Today's Appointment Queue</h2></div>
-        <table>
-            <thead><tr><th>Patient</th><th>Doctor</th><th>Assigned Nurse</th><th>Schedule</th><th>Status</th></tr></thead>
-            <tbody>
-            </tbody>
-        </table>
-    </div>
-
-    <div class="panel upcoming">
-        <div>
-            <h3>Upcoming</h3>
-            <ul class="timeline">
-            </ul>
-        </div>
-        <div>
-            <div class="cal-head">
-                <button type="button" class="cal-nav" id="calPrev" title="Previous month">&lsaquo;</button>
-                <span id="calTitle"></span>
-                <button type="button" class="cal-nav" id="calNext" title="Next month">&rsaquo;</button>
+        <div class="glass-big">
+            <div class="glass-top-row">
+                <span>NEXT SCHEDULED VISIT</span>
+                <span class="status-badge status-pending">Pending</span>
             </div>
-            <div class="cal-grid" id="calGrid"></div>
+            <strong>Dr. Ernest Allen</strong>
+            <small>General Medicine &bull; General Checkup</small>
+            <div class="glass-foot-row">
+                <span>Dec 02, 2026</span>
+                <span>09:00 AM</span>
+            </div>
         </div>
     </div>
-</section>
+</div>
 
+<section class="panel">
+    <div class="panel-header">
+        <h2>My Appointments (Real-Time Tracking)</h2>
+        <a asp-controller="Account" asp-action="PatientAppointment" class="btn-outline-sm">View All</a>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Doctor &amp; Specialty</th>
+                <th>Date &amp; Time</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="patientDashApptBody">
+            <tr data-mongo-id="" data-booking-id="APP-01" data-status="Pending">
+                <td><strong>Dr. Ernest Allen</strong><br /><small style="color:#64748b;">General Medicine</small></td>
+                <td>2026-12-02 &bull; 09:00 AM</td>
+                <td>General Checkup</td>
+                <td><span class="status-badge status-pending">Pending</span></td>
+                <td>
+                    <form asp-controller="Account" asp-action="CancelMyAppointment" method="post" style="display:inline;">
+                        <input type="hidden" name="BookingId" value="APP-01" />
+                        <button type="submit" style="background:none;border:none;color:#dc2626;font-weight:700;font-size:.78rem;cursor:pointer;">Cancel</button>
+                    </form>
+                </td>
+            </tr>
+            <tr data-mongo-id="" data-booking-id="APP-05" data-status="Approved">
+                <td><strong>Dr. John Paul Manubag</strong><br /><small style="color:#64748b;">Internal Medicine</small></td>
+                <td>2026-12-05 &bull; 10:30 AM</td>
+                <td>BP Follow-Up</td>
+                <td><span class="status-badge status-approved">Approved</span></td>
+                <td>
+                    <a asp-controller="Account" asp-action="PatientAppointment" asp-route-slip="APP-05" style="color:#0284c7;font-weight:700;font-size:.78rem;text-decoration:none;">Receipt</a>
+                </td>
+            </tr>
+            <tr data-mongo-id="" data-booking-id="APP-00" data-status="Completed">
+                <td><strong>Dr. Ernest Allen</strong><br /><small style="color:#64748b;">General Medicine</small></td>
+                <td>2026-11-18 &bull; 02:00 PM</td>
+                <td>Mild Hypertension</td>
+                <td><span class="status-badge status-completed">Completed</span></td>
+                <td>
+                    <a asp-controller="Account" asp-action="PatientConsultation" style="color:#0d9488;font-weight:700;font-size:.78rem;text-decoration:none;">Summary</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>

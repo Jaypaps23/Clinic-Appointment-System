@@ -1,0 +1,136 @@
+@{
+    Layout = "~/Views/Account/Patient/_PatientLayout.cshtml";
+    ViewData["Title"] = "Book Appointment";
+    ViewData["Subtitle"] = "Book Appointment • Reserve Preferred Doctor, Date & Time";
+    ViewData["Active"] = "Book";
+}
+
+<div class="page-heading">
+    <div class="hero-left">
+        <h2>Schedule a Clinic Appointment</h2>
+        <p>Select an active doctor, choose an available schedule slot, and enter your reason for consultation.</p>
+    </div>
+    <div class="hero-right">
+        <div class="glass-big" style="min-width:240px;">
+            <span style="font-size:.72rem;color:#bae6fd;">Automated Email Confirmation (PAT-4)</span>
+            <strong style="font-size:.95rem;margin-top:.2rem;">Sent to: @(ViewBag.PatientEmail ?? "jorj@email.com")</strong>
+        </div>
+    </div>
+</div>
+
+<form asp-controller="Account" asp-action="SubmitPatientBooking" method="post" class="two-col-book">
+    <input type="hidden" name="PatientId" value="@(ViewBag.PatientCode ?? "PT-001")" />
+    <input type="hidden" name="DoctorName" id="bookDoctorInput" value="Dr. Ernest Allen" />
+    <input type="hidden" name="DoctorSpecialty" id="bookSpecInput" value="General Medicine" />
+    <input type="hidden" name="TimeSlot" id="bookSlotInput" value="09:00 AM" />
+
+    <section class="panel">
+        <div class="panel-body">
+            <div class="form-group">
+                <label>1. SELECT PREFERRED DOCTOR</label>
+                <div class="doc-select-grid" id="doctorCardGrid">
+                    <div class="doc-option-card selected" data-doc="Dr. Ernest Allen" data-spec="General Medicine" onclick="selectDoctorCard(this)">
+                        <div class="doc-option-name">Dr. Ernest Allen</div>
+                        <div class="doc-option-spec">General Medicine</div>
+                        <div class="doc-option-fee">Consult Fee: &#8369;600</div>
+                    </div>
+                    <div class="doc-option-card" data-doc="Dr. Manubag" data-spec="Internal Medicine" onclick="selectDoctorCard(this)">
+                        <div class="doc-option-name">Dr. Manubag</div>
+                        <div class="doc-option-spec">Internal Medicine</div>
+                        <div class="doc-option-fee">Consult Fee: &#8369;750</div>
+                    </div>
+                    <div class="doc-option-card" data-doc="Dr. Mabanag" data-spec="Pediatrics" onclick="selectDoctorCard(this)">
+                        <div class="doc-option-name">Dr. Mabanag</div>
+                        <div class="doc-option-spec">Pediatrics</div>
+                        <div class="doc-option-fee">Consult Fee: &#8369;650</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sched-grid">
+                <div class="form-group">
+                    <label for="bookDateInput">2. PREFERRED DATE (YYYY-MM-DD)</label>
+                    <input type="date" name="AppointmentDate" id="bookDateInput" value="2026-12-16" required onchange="syncBookingSummary()" />
+                </div>
+                <div class="form-group">
+                    <label>3. AVAILABLE SCHEDULE SLOT (SCHED_IS_AVAILABLE)</label>
+                    <div class="slot-pills" id="slotPillGroup">
+                        <button type="button" class="slot-btn selected" data-slot="09:00 AM" onclick="selectSlotBtn(this)">09:00 AM</button>
+                        <button type="button" class="slot-btn" data-slot="10:30 AM" onclick="selectSlotBtn(this)">10:30 AM</button>
+                        <button type="button" class="slot-btn" data-slot="02:00 PM" onclick="selectSlotBtn(this)">02:00 PM</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="bookReasonInput">4. REASON FOR CONSULTATION (APP_REASON)</label>
+                <input type="text" name="Reason" id="bookReasonInput" value="Annual blood pressure checkup and prescription renewal for maintenance medication." required />
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1.25rem;padding-top:1rem;border-top:1px solid #f1f5f9;flex-wrap:wrap;">
+                <span style="font-size:.74rem;color:#64748b;">New requests start as <strong style="color:#d97706;">Pending</strong> until verified by Receptionist.</span>
+                <button type="submit" class="btn-primary">Confirm Appointment</button>
+            </div>
+        </div>
+    </section>
+
+    <div>
+        <section class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Booking Summary</h2>
+                    <span style="font-size:.72rem;color:#64748b;">Review your appointment details before submitting</span>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="summary-box">
+                    <div class="summary-label">PATIENT DETAILS (PT_ID: @(ViewBag.PatientCode ?? "PT-001"))</div>
+                    <div class="summary-val">@(ViewBag.PatientName ?? "Jorj Washthetone")</div>
+                    <div class="summary-sub">@(ViewBag.PatientPhone ?? "0917-555-0101") &bull; @(ViewBag.PatientEmail ?? "jorj@email.com")</div>
+                </div>
+
+                <div class="summary-box">
+                    <div class="summary-label">SELECTED PHYSICIAN</div>
+                    <div class="summary-val" id="sumDocName">Dr. Ernest Allen</div>
+                    <div class="summary-sub" style="color:#0284c7;font-weight:700;" id="sumDocSpec">General Medicine</div>
+                </div>
+
+                <div class="summary-box" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <div class="summary-label">DATE &amp; TIME</div>
+                        <div class="summary-val" id="sumDateTime">2026-12-16 &bull; 09:00 AM</div>
+                    </div>
+                    <span class="status-badge status-pending">Pending</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="policy-note">
+            You may cancel or modify your booking anytime prior to consultation under <strong>My Appointments</strong> (SRS PAT-3).
+        </div>
+    </div>
+</form>
+
+<script>
+    function selectDoctorCard(card) {
+        document.querySelectorAll("#doctorCardGrid .doc-option-card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        document.getElementById("bookDoctorInput").value = card.dataset.doc;
+        document.getElementById("bookSpecInput").value = card.dataset.spec;
+        document.getElementById("sumDocName").textContent = card.dataset.doc;
+        document.getElementById("sumDocSpec").textContent = card.dataset.spec;
+    }
+
+    function selectSlotBtn(btn) {
+        document.querySelectorAll("#slotPillGroup .slot-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        document.getElementById("bookSlotInput").value = btn.dataset.slot;
+        syncBookingSummary();
+    }
+
+    function syncBookingSummary() {
+        const d = document.getElementById("bookDateInput").value;
+        const s = document.getElementById("bookSlotInput").value;
+        document.getElementById("sumDateTime").textContent = `${d} • ${s}`;
+    }
+</script>

@@ -1,0 +1,192 @@
+@{
+    Layout = "~/Views/Account/Receptionist/_ReceptionistLayout.cshtml";
+    ViewData["Title"] = "Front Desk";
+    ViewData["Subtitle"] = "Front-Desk Overview • Check-Ins, Booking Queue & Nurse Dispatch";
+    ViewData["Active"] = "Dashboard";
+}
+
+<div class="page-heading">
+    <div class="hero-left">
+        <span class="hero-pill">RECEPTIONIST WORKSPACE</span>
+        <h2>Front-Desk Operations &amp; Check-In</h2>
+        <p>Review incoming patient booking requests, register walk-in patients, and assign on-duty nurses and doctors.</p>
+        <div class="hero-actions">
+            <a asp-controller="Account" asp-action="ReceptionistPatients" class="btn-primary">+ Register Walk-In Patient</a>
+            <a asp-controller="Account" asp-action="ReceptionistAppointment" class="btn-blue">+ Book Appointment</a>
+        </div>
+    </div>
+    <div class="hero-right">
+        <div class="glass-big">
+            <span>Incoming Requests Awaiting Action:</span>
+            <strong>2 Bookings</strong>
+        </div>
+    </div>
+</div>
+
+<section class="stat-row">
+    <div class="stat-tile">
+        <div class="stat-ico amber">
+            <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 10h8M8 14h5" /></svg>
+        </div>
+        <div>
+            <div class="label">INCOMING REQUESTS</div>
+            <div class="num">2</div>
+            <div class="sub">Pending Front-Desk Approval</div>
+        </div>
+    </div>
+    <div class="stat-tile">
+        <div class="stat-ico teal">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.5-4 3.2-6 6.5-6s6 2 6.5 6" /><path d="m17 11 2 2 4-4" /></svg>
+        </div>
+        <div>
+            <div class="label">CHECKED-IN TODAY</div>
+            <div class="num">4</div>
+            <div class="sub">Approved &amp; Walk-In Patients</div>
+        </div>
+    </div>
+    <div class="stat-tile">
+        <div class="stat-ico blue">
+            <svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" /><circle cx="12" cy="12" r="9" /></svg>
+        </div>
+        <div>
+            <div class="label">AVAILABLE DOCTORS</div>
+            <div class="num">3</div>
+            <div class="sub">Active Clinic Schedules</div>
+        </div>
+    </div>
+</section>
+
+<section class="dash-bottom">
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Appointment Check-In &amp; Approval Queue</h2>
+            <a asp-controller="Account" asp-action="ReceptionistAppointment" class="btn-outline-sm">Full Queue</a>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Doctor &amp; Time</th>
+                    <th>Assigned Nurse</th>
+                    <th>Status</th>
+                    <th>Front-Desk Actions (REC-2 / REC-3)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Jorj Washthetone</strong><br /><small style="color:#64748b;">PT-001 &bull; General Checkup</small></td>
+                    <td>Dr. Allen &bull; 09:00 AM</td>
+                    <td><span class="status-badge status-unassigned">Unassigned</span></td>
+                    <td><span class="status-badge status-pending">Pending</span></td>
+                    <td class="row-actions">
+                        <button type="button" class="btn-green-sm" onclick="openDashEditModal('APP-01','Jorj Washthetone','Dr. Allen','Nurse J. Matias','2026-12-02','09:00','Pending')">Approve</button>
+                        <button type="button" class="btn-outline-sm" onclick="openDashEditModal('APP-01','Jorj Washthetone','Dr. Allen','','2026-12-02','09:00','Pending')">Edit</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Anna Maria Cruz</strong><br /><small style="color:#64748b;">PT-005 &bull; Pediatric Consult</small></td>
+                    <td>Dr. Mabanag &bull; 11:00 AM</td>
+                    <td><span class="status-badge status-unassigned">Unassigned</span></td>
+                    <td><span class="status-badge status-pending">Pending</span></td>
+                    <td class="row-actions">
+                        <button type="button" class="btn-green-sm" onclick="openDashEditModal('APP-05','Anna Maria Cruz','Dr. Mabanag','Nurse J. Matias','2026-12-02','11:00','Pending')">Approve</button>
+                        <button type="button" class="btn-outline-sm" onclick="openDashEditModal('APP-05','Anna Maria Cruz','Dr. Mabanag','','2026-12-02','11:00','Pending')">Edit</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Mark Zuckericeberg</strong><br /><small style="color:#64748b;">PT-002 &bull; BP Follow-Up</small></td>
+                    <td>Dr. Manubag &bull; 10:30 AM</td>
+                    <td>Nurse J. Matias</td>
+                    <td><span class="status-badge status-approved">Approved</span></td>
+                    <td class="row-actions">
+                        <a asp-controller="Account" asp-action="ReceptionistAppointment" class="btn-blue-sm">Check-In</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Doctors On Duty Today</h2>
+        </div>
+        <div class="panel-body">
+            <div class="doc-duty-list">
+                <div class="doc-duty-item">
+                    <strong>Dr. Ernest Allen</strong>
+                    <span class="status-badge status-completed">Available</span>
+                </div>
+                <div class="doc-duty-item">
+                    <strong>Dr. Manubag</strong>
+                    <span class="status-badge status-completed">Available</span>
+                </div>
+                <div class="doc-duty-item">
+                    <strong>Dr. Mabanag</strong>
+                    <span class="status-badge status-approved">In Session</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Front-Desk Quick Approve / Edit Modal -->
+<div class="modal" id="dashEditModal" onclick="if (event.target === this) closeDashEditModal()">
+    <div class="modal-box">
+        <div class="sched-head">
+            <div>
+                <span class="sched-pill">FRONT-DESK QUEUE ACTION</span>
+                <h3 id="dashModalTitle">Update Appointment</h3>
+            </div>
+            <button type="button" onclick="closeDashEditModal()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">&times;</button>
+        </div>
+        <form asp-controller="Account" asp-action="UpdateReceptionistAppointment" method="post" class="sched-body">
+            <input type="hidden" name="BookingId" id="dashBookingId" />
+            <div class="form-group">
+                <label>Patient</label>
+                <input type="text" id="dashPatientName" readonly />
+            </div>
+            <div class="sched-grid">
+                <div class="form-group">
+                    <label>Attending Doctor</label>
+                    <input type="text" name="Doctor" id="dashDoctor" required />
+                </div>
+                <div class="form-group">
+                    <label>Assign Nurse</label>
+                    <select name="AssignedNurse" id="dashNurse">
+                        <option value="Nurse J. Matias">Nurse J. Matias</option>
+                        <option value="Nurse Claire D.">Nurse Claire D.</option>
+                        <option value="">Unassigned</option>
+                    </select>
+                </div>
+            </div>
+            <div class="sched-grid">
+                <div class="form-group">
+                    <label>Schedule Date</label>
+                    <input type="date" name="AppointmentDate" id="dashDate" required />
+                </div>
+                <div class="form-group">
+                    <label>Schedule Time</label>
+                    <input type="time" name="AppointmentTime" id="dashTime" required />
+                </div>
+            </div>
+            <div class="sched-footer">
+                <button type="button" class="btn-outline-sm" onclick="closeDashEditModal()">Close</button>
+                <button type="submit" class="btn-action">Save &amp; Approve</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openDashEditModal(id, pt, doc, nurse, date, time, status) {
+        document.getElementById("dashModalTitle").textContent = "Manage " + id;
+        document.getElementById("dashBookingId").value = id;
+        document.getElementById("dashPatientName").value = pt;
+        document.getElementById("dashDoctor").value = doc;
+        document.getElementById("dashNurse").value = nurse || "Nurse J. Matias";
+        document.getElementById("dashDate").value = date;
+        document.getElementById("dashTime").value = time;
+        document.getElementById("dashEditModal").classList.add("show");
+    }
+    function closeDashEditModal() { document.getElementById("dashEditModal").classList.remove("show"); }
+</script>

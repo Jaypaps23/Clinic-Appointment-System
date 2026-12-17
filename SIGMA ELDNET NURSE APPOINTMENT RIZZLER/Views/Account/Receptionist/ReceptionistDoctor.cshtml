@@ -1,0 +1,97 @@
+@{
+    Layout = "~/Views/Account/Receptionist/_ReceptionistLayout.cshtml";
+    ViewData["Title"] = "Doctor Schedules";
+    ViewData["Subtitle"] = "Doctor Directory & Daily Availability Slots";
+    ViewData["Active"] = "Doctors";
+}
+
+<div class="page-heading">
+    <div class="hero-left">
+        <h2>Doctor Schedules &amp; Availability</h2>
+        <p>Check physician duty statuses, specializations, and active clinic time slots before booking.</p>
+    </div>
+    <input type="search" class="search-hero-input" id="docSearch" placeholder="Search doctor or specialty..." />
+</div>
+
+<div class="two-col">
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Clinic Doctors</h2>
+            <span style="font-size:.74rem;color:#64748b;font-weight:700;">3 Active Physicians</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Doctor Name</th>
+                    <th>Specialization</th>
+                    <th>Contact</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="docBody">
+                <tr>
+                    <td><strong>Dr. Ernest Allen</strong></td>
+                    <td>General Medicine</td>
+                    <td>0917-100-2001</td>
+                    <td><span class="status-badge status-completed">Available</span></td>
+                    <td>
+                        <button type="button" class="btn-outline-sm" onclick="selectDocSchedule('Dr. Ernest Allen','General Medicine','09:00 AM - 12:00 PM','01:30 PM - 04:00 PM')">View Slots</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Dr. Manubag</strong></td>
+                    <td>Internal Medicine</td>
+                    <td>0917-100-2002</td>
+                    <td><span class="status-badge status-completed">Available</span></td>
+                    <td>
+                        <button type="button" class="btn-outline-sm" onclick="selectDocSchedule('Dr. Manubag','Internal Medicine','10:00 AM - 01:00 PM','02:00 PM - 05:00 PM')">View Slots</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Dr. Mabanag</strong></td>
+                    <td>Pediatrics</td>
+                    <td>0917-100-2003</td>
+                    <td><span class="status-badge status-approved">In Session</span></td>
+                    <td>
+                        <button type="button" class="btn-outline-sm" onclick="selectDocSchedule('Dr. Mabanag','Pediatrics','08:30 AM - 11:30 AM','01:00 PM - 04:30 PM')">View Slots</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2 id="slotDocHeader">Dr. Ernest Allen &bull; Schedule Slots</h2>
+        </div>
+        <div class="panel-body">
+            <div class="appt-item">
+                <div><b>Morning Shift</b><br /><small style="color:#64748b;" id="slotMorning">09:00 AM - 12:00 PM</small></div>
+                <span class="status-badge status-completed">Open</span>
+            </div>
+            <div class="appt-item">
+                <div><b>Afternoon Shift</b><br /><small style="color:#64748b;" id="slotAfternoon">01:30 PM - 04:00 PM</small></div>
+                <span class="status-badge status-completed">Open</span>
+            </div>
+            <div style="margin-top:1rem;">
+                <a asp-controller="Account" asp-action="ReceptionistAppointment" class="btn-primary" style="width:100%;">+ Assign Walk-In to Doctor</a>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    document.getElementById("docSearch").addEventListener("input", function () {
+        const q = this.value.toLowerCase();
+        document.querySelectorAll("#docBody tr").forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+        });
+    });
+
+    function selectDocSchedule(name, spec, am, pm) {
+        document.getElementById("slotDocHeader").textContent = name + " • " + spec;
+        document.getElementById("slotMorning").textContent = am;
+        document.getElementById("slotAfternoon").textContent = pm;
+    }
+</script>

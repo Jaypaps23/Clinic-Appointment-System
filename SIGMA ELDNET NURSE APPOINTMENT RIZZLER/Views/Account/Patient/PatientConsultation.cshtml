@@ -1,0 +1,156 @@
+@{
+    Layout = "~/Views/Account/Patient/_PatientLayout.cshtml";
+    ViewData["Title"] = "My Records & Profile";
+    ViewData["Subtitle"] = "My Consultation Records & Personal Profile (Data-Level Access Restricted)";
+    ViewData["Active"] = "Records";
+}
+
+<div class="page-heading">
+    <div class="hero-left">
+        <h2>Personal Consultation History</h2>
+        <p>Securely review your past diagnoses, doctor treatment notes, prescriptions, and personal contact profile.</p>
+    </div>
+    <div class="hero-right">
+        <div class="glass-big" style="min-width:240px;">
+            <span style="font-size:.7rem;color:#bae6fd;">Privacy Protected (SRS 5.3)</span>
+            <strong style="font-size:.95rem;margin-top:.2rem;">Filtered strictly to pt_id: @(ViewBag.PatientCode ?? "PT-001")</strong>
+        </div>
+    </div>
+</div>
+
+<div class="two-col-records">
+    <section class="panel">
+        <div class="panel-header">
+            <h2>My Visit Summaries &amp; Prescriptions</h2>
+            <span style="font-size:.74rem;color:#64748b;font-weight:700;">2 Completed Records</span>
+        </div>
+        <div class="panel-body">
+            <div class="cons-card" data-mongo-id="" data-cons-id="CONS-03">
+                <div class="cons-card-head">
+                    <div>
+                        <span class="cons-id-pill">CONS-03</span>
+                        <strong style="font-size:.86rem;">Dr. Ernest Allen &bull; General Medicine</strong>
+                    </div>
+                    <span style="font-size:.74rem;color:#64748b;font-weight:600;">Nov 18, 2026</span>
+                </div>
+                <div class="cons-meta-grid">
+                    <div>
+                        <div class="summary-label">SYMPTOMS</div>
+                        <div style="font-size:.78rem;font-weight:700;">Mild Headache &amp; Fatigue</div>
+                    </div>
+                    <div>
+                        <div class="summary-label">DIAGNOSIS</div>
+                        <div style="font-size:.78rem;font-weight:700;">Stage 1 Hypertension</div>
+                    </div>
+                    <div>
+                        <div class="summary-label">PRESCRIPTION</div>
+                        <div style="font-size:.78rem;font-weight:700;color:#0284c7;">Amlodipine 5mg (1x Daily)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cons-card" data-mongo-id="" data-cons-id="CONS-00">
+                <div class="cons-card-head">
+                    <div>
+                        <span class="cons-id-pill">CONS-00</span>
+                        <strong style="font-size:.86rem;">Dr. John Paul Manubag &bull; Internal Medicine</strong>
+                    </div>
+                    <span style="font-size:.74rem;color:#64748b;font-weight:600;">Oct 04, 2026</span>
+                </div>
+                <div class="cons-meta-grid">
+                    <div>
+                        <div class="summary-label">SYMPTOMS</div>
+                        <div style="font-size:.78rem;font-weight:700;">Annual Physical Exam</div>
+                    </div>
+                    <div>
+                        <div class="summary-label">DIAGNOSIS</div>
+                        <div style="font-size:.78rem;font-weight:700;">Normal Lab &amp; Vitals</div>
+                    </div>
+                    <div>
+                        <div class="summary-label">PRESCRIPTION</div>
+                        <div style="font-size:.78rem;font-weight:700;color:#0d9488;">Multivitamins + Ascorbic Acid</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:.85rem;border-top:1px solid #f1f5f9;font-size:.74rem;color:#64748b;">
+                <span>Need a printed medical certificate? Contact reception at (032) 412-8890.</span>
+                <button type="button" onclick="window.print()" style="background:none;border:none;color:#0284c7;font-weight:800;cursor:pointer;">Print Summary</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>My Patient Profile</h2>
+            <span style="font-size:.76rem;color:#0284c7;font-weight:800;">@(ViewBag.PatientCode ?? "PT-001")</span>
+        </div>
+        <div class="panel-body">
+            <div class="profile-row">
+                <label>COMPLETE NAME</label>
+                <div id="profName">@(ViewBag.PatientName ?? "Jorj Washthetone")</div>
+            </div>
+            <div class="sched-grid">
+                <div class="profile-row">
+                    <label>BIRTHDAY</label>
+                    <div id="profDob">1995-04-12</div>
+                </div>
+                <div class="profile-row">
+                    <label>GENDER</label>
+                    <div id="profGender">Male</div>
+                </div>
+            </div>
+            <div class="profile-row">
+                <label>CONTACT NUMBER</label>
+                <div id="profPhone">@(ViewBag.PatientPhone ?? "0917-555-0101")</div>
+            </div>
+            <div class="profile-row">
+                <label>EMAIL ADDRESS</label>
+                <div id="profEmail">@(ViewBag.PatientEmail ?? "jorj@email.com")</div>
+            </div>
+            <div class="profile-row">
+                <label>HOME ADDRESS</label>
+                <div id="profAddress">Guadalupe, Cebu City</div>
+            </div>
+
+            <button type="button" class="btn-dark" style="width:100%;margin-top:.5rem;" onclick="openUpdateProfileModal()">Update Profile Info</button>
+        </div>
+    </section>
+</div>
+
+<!-- Update Patient Profile Modal (Backend POST) -->
+<div class="modal" id="updateProfileModal" onclick="if (event.target === this) closeUpdateProfileModal()">
+    <div class="modal-box">
+        <div class="sched-head">
+            <div>
+                <span class="sched-pill">PATIENT PROFILE • @(ViewBag.PatientCode ?? "PT-001")</span>
+                <h3>Update Contact Information</h3>
+            </div>
+            <button type="button" onclick="closeUpdateProfileModal()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">&times;</button>
+        </div>
+        <form asp-controller="Account" asp-action="UpdatePatientProfile" method="post" class="sched-body">
+            <input type="hidden" name="PatientCode" value="@(ViewBag.PatientCode ?? "PT-001")" />
+            <div class="form-group">
+                <label>Contact Number</label>
+                <input type="tel" name="ContactNumber" value="@(ViewBag.PatientPhone ?? "0917-555-0101")" required />
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="Email" value="@(ViewBag.PatientEmail ?? "jorj@email.com")" required />
+            </div>
+            <div class="form-group">
+                <label>Home Address</label>
+                <input type="text" name="Address" value="Guadalupe, Cebu City" required />
+            </div>
+            <div class="sched-footer">
+                <button type="button" class="btn-outline-sm" onclick="closeUpdateProfileModal()">Close</button>
+                <button type="submit" class="btn-action">Save Profile</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openUpdateProfileModal() { document.getElementById("updateProfileModal").classList.add("show"); }
+    function closeUpdateProfileModal() { document.getElementById("updateProfileModal").classList.remove("show"); }
+</script>
