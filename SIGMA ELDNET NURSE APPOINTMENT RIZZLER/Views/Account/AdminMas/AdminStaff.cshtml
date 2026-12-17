@@ -118,3 +118,236 @@
         </form>
     </div>
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+
+        // Get the important HTML elements
+        const modal = document.querySelector(".modal");
+        const form = document.querySelector(".crud-form");
+        const tableBody = document.getElementById("crudBody");
+        const addButton = document.querySelector("[data-open]");
+        const cancelButton = document.querySelector("[data-close]");
+        const modalTitle = modal.querySelector("h3");
+
+        // Get the form fields
+        const fields = {
+            name: form.querySelector('[name="name"]'),
+            role: form.querySelector('[name="role"]'),
+            email: form.querySelector('[name="email"]'),
+            contact: form.querySelector('[name="contact"]')
+        };
+
+        let editingRow = null;
+
+        // Open modal
+        function openModal(title) {
+            modalTitle.textContent = title;
+            modal.classList.add("show");
+        }
+
+        // Close modal
+        function closeModal() {
+            modal.classList.remove("show");
+            form.reset();
+            editingRow = null;
+        }
+
+        // Add Staff button
+        addButton.addEventListener("click", function() {
+            form.reset();
+            editingRow = null;
+            openModal("Add Staff");
+        });
+
+        // Cancel button
+        cancelButton.addEventListener("click", closeModal);
+
+        // Generate staff ID
+        function generateStaffID() {
+            let highestNumber = 0;
+
+            tableBody.querySelectorAll("tr").forEach(row => {
+                const id = row.cells[0].textContent;
+                const number = parseInt(id.replace("STF-", ""));
+
+                if (!isNaN(number) && number > highestNumber) {
+                    highestNumber = number;
+                }
+            });
+
+            return "STF-" + String(highestNumber + 1).padStart(2, "0");
+        }
+
+        // Update role badge
+        function createRoleBadge(role) {
+            const roleClass = role.toLowerCase();
+
+            return `<span class="status-badge status-${roleClass}">${role}</span>`;
+        }
+
+        // Edit and Delete buttons
+        tableBody.addEventListener("click", function(event) {
+            const button = event.target.closest("button");
+
+            if (!button) return;
+
+            const row = button.closest("tr");
+
+            // Edit Staff
+            if (button.classList.contains("edit")) {
+                editingRow = row;
+
+                fields.name.value = row.querySelector('[data-f="name"]').textContent.trim();
+                fields.role.value = row.querySelector('[data-f="role"] .status-badge').textContent.trim();
+                fields.email.value = row.querySelector('[data-f="email"]').textContent.trim();
+                fields.contact.value = row.querySelector('[data-f="contact"]').textContent.trim();
+
+                openModal("Edit Staff");
+            }
+
+            // Delete Staff
+            if (button.classList.contains("del")) {
+                const staffName = row.querySelector('[data-f="name"]').textContent.trim();
+
+                showConfirm(
+                    "Are you sure you want to delete " + staffName + "?",
+                    "Confirm Staff Deletion"
+                ).then(function(confirmed) {
+
+                    if (confirmed) {
+                        row.remove();
+
+                        showPopup(
+                            staffName + " has been deleted successfully.",
+                            "success",
+                            "Staff Deleted"
+                        );
+                    }
+
+                });
+            }
+        });
+
+        // Save Staff
+                // Save Staff
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const name = fields.name.value.trim();
+            const role = fields.role.value;
+            const email = fields.email.value.trim();
+            const contact = fields.contact.value.trim();
+
+            // Check required fields
+            if (!name || !role || !email || !contact) {
+                showPopup(
+                    "Please complete all staff information.",
+                    "error",
+                    "Incomplete Form"
+                );
+                return;
+            }
+
+            // Check email format
+            if (!fields.email.checkValidity()) {
+                showPopup(
+                    "Please enter a valid email address.",
+                    "error",
+                    "Invalid Email"
+                );
+                return;
+            }
+
+            // Ask for confirmation before adding or updating
+            const confirmed = await showConfirm(
+                editingRow
+                    ? "Are you sure you want to update this staff member?"
+                    : "Are you sure you want to add this staff member?",
+                editingRow
+                    ? "Confirm Staff Update"
+                    : "Confirm New Staff"
+            );
+
+            // Cancel the action if the user selects Cancel
+            if (!confirmed) {
+                closeModal();
+                return;
+            }
+
+            if (editingRow) {
+                // Update existing staff member
+                editingRow.querySelector('[data-f="name"]').innerHTML = `<strong></strong>`;
+                editingRow.querySelector('[data-f="name"] strong').textContent = name;
+                editingRow.querySelector('[data-f="role"]').innerHTML = createRoleBadge(role);
+                editingRow.querySelector('[data-f="email"]').textContent = email;
+                editingRow.querySelector('[data-f="contact"]').textContent = contact;
+
+                editingRow.dataset.filter = role.toLowerCase();
+
+                closeModal();
+
+                showPopup(
+                    "Staff information updated successfully!",
+                    "success",
+                    "Staff Updated"
+                );
+
+            } else {
+                // Add new staff member
+                const newRow = document.createElement("tr");
+
+                newRow.dataset.filter = role.toLowerCase();
+
+                newRow.innerHTML = `
+                        <td>${generateStaffID()}</td>
+                        <td data-f="name"><strong></strong></td>
+                        <td data-f="role"></td>
+                        <td data-f="email"></td>
+                        <td data-f="contact"></td>
+                        <td class="row-actions">
+                            <button type="button" class="btn-icon edit" title="Edit">&#9998;</button>
+                            <button type="button" class="btn-icon del" title="Delete">&#128465;</button>
+                        </td>
+                    `;
+
+                newRow.querySelector('[data-f="name"] strong').textContent = name;
+                newRow.querySelector('[data-f="role"]').innerHTML = createRoleBadge(role);
+                newRow.querySelector('[data-f="email"]').textContent = email;
+                newRow.querySelector('[data-f="contact"]').textContent = contact;
+
+                tableBody.appendChild(newRow);
+
+                closeModal();
+
+                showPopup(
+                    "Staff added successfully!",
+                    "success",
+                    "Staff Added"
+                );
+            }
+        });
+
+        // Role Filters
+        const filterButtons = document.querySelectorAll("[data-filter]");
+
+        filterButtons.forEach(button => {
+            button.addEventListener("click", function() {
+
+                filterButtons.forEach(btn => btn.classList.remove("active"));
+                button.classList.add("active");
+
+                const selectedRole = button.dataset.filter;
+
+                tableBody.querySelectorAll("tr").forEach(row => {
+                    if (selectedRole === "all" || row.dataset.filter === selectedRole) {
+                        row.style.display = "";
+                    } else {
+                        row.style.display = "none";
+                    }
+                });
+            });
+        });
+
+    });
+</script>

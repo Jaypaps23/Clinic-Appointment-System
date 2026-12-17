@@ -220,67 +220,128 @@
     }
 
     // SAVE OR UPDATE PATIENT
-    form.addEventListener("submit", function(event) {
+    
+    form.addEventListener("submit", async function(event) {
         event.preventDefault();
 
-        if (!form.reportValidity()) return;
+         if (currentMode === "view") return;
 
-        const fullName = fields.name.value.trim().split(/\s+/);
+    const fullName = fields.name.value.trim().split(/\s+/);
 
-        const firstName = fullName.shift();
-        const lastName = fullName.join(" ");
+    const firstName = fullName.shift();
+    const lastName = fullName.join(" ");
 
-        if (!firstName || !lastName) {
-            alert("Please enter the patient's complete name.");
-            return;
-        }
+    const birthday = fields.bday.value;
+    const gender = fields.gender.value;
+    const contact = fields.contact.value.trim();
+    const email = fields.email.value.trim();
+    const address = fields.address.value.trim();
 
-        const birthday = fields.bday.value;
-        const gender = fields.gender.value;
+    // Check if all fields are completed
+    // Identify missing fields
+    const missingFields = [];
 
-        if (!birthday || !gender) {
-            alert("Please enter the birthday and select a gender.");
-            return;
-        }
+    if (!fields.name.value.trim()) missingFields.push("Complete Name");
+    else if (!firstName || !lastName) missingFields.push("Complete Name (First and Last Name)");
 
-        if (currentMode === "add") {
-            const newId = Math.max(
-                0,
-                ...Array.from(tableBody.querySelectorAll("tr"))
-                    .map(row => Number(row.dataset.id) || 0)
-            ) + 1;
+    if (!birthday) missingFields.push("Birthday");
+    if (!gender) missingFields.push("Gender");
+    if (!contact) missingFields.push("Contact Number");
+    if (!email) missingFields.push("Email");
+    if (!address) missingFields.push("Address");
 
-            const newRow = tableBody.insertRow();
+    // Display missing fields
+    if (missingFields.length > 0) {
 
-            newRow.dataset.id = newId;
-            newRow.dataset.fname = firstName;
-            newRow.dataset.lname = lastName;
-            newRow.dataset.birthday = birthday;
-            newRow.dataset.gender = gender;
-            newRow.dataset.contact = fields.contact.value;
-            newRow.dataset.email = fields.email.value;
-            newRow.dataset.address = fields.address.value;
+    showPopup(
+        "Please complete the following fields:\n\n" +
+        missingFields.map(field => "• " + field).join("\n"),
+        "error",
+        "Incomplete Form"
+    );
 
-            updateRow(newRow);
+    return;
+}
 
-            alert("Patient added successfully!");
-        }
+    // Check if email is valid
+    if (!fields.email.checkValidity()) {
+        showPopup(
+            "Please enter a valid email address.",
+            "error",
+            "Invalid Email"
+        );
 
-        else if (currentMode === "edit" && currentRow) {
-            currentRow.dataset.fname = firstName;
-            currentRow.dataset.lname = lastName;
-            currentRow.dataset.birthday = birthday;
-            currentRow.dataset.gender = gender;
-            currentRow.dataset.contact = fields.contact.value;
-            currentRow.dataset.email = fields.email.value;
-            currentRow.dataset.address = fields.address.value;
+        return;
+    }
 
-            updateRow(currentRow);
+    // Ask for confirmation before saving
+    const confirmed = await showConfirm(
+        currentMode === "add"
+            ? "Are you sure you want to add this patient?"
+            : "Are you sure you want to update this patient's information?",
+        currentMode === "add"
+            ? "Confirm New Patient"
+            : "Confirm Patient Update"
+    );
 
-            alert("Patient information updated successfully!");
-        }
+    // Cancel the action if the user chooses Cancel
+    if (!confirmed) {
+        closeModal();
+        return;
+    }
+
+    // ADD PATIENT
+    if (currentMode === "add") {
+
+        const newId = Math.max(
+            0,
+            ...Array.from(tableBody.querySelectorAll("tr"))
+                .map(row => Number(row.dataset.id) || 0)
+        ) + 1;
+
+        const newRow = tableBody.insertRow();
+
+        newRow.dataset.id = newId;
+        newRow.dataset.fname = firstName;
+        newRow.dataset.lname = lastName;
+        newRow.dataset.birthday = birthday;
+        newRow.dataset.gender = gender;
+        newRow.dataset.contact = contact;
+        newRow.dataset.email = email;
+        newRow.dataset.address = address;
+
+        updateRow(newRow);
 
         closeModal();
+
+        showPopup(
+            "Patient added successfully!",
+            "success",
+            "Patient Added"
+        );
+    }
+
+    // UPDATE PATIENT
+    else if (currentMode === "edit" && currentRow) {
+
+        currentRow.dataset.fname = firstName;
+        currentRow.dataset.lname = lastName;
+        currentRow.dataset.birthday = birthday;
+        currentRow.dataset.gender = gender;
+        currentRow.dataset.contact = contact;
+        currentRow.dataset.email = email;
+        currentRow.dataset.address = address;
+
+        updateRow(currentRow);
+
+        closeModal();
+
+        showPopup(
+            "Patient information updated successfully!",
+            "success",
+            "Patient Updated"
+        );
+      }
     });
 
     // UPDATE TABLE ROW INFORMATION

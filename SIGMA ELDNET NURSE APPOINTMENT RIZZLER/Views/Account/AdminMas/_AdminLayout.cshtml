@@ -61,7 +61,11 @@
                 Settings
             </a>
         </nav>
-        <a asp-controller="Account" asp-action="Login" class="pill-logout">Log Out</a>
+        <a asp-controller="Account"
+           asp-action="Logout"
+           class="pill-logout">
+            Log Out
+        </a>
     </aside>
 
     <div class="main-area">
@@ -83,5 +87,163 @@
             @RenderBody()
         </main>
     </div>
+    <!-- Custom Notification Popup -->
+    <div id="notificationOverlay" class="notification-overlay"
+         role="dialog" aria-modal="true"
+         aria-labelledby="notificationTitle">
+
+        <div class="notification-box">
+
+            <div id="notificationIcon" class="notification-icon success">✓</div>
+
+            <h3 id="notificationTitle">Success</h3>
+
+            <p id="notificationMessage"></p>
+
+            <div id="notificationActions" class="notification-actions">
+                <button type="button" id="notificationCancel"
+                        class="notification-cancel">
+                    Cancel
+                </button>
+
+                <button type="button" id="notificationConfirm"
+                        class="notification-confirm">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const notificationOverlay = document.getElementById("notificationOverlay");
+        const notificationIcon = document.getElementById("notificationIcon");
+        const notificationTitle = document.getElementById("notificationTitle");
+        const notificationMessage = document.getElementById("notificationMessage");
+        const notificationActions = document.getElementById("notificationActions");
+        const notificationConfirm = document.getElementById("notificationConfirm");
+        const notificationCancel = document.getElementById("notificationCancel");
+
+        let notificationResolver = null;
+
+        // Show a normal notification with an OK button
+        function showPopup(message, type = "success", title = "") {
+            notificationTitle.textContent = title || (
+                type === "success" ? "Success" :
+                    type === "error" ? "Error" :
+                        type === "warning" ? "Warning" : "Information"
+            );
+
+            notificationMessage.textContent = message;
+
+            notificationIcon.className = "notification-icon " + type;
+            notificationIcon.textContent =
+                type === "success" ? "✓" :
+                    type === "error" ? "✕" :
+                        type === "warning" ? "!" : "i";
+
+            notificationActions.innerHTML = `
+                    <button type="button" id="notificationConfirm"
+                            class="notification-confirm">OK</button>
+                `;
+
+            notificationOverlay.classList.add("show");
+
+            document.getElementById("notificationConfirm").onclick = function() {
+                notificationOverlay.classList.remove("show");
+            };
+        }
+
+        // Show a custom confirmation popup
+        function showConfirm(message, title = "Confirm Action") {
+            return new Promise(function(resolve) {
+                notificationResolver = resolve;
+
+                notificationTitle.textContent = title;
+                notificationMessage.textContent = message;
+
+                notificationIcon.className = "notification-icon warning";
+                notificationIcon.textContent = "!";
+
+                notificationActions.innerHTML = `
+                        <button type="button" id="notificationCancel"
+                                class="notification-cancel">Cancel</button>
+
+                        <button type="button" id="notificationConfirm"
+                                class="notification-confirm">Confirm</button>
+                    `;
+
+                notificationOverlay.classList.add("show");
+
+                document.getElementById("notificationConfirm").onclick = function() {
+                    closeConfirmation(true);
+                };
+
+                document.getElementById("notificationCancel").onclick = function() {
+                    closeConfirmation(false);
+                };
+            });
+        }
+
+        // Close confirmation and return the user's choice
+        function closeConfirmation(answer) {
+            notificationOverlay.classList.remove("show");
+
+            if (notificationResolver) {
+                notificationResolver(answer);
+                notificationResolver = null;
+            }
+        }
+
+        // Close a normal notification when clicking outside its box
+        notificationOverlay.addEventListener("click", function(event) {
+            if (event.target === notificationOverlay && !notificationResolver) {
+                notificationOverlay.classList.remove("show");
+            }
+        });
+
+        // Close a normal notification with Escape
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape" && notificationOverlay.classList.contains("show")) {
+                if (notificationResolver) {
+                    closeConfirmation(false);
+                } else {
+                    notificationOverlay.classList.remove("show");
+                }
+            }
+        });
+
+        // Replace existing browser alert() messages with the custom popup
+        window.alert = function(message) {
+            const text = String(message).toLowerCase();
+
+            if (
+                text.includes("please fill out") ||
+                text.includes("complete") ||
+                text.includes("incomplete") ||
+                text.includes("required") ||
+                text.includes("invalid") ||
+                text.includes("error")
+            ) {
+                showPopup(String(message), "error");
+            } else {
+                showPopup(String(message), "success");
+            }
+        };
+
+        // Replace the browser confirmation for Logout
+        document.addEventListener("click", function(event) {
+            const logoutLink = event.target.closest("a.pill-logout");
+
+            if (!logoutLink) return;
+
+            event.preventDefault();
+
+            showConfirm("Are you sure you want to log out?", "Confirm Logout")
+                .then(function(confirmed) {
+                    if (confirmed) {
+                        window.location.href = logoutLink.href;
+                    }
+                });
+        });
+    </script>
 </body>
 </html>

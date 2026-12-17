@@ -200,15 +200,50 @@
     });
 
     // SAVE OR UPDATE DOCTOR
-    form.addEventListener("submit", function(event) {
+        // SAVE OR UPDATE DOCTOR
+    form.addEventListener("submit", async function(event) {
         event.preventDefault();
-
-        if (!form.reportValidity()) return;
 
         const name = fields.name.value.trim();
         const spec = fields.spec.value.trim();
         const contact = fields.contact.value.trim();
         const status = fields.status.value;
+
+        // Check required fields
+        if (!name || !spec || !contact || !status) {
+            showPopup(
+                "Please complete all doctor information.",
+                "error",
+                "Incomplete Form"
+            );
+            return;
+        }
+
+        // Check email format
+        if (!fields.contact.checkValidity()) {
+            showPopup(
+                "Please enter a valid email address.",
+                "error",
+                "Invalid Email"
+            );
+            return;
+        }
+
+        // Ask for confirmation
+        const confirmed = await showConfirm(
+            currentMode === "add"
+                ? "Are you sure you want to add this doctor?"
+                : "Are you sure you want to update this doctor's information?",
+            currentMode === "add"
+                ? "Confirm New Doctor"
+                : "Confirm Doctor Update"
+        );
+
+        // Cancel the action if the user selects Cancel
+        if (!confirmed) {
+            closeModal();
+            return;
+        }
 
         if (currentMode === "add") {
 
@@ -224,17 +259,27 @@
 
             updateRow(newRow, name, spec, contact, status);
 
-            alert("Doctor added successfully!");
+            closeModal();
+
+            showPopup(
+                "Doctor added successfully!",
+                "success",
+                "Doctor Added"
+            );
         }
 
         else if (currentMode === "edit" && currentRow) {
 
             updateRow(currentRow, name, spec, contact, status);
 
-            alert("Doctor information updated successfully!");
-        }
+            closeModal();
 
-        closeModal();
+            showPopup(
+                "Doctor information updated successfully!",
+                "success",
+                "Doctor Updated"
+            );
+        }
     });
 
     // UPDATE DOCTOR TABLE

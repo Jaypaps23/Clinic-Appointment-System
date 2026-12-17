@@ -1265,3 +1265,110 @@ tbody tr {
         animation: none !important;
     }
 }
+
+/* ---------- Custom Notification Popup ---------- */
+
+.notification-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 39, 65, 0.60);
+    backdrop-filter: blur(3px);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 1rem;
+}
+
+    .notification-overlay.show {
+        display: flex;
+        animation: fadeIn .2s ease;
+    }
+
+.notification-box {
+    background: #fff;
+    width: 400px;
+    max-width: 95%;
+    padding: 2rem;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, .25);
+    animation: popIn .25s ease;
+}
+
+.notification-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 1rem;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+    .notification-icon.success {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .notification-icon.error {
+        background: #fee2e2;
+        color: #c0392b;
+    }
+
+    .notification-icon.warning {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    .notification-icon.info {
+        background: #dbeafe;
+        color: #2f7bd6;
+    }
+
+.notification-box h3 {
+    color: var(--navy);
+    margin-bottom: .5rem;
+    font-size: 1.25rem;
+}
+
+.notification-box p {
+    color: var(--gray);
+    font-size: .9rem;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+}
+
+.notification-actions {
+    display: flex;
+    justify-content: center;
+    gap: .75rem;
+}
+
+    .notification-actions button {
+        border: none;
+        border-radius: 10px;
+        padding: .7rem 1.3rem;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+    }
+
+.notification-confirm {
+    background: var(--teal);
+    color: #fff;
+}
+
+.notification-cancel {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.notification-confirm:hover {
+    background: var(--teal-dark);
+}
+
+.notification-cancel:hover {
+    background: #d1d5db;
+}

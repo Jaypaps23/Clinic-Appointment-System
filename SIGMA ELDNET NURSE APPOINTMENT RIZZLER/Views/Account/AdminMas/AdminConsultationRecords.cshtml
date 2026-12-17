@@ -114,3 +114,241 @@
         </form>
     </div>
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+
+        const modal = document.querySelector(".modal");
+        const form = document.querySelector(".crud-form");
+        const tableBody = document.getElementById("crudBody");
+        const addButton = document.querySelector("[data-open]");
+        const cancelButton = document.querySelector("[data-close]");
+        const modalTitle = modal.querySelector("h3");
+
+        // Form fields
+        const fields = {
+            patient: form.querySelector('[name="patient"]'),
+            date: form.querySelector('[name="date"]'),
+            diagnosis: form.querySelector('[name="diagnosis"]'),
+            prescription: form.querySelector('[name="prescription"]')
+        };
+
+        let editingRow = null;
+        let viewingOnly = false;
+
+        // Open modal
+        function openModal(title) {
+            modalTitle.textContent = title;
+            modal.classList.add("show");
+        }
+
+        // Close modal
+        function closeModal() {
+            modal.classList.remove("show");
+            form.reset();
+            editingRow = null;
+            viewingOnly = false;
+
+            Object.values(fields).forEach(field => {
+                field.disabled = false;
+            });
+
+            form.querySelector('[type="submit"]').style.display = "";
+        }
+
+        cancelButton.addEventListener("click", closeModal);
+
+        // Generate record ID
+        function generateRecordID() {
+            let highestNumber = 0;
+
+            tableBody.querySelectorAll("tr").forEach(row => {
+                const id = row.cells[0].textContent.trim();
+                const number = parseInt(id.replace("CONS-", ""));
+
+                if (!isNaN(number) && number > highestNumber) {
+                    highestNumber = number;
+                }
+            });
+
+            return "CONS-" + String(highestNumber + 1).padStart(2, "0");
+        }
+
+        // Extract patient and doctor information
+        function getPatientAndDoctor(row) {
+            const patientCell = row.querySelector('[data-f="patient"]');
+
+            const patient = patientCell.querySelector("strong")
+                ? patientCell.querySelector("strong").textContent.trim()
+                : patientCell.textContent.split("•")[0].trim();
+
+            const doctor = patientCell.textContent.split("•")[1]?.trim() || "";
+
+            return { patient, doctor };
+        }
+
+        // Load record information
+        function fillForm(row) {
+            const person = getPatientAndDoctor(row);
+
+            fields.patient.value = person.patient + (person.doctor ? " • " + person.doctor : "");
+
+            fields.date.value = row.querySelector('[data-f="date"]').textContent.trim();
+
+            const diagnosisCell = row.querySelector('[data-f="diagnosis"]');
+            fields.diagnosis.value = diagnosisCell.textContent.trim();
+
+            fields.prescription.value = row.querySelector('[data-f="prescription"]').textContent.trim();
+        }
+
+        // Add new record
+        addButton.addEventListener("click", function() {
+            form.reset();
+            editingRow = null;
+            viewingOnly = false;
+
+            Object.values(fields).forEach(field => field.disabled = false);
+            form.querySelector('[type="submit"]').style.display = "";
+
+            openModal("Add Record");
+        });
+
+        // View and Edit buttons
+        tableBody.addEventListener("click", function(event) {
+
+            const button = event.target.closest("button");
+
+            if (!button) return;
+
+            const row = button.closest("tr");
+
+            // View record
+            if (button.classList.contains("btn-status")) {
+
+                editingRow = null;
+                viewingOnly = true;
+
+                fillForm(row);
+
+                Object.values(fields).forEach(field => field.disabled = true);
+                form.querySelector('[type="submit"]').style.display = "none";
+
+                openModal("Record Details");
+            }
+
+            // Edit record
+            else if (button.classList.contains("btn-edit")) {
+
+                editingRow = row;
+                viewingOnly = false;
+
+                fillForm(row);
+
+                Object.values(fields).forEach(field => field.disabled = false);
+                form.querySelector('[type="submit"]').style.display = "";
+
+                openModal("Edit Record");
+            }
+
+        });
+
+        // Save record
+                // Save record
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            if (viewingOnly) return;
+
+            const patient = fields.patient.value.trim();
+            const date = fields.date.value;
+            const diagnosis = fields.diagnosis.value.trim();
+            const prescription = fields.prescription.value.trim();
+
+            // Check required fields
+            if (!patient || !date || !diagnosis || !prescription) {
+                showPopup(
+                    "Please complete all consultation record fields.",
+                    "error",
+                    "Incomplete Form"
+                );
+                return;
+            }
+
+            // Ask for confirmation before adding or updating
+            const confirmed = await showConfirm(
+                editingRow
+                    ? "Are you sure you want to update this consultation record?"
+                    : "Are you sure you want to add this consultation record?",
+                editingRow
+                    ? "Confirm Record Update"
+                    : "Confirm New Record"
+            );
+
+            // Cancel the action if the user selects Cancel
+            if (!confirmed) {
+                closeModal();
+                return;
+            }
+
+            if (editingRow) {
+
+                // Update existing record
+                const patientName = patient.split("•")[0].trim();
+                const doctorName = patient.split("•")[1]?.trim() || "";
+
+                editingRow.querySelector('[data-f="patient"]').innerHTML =
+                    `<strong></strong>${doctorName ? " • " + doctorName : ""}`;
+
+                editingRow.querySelector('[data-f="patient"] strong').textContent = patientName;
+
+                editingRow.querySelector('[data-f="date"]').textContent = date;
+
+                editingRow.querySelector('[data-f="diagnosis"]').textContent = diagnosis;
+
+                editingRow.querySelector('[data-f="prescription"]').textContent = prescription;
+
+                closeModal();
+
+                showPopup(
+                    "Consultation record updated successfully!",
+                    "success",
+                    "Record Updated"
+                );
+
+            } else {
+
+                // Add new record
+                const newRow = document.createElement("tr");
+
+                newRow.innerHTML = `
+                        <td>${generateRecordID()}</td>
+                        <td data-f="patient"><strong></strong></td>
+                        <td data-f="date"></td>
+                        <td data-f="diagnosis"></td>
+                        <td data-f="prescription"></td>
+                        <td><span class="status-badge status-cancelled">Standard</span></td>
+                        <td class="row-actions">
+                            <button type="button" class="btn-status">View</button>
+                            <button type="button" class="btn-edit">Edit</button>
+                        </td>
+                    `;
+
+                newRow.querySelector('[data-f="patient"] strong').textContent = patient;
+                newRow.querySelector('[data-f="date"]').textContent = date;
+                newRow.querySelector('[data-f="diagnosis"]').textContent = diagnosis;
+                newRow.querySelector('[data-f="prescription"]').textContent = prescription;
+
+                tableBody.appendChild(newRow);
+
+                closeModal();
+
+                showPopup(
+                    "Consultation record added successfully!",
+                    "success",
+                    "Record Added"
+                );
+            }
+        });
+
+    });
+</script>

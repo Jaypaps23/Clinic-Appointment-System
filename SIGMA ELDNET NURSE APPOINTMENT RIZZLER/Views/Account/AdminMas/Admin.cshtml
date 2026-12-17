@@ -9,7 +9,9 @@
     <div class="hero-left">
         <h2>CliniCare Clinic Overview</h2>
         <p class="hero-sub">1 Pending Appointment awaiting nurse assignment and schedule approval today.</p>
-        <a asp-controller="Account" asp-action="Appointment" class="btn-primary hero-btn"><span class="plus">+</span> New Appointment</a>
+        <a asp-controller="Account" asp-action="Appointment" asp-route-openCreate="true" class="btn-primary hero-btn">
+            <span class="plus">+</span> New Appointment
+        </a>
     </div>
     <div class="hero-right">
         <div class="glass glass-big">

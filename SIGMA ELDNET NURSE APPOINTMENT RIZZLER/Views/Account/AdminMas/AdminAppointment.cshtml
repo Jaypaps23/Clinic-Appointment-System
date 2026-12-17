@@ -133,7 +133,15 @@
             <div class="form-group"><label>Patient Name</label><input type="text" name="patient" required /></div>
             <div class="form-group"><label>Assigned Nurse</label><input type="text" name="nurse" required /></div>
             <div class="form-group"><label>Doctor</label><input type="text" name="doctor" required /></div>
-            <div class="form-group"><label>Date &amp; Time</label><input type="text" name="schedule" placeholder="2026-12-05 • 09:00 AM" required /></div>
+            <div class="form-group">
+                <label>Appointment Date</label>
+                <input type="date" name="appointmentDate" required />
+            </div>
+
+            <div class="form-group">
+                <label>Appointment Time</label>
+                <input type="time" name="appointmentTime" required />
+            </div>
             <div class="form-group"><label>Reason for Consultation</label><input type="text" name="reason" required /></div>
             <div class="form-group"><label>Status</label><select name="status" required><option>Pending</option><option>Approved</option><option>Completed</option><option>Cancelled</option></select></div>
             <div class="modal-actions">
@@ -143,3 +151,346 @@
         </form>
     </div>
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+
+        const modal = document.querySelector(".modal");
+        const form = document.querySelector(".crud-form");
+        const tableBody = document.getElementById("crudBody");
+        const addButton = document.querySelector("[data-open]");
+        const cancelButton = document.querySelector("[data-close]");
+        const modalTitle = modal.querySelector("h3");
+
+        // Form fields
+        const fields = {
+            patient: form.querySelector('[name="patient"]'),
+            nurse: form.querySelector('[name="nurse"]'),
+            doctor: form.querySelector('[name="doctor"]'),
+            appointmentDate: form.querySelector('[name="appointmentDate"]'),
+            appointmentTime: form.querySelector('[name="appointmentTime"]'),
+            reason: form.querySelector('[name="reason"]'),
+            status: form.querySelector('[name="status"]')
+        };
+
+        let editingRow = null;
+        let viewingOnly = false;
+
+        // Open modal
+        function openModal(title) {
+            modalTitle.textContent = title;
+            modal.classList.add("show");
+        }
+
+        // Close modal
+        function closeModal() {
+            modal.classList.remove("show");
+            form.reset();
+            editingRow = null;
+            viewingOnly = false;
+
+            Object.values(fields).forEach(field => {
+                field.disabled = false;
+            });
+
+            form.querySelector('[type="submit"]').style.display = "";
+        }
+
+        cancelButton.addEventListener("click", closeModal);
+
+        // Generate appointment ID
+        function generateAppointmentID() {
+            let highestNumber = 0;
+
+            tableBody.querySelectorAll("tr").forEach(row => {
+                const id = row.cells[0].textContent.trim();
+                const number = parseInt(id.replace("APP-", ""));
+
+                if (!isNaN(number) && number > highestNumber) {
+                    highestNumber = number;
+                }
+            });
+
+            return "APP-" + String(highestNumber + 1).padStart(2, "0");
+        }
+
+        // Create status badge
+        function createStatusBadge(status) {
+            return `<span class="status-badge status-${status.toLowerCase()}">${status}</span>`;
+        }
+
+        // Update appointment status
+        function updateStatus(row, status) {
+            row.dataset.filter = status.toLowerCase();
+
+            row.querySelector('[data-f="status"]').innerHTML =
+                createStatusBadge(status);
+        }
+
+        // Load appointment information into modal
+        // Load appointment information into modal
+        function fillForm(row) {
+            fields.patient.value = row.querySelector('[data-f="patient"]').textContent.trim();
+            fields.nurse.value = row.querySelector('[data-f="nurse"]').textContent.trim();
+            fields.doctor.value = row.querySelector('[data-f="doctor"]').textContent.trim();
+
+            const schedule = row.querySelector('[data-f="schedule"]').textContent.trim();
+
+            // Read both old and new date/time formats
+            const match = schedule.match(
+                /^(\d{4}-\d{2}-\d{2})\s*(?:•\s*)?(\d{1,2}:\d{2}\s*(?:AM|PM))$/i
+            );
+
+            if (match) {
+                fields.appointmentDate.value = match[1];
+
+                const time = match[2].trim();
+                const timeMatch = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+
+                if (timeMatch) {
+                    let hours = parseInt(timeMatch[1]);
+                    const minutes = timeMatch[2];
+                    const period = timeMatch[3].toUpperCase();
+
+                    if (period === "PM" && hours !== 12) hours += 12;
+                    if (period === "AM" && hours === 12) hours = 0;
+
+                    fields.appointmentTime.value =
+                        String(hours).padStart(2, "0") + ":" + minutes;
+                }
+            }
+
+            fields.reason.value = row.querySelector('[data-f="reason"]').textContent.trim();
+            fields.status.value = row.querySelector('[data-f="status"] .status-badge').textContent.trim();
+        }
+
+        // Add appointment
+        addButton.addEventListener("click", function() {
+            form.reset();
+            editingRow = null;
+            viewingOnly = false;
+
+            Object.values(fields).forEach(field => field.disabled = false);
+            form.querySelector('[type="submit"]').style.display = "";
+
+            openModal("Add Appointment");
+        });
+
+        // Automatically open the Add Appointment modal from the Dashboard
+        const urlParams = new URLSearchParams(window.location.search);
+
+        if (urlParams.get("openCreate") === "true") {
+            addButton.click();
+
+            // Remove the query parameter from the address bar
+            const currentURL = new URL(window.location.href);
+            currentURL.searchParams.delete("openCreate");
+
+            window.history.replaceState({}, "", currentURL);
+        }
+
+        // Table buttons
+        tableBody.addEventListener("click", function(event) {
+
+            const button = event.target.closest("button");
+
+            if (!button) return;
+
+            const row = button.closest("tr");
+
+            // Approve appointment
+            if (button.classList.contains("btn-approve")) {
+
+                const currentStatus = row.dataset.filter;
+
+                if (currentStatus !== "pending") return;
+
+                showConfirm(
+                    "Are you sure you want to approve this appointment?",
+                    "Confirm Appointment Approval"
+                ).then(function(confirmed) {
+
+                    if (confirmed) {
+                        updateStatus(row, "Approved");
+
+                        showPopup(
+                            "Appointment approved successfully!",
+                            "success",
+                            "Appointment Approved"
+                        );
+                    }
+
+                });
+            }
+
+            // Edit appointment
+            else if (button.classList.contains("edit")) {
+
+                editingRow = row;
+                viewingOnly = false;
+
+                fillForm(row);
+
+                Object.values(fields).forEach(field => field.disabled = false);
+                form.querySelector('[type="submit"]').style.display = "";
+
+                openModal("Edit Appointment");
+            }
+
+            // View appointment
+            else if (button.title === "View") {
+
+                editingRow = null;
+                viewingOnly = true;
+
+                fillForm(row);
+
+                Object.values(fields).forEach(field => field.disabled = true);
+                form.querySelector('[type="submit"]').style.display = "none";
+
+                openModal("Appointment Details");
+            }
+        });
+
+        // Save appointment
+        // Save appointment
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            if (viewingOnly) return;
+
+            const patient = fields.patient.value.trim();
+            const nurse = fields.nurse.value.trim();
+            const doctor = fields.doctor.value.trim();
+            const appointmentDate = fields.appointmentDate.value;
+            const appointmentTime = fields.appointmentTime.value;
+            const reason = fields.reason.value.trim();
+            const status = fields.status.value;
+
+            // Check if all fields are completed
+            if (!patient || !nurse || !doctor || !appointmentDate ||
+                !appointmentTime || !reason || !status) {
+
+                showPopup(
+                    "Please complete all appointment fields.",
+                    "error",
+                    "Incomplete Form"
+                );
+
+                return;
+            }
+
+            // Ask for confirmation before saving
+            const confirmed = await showConfirm(
+                "Do you want to proceed with saving this appointment?",
+                "Confirm Appointment"
+            );
+
+            // If Cancel is clicked, discard the form
+            if (!confirmed) {
+                closeModal();
+                return;
+            }
+
+            // Convert selected time into readable 12-hour format
+            function formatTime(time) {
+                const [hours, minutes] = time.split(":");
+                const hour = parseInt(hours);
+
+                const period = hour >= 12 ? "PM" : "AM";
+                const formattedHour = hour % 12 || 12;
+
+                return String(formattedHour).padStart(2, "0") +
+                    ":" + minutes + " " + period;
+            }
+
+            const schedule = appointmentDate + " " + formatTime(appointmentTime);
+
+            // Update existing appointment
+            if (editingRow) {
+
+                editingRow.querySelector('[data-f="patient"]').innerHTML =
+                    `<strong>${patient}</strong>`;
+
+                editingRow.querySelector('[data-f="nurse"]').textContent = nurse;
+                editingRow.querySelector('[data-f="doctor"]').textContent = doctor;
+                editingRow.querySelector('[data-f="schedule"]').textContent = schedule;
+                editingRow.querySelector('[data-f="reason"]').textContent = reason;
+
+                updateStatus(editingRow, status);
+
+                closeModal();
+
+                showPopup(
+                    "Appointment updated successfully!",
+                    "success",
+                    "Appointment Updated"
+                );
+
+            } else {
+
+                // Create a new appointment
+                const newRow = document.createElement("tr");
+
+                newRow.innerHTML = `
+                <td>${generateAppointmentID()}</td>
+                <td data-f="patient"><strong></strong></td>
+                <td data-f="nurse"></td>
+                <td data-f="doctor"></td>
+                <td data-f="schedule"></td>
+                <td data-f="reason"></td>
+                <td data-f="status"></td>
+                <td class="row-actions">
+                    <button type="button" class="btn-icon edit" title="Edit">&#9998;</button>
+                    <button type="button" class="btn-icon" title="View">&#128065;</button>
+                </td>
+            `;
+
+                newRow.querySelector('[data-f="patient"] strong').textContent = patient;
+                newRow.querySelector('[data-f="nurse"]').textContent = nurse;
+                newRow.querySelector('[data-f="doctor"]').textContent = doctor;
+                newRow.querySelector('[data-f="schedule"]').textContent = schedule;
+                newRow.querySelector('[data-f="reason"]').textContent = reason;
+
+                updateStatus(newRow, status);
+
+                tableBody.appendChild(newRow);
+
+                closeModal();
+
+                showPopup(
+                    "Appointment added successfully!",
+                    "success",
+                    "Appointment Added"
+                );
+            }
+        });
+
+        // Appointment status filters
+        const filterButtons = document.querySelectorAll(".panel-tools [data-filter]");
+
+        filterButtons.forEach(button => {
+
+            button.addEventListener("click", function() {
+
+                filterButtons.forEach(btn => btn.classList.remove("active"));
+                button.classList.add("active");
+
+                const selectedStatus = button.dataset.filter;
+
+                tableBody.querySelectorAll("tr").forEach(row => {
+
+                    if (selectedStatus === "all" || row.dataset.filter === selectedStatus) {
+                        row.style.display = "";
+                    } else {
+                        row.style.display = "none";
+                    }
+
+                });
+
+            });
+
+        });
+
+    });
+</script>
