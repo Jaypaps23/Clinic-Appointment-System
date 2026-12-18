@@ -47,6 +47,91 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             return View("~/Views/Account/AdminMas/AdminDoctors.cshtml", doctors);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> MySchedule(DateTime? selectedDate = null)
+        {
+            var role = HttpContext.Session.GetString("Role");
+            if (string.IsNullOrEmpty(role))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var docId = HttpContext.Session.GetInt32("DocId");
+            if (!docId.HasValue)
+            {
+                var staffId = HttpContext.Session.GetInt32("StaffId");
+                if (staffId.HasValue)
+                {
+                    var docLookup = await _context.Doctor
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(d => d.StaffId == staffId.Value);
+
+                    if (docLookup != null)
+                    {
+                        docId = docLookup.DocId;
+                        HttpContext.Session.SetInt32("DocId", docLookup.DocId);
+                        HttpContext.Session.SetString("DocSpec", docLookup.DocSpec ?? "");
+                    }
+                }
+            }
+
+            var targetDate = (selectedDate ?? DateTime.Today).Date;
+            var vm = new DoctorSchedulePageVm
+            {
+                SelectedDate = targetDate,
+                DoctorName = HttpContext.Session.GetString("FullName") ?? "Doctor",
+                DocSpec = HttpContext.Session.GetString("DocSpec") ?? ""
+            };
+
+            if (!docId.HasValue)
+            {
+                return View("~/Views/Account/DoctorDomain/DoctorSchedule.cshtml", vm);
+            }
+
+            var docInfo = await (
+                from d in _context.Doctor.AsNoTracking()
+                join s in _context.ClinicStaff.AsNoTracking() on d.StaffId equals s.StaffId
+                where d.DocId == docId.Value
+                select new { s.StaffFname, s.StaffLname, d.DocSpec }
+            ).FirstOrDefaultAsync();
+
+            if (docInfo != null)
+            {
+                vm.DoctorName = $"{docInfo.StaffFname} {docInfo.StaffLname}".Trim();
+                vm.DocSpec = docInfo.DocSpec;
+            }
+
+            vm.WeeklyShifts = await _context.DoctorSchedule
+                .AsNoTracking()
+                .Where(ds => ds.DocId == docId.Value)
+                .OrderBy(ds => ds.SchedId)
+                .Select(ds => new DoctorShiftRowVm
+                {
+                    DayOfWeek = ds.SchedDayOfWeek,
+                    StartTime = ds.SchedStartTime,
+                    EndTime = ds.SchedEndTime,
+                    IsAvailable = ds.SchedIsAvailable
+                })
+                .ToListAsync();
+
+            vm.Appointments = await (
+                from a in _context.Appointment.AsNoTracking()
+                join p in _context.Patient.AsNoTracking() on a.PtId equals p.pt_id
+                where a.DocId == docId.Value
+                orderby a.AppDate, a.AppTime
+                select new DoctorScheduleApptVm
+                {
+                    AppId = a.AppId,
+                    PatientName = $"{p.pt_fname} {p.pt_lname}".Trim(),
+                    AppDate = a.AppDate,
+                    AppTime = a.AppTime,
+                    AppStatus = a.AppStatus
+                }
+            ).ToListAsync();
+
+            return View("~/Views/Account/DoctorDomain/DoctorSchedule.cshtml", vm);
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(DoctorCreateVm input)
@@ -136,7 +221,6 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             await using var tx = await _context.Database.BeginTransactionAsync();
             try
             {
-              
                 var appointmentIds = await _context.Appointment
                     .Where(a => a.DocId == id)
                     .Select(a => a.AppId)
@@ -151,7 +235,6 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                     await _context.SaveChangesAsync();
                 }
 
-                //delete schedule
                 var schedules = await _context.DoctorSchedule
                     .Where(ds => ds.DocId == id)
                     .ToListAsync();
@@ -161,7 +244,6 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                     await _context.SaveChangesAsync();
                 }
 
-                //delete appointment tied to rizz
                 var appointments = await _context.Appointment
                     .Where(a => a.DocId == id)
                     .ToListAsync();
@@ -171,7 +253,6 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                     await _context.SaveChangesAsync();
                 }
 
-                // 4. Now safely delete the Doctor row
                 _context.Doctor.Remove(doctor);
                 await _context.SaveChangesAsync();
 
@@ -184,6 +265,28 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                 TempData["Error"] = $"Could not delete Doctor #{id} due to remaining database references.";
             }
 
+            return RedirectToAction(nameof(Index));
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleStatus(int id)
+        {
+            var role = HttpContext.Session.GetString("Role");
+            if (string.IsNullOrEmpty(role))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var doctor = await _context.Doctor.FirstOrDefaultAsync(d => d.DocId == id);
+            if (doctor == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            doctor.DocIsActive = !doctor.DocIsActive;
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Doctor #{id} is now {(doctor.DocIsActive ? "Active" : "Inactive")}.";
             return RedirectToAction(nameof(Index));
         }
     }
@@ -213,5 +316,31 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
     public class DoctorEditVm : DoctorCreateVm
     {
         public int DocId { get; set; }
+    }
+
+    public class DoctorSchedulePageVm
+    {
+        public string DoctorName { get; set; } = "Doctor";
+        public string DocSpec { get; set; } = "";
+        public DateTime SelectedDate { get; set; } = DateTime.Today;
+        public List<DoctorShiftRowVm> WeeklyShifts { get; set; } = new();
+        public List<DoctorScheduleApptVm> Appointments { get; set; } = new();
+    }
+
+    public class DoctorShiftRowVm
+    {
+        public string DayOfWeek { get; set; } = "";
+        public TimeSpan StartTime { get; set; }
+        public TimeSpan EndTime { get; set; }
+        public bool IsAvailable { get; set; }
+    }
+
+    public class DoctorScheduleApptVm
+    {
+        public int AppId { get; set; }
+        public string PatientName { get; set; } = "";
+        public DateTime AppDate { get; set; }
+        public TimeSpan AppTime { get; set; }
+        public string AppStatus { get; set; } = "Pending";
     }
 }

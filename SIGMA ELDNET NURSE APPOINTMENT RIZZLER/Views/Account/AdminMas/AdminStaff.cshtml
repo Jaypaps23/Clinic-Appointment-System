@@ -10,7 +10,7 @@
 <div class="page-heading">
     <div class="hero-left">
         <h2>Staff Management</h2>
-        <p>Manage Admin, Receptionist, and Nurse accounts, contact details, and encrypted RBAC permissions.</p>
+        <p>Manage Admin, Receptionist, Nurse, and Doctor accounts, contact details, and RBAC permissions.</p>
         <button type="button" class="btn-primary" onclick="openStaffModal()">+ Add Staff</button>
     </div>
 </div>
@@ -79,7 +79,8 @@
                     data-email="@s.StaffEmail"
                     data-contact="@s.StaffContactNumber"
                     data-username="@s.Username"
-                    data-active="@(s.IsActive ? "true" : "false")">
+                    data-active="@(s.IsActive ? "true" : "false")"
+                    data-docspec="@s.DocSpec">
                     <td>STF-@s.StaffId.ToString("D2")</td>
                     <td data-f="name"><strong>@s.StaffFname @s.StaffLname</strong></td>
                     <td data-f="role"><span class="status-badge status-@roleKey">@s.StaffRole</span></td>
@@ -152,6 +153,11 @@
                     <label for="stf-password">PASSWORD (Accounts.PasswordHash)</label>
                     <input id="stf-password" name="PasswordHash" type="password" placeholder="Leave blank to keep existing" />
                 </div>
+            </div>
+
+            <div class="form-group" id="stf-doc-spec-group" style="display:none; margin-top: 1rem;">
+                <label for="stf-doc-spec">SPECIALIZATION (Doctor.DocSpec)</label>
+                <input id="stf-doc-spec" name="DocSpec" type="text" placeholder="e.g. General Medicine, Pediatrics" />
             </div>
 
             <div class="form-group" style="margin-top: 1rem;">
@@ -229,6 +235,15 @@
 <script>
     let activeStaffId = null;
 
+    function toggleDoctorSpecField() {
+        const role = document.getElementById("stf-role").value;
+        const group = document.getElementById("stf-doc-spec-group");
+        const input = document.getElementById("stf-doc-spec");
+        const isDoctor = role === "Doctor";
+        group.style.display = isDoctor ? "" : "none";
+        input.required = isDoctor;
+    }
+
     function openStaffModal(data = null) {
         const isEdit = Boolean(data && data.id);
         activeStaffId = isEdit ? data.id : null;
@@ -251,13 +266,17 @@
             document.getElementById("stf-email").value = data.email || "";
             document.getElementById("stf-username").value = data.username || "";
             document.getElementById("stf-password").value = "";
+            document.getElementById("stf-doc-spec").value = data.docSpec || "";
             document.getElementById("stf-active").checked = data.isActive !== "false";
         } else {
             form.reset();
             document.getElementById("stf-id").value = "0";
             document.getElementById("stf-role").value = "Receptionist";
+            document.getElementById("stf-doc-spec").value = "";
             document.getElementById("stf-active").checked = true;
         }
+
+        toggleDoctorSpecField();
 
         document.getElementById("staff-save-btn").textContent =
             isEdit ? "Save Changes" : "Create Account";
@@ -280,7 +299,8 @@
             email: tr.dataset.email || tr.querySelector('[data-f="email"]').textContent.trim(),
             contact: tr.dataset.contact || tr.querySelector('[data-f="contact"]').textContent.trim(),
             username: tr.dataset.username || "",
-            isActive: tr.dataset.active
+            isActive: tr.dataset.active,
+            docSpec: tr.dataset.docspec || ""
         });
     }
 
@@ -324,6 +344,8 @@
             row.style.display = (filter === "all" || row.dataset.filter === filter) ? "" : "none";
         });
     }
+
+    document.getElementById("stf-role").addEventListener("change", toggleDoctorSpecField);
 
     document.querySelectorAll(".filter-pill").forEach(pill => {
         pill.addEventListener("click", () => {

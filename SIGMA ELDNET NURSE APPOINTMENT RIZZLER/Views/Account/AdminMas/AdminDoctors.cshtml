@@ -9,8 +9,7 @@
 <div class="page-heading">
     <div class="hero-left">
         <h2>Doctor Records</h2>
-        <p>Manage registered doctors, specializations, contact details, and active status.</p>
-        <button type="button" class="btn-primary" onclick="openDoctorModal()">+ Add Doctor</button>
+        <p>Registered doctors, specializations, contact details, and active status. Accounts are managed in Staff Management.</p>
     </div>
 </div>
 
@@ -57,7 +56,7 @@
                 <th>Contact Number</th>
                 <th>Email</th>
                 <th>Status</th>
-                <th>Actions</th>
+                <th>Toggle</th>
             </tr>
         </thead>
         <tbody id="crudBody">
@@ -75,11 +74,22 @@
                     <td>@doc.DocSpec</td>
                     <td>@doc.StaffContactNumber</td>
                     <td>@doc.StaffEmail</td>
-                    <td>@(doc.DocIsActive ? "Active" : "Inactive")</td>
+                    <td>
+                        <span class="status-badge @(doc.DocIsActive ? "status-active" : "status-inactive")">
+                            @(doc.DocIsActive ? "Active" : "Inactive")
+                        </span>
+                    </td>
                     <td class="row-actions">
-                        <button type="button" class="btn-view">&#128065; View</button>
-                        <button type="button" class="btn-edit">&#9998; Edit</button>
-                        <button type="button" class="btn-delete" data-id="@doc.DocId">&#128465; Delete</button>
+                        <form asp-controller="Doctor"
+                              asp-action="ToggleStatus"
+                              method="post"
+                              style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@doc.DocId" />
+                            <button type="submit" class="btn-edit">
+                                @(doc.DocIsActive ? "Set Inactive" : "Set Active")
+                            </button>
+                        </form>
                     </td>
                 </tr>
             }
@@ -87,262 +97,18 @@
     </table>
 </section>
 
-<!-- ADD / VIEW DOCTOR MODAL -->
-<div id="doctor-modal"
-     class="modal"
-     onclick="if (event.target === this) closeDoctorModal()">
-    <div class="modal-box sched-modal">
-        <div class="sched-head">
-            <div>
-                <span id="doctor-modal-badge" class="sched-pill">NEW DOCTOR REGISTRATION</span>
-                <h3 id="doctor-modal-title">Add New Doctor</h3>
-            </div>
-            <button type="button"
-                    onclick="closeDoctorModal()"
-                    aria-label="Close doctor modal"
-                    class="sched-x">
-                &times;
-            </button>
-        </div>
-
-        <form id="doctor-form"
-              asp-controller="Doctor"
-              asp-action="Create"
-              method="post"
-              onsubmit="return saveDoctor(event)"
-              class="sched-body">
-            @Html.AntiForgeryToken()
-
-            <div class="sched-grid">
-                <div class="form-group">
-                    <label for="doc_fname">FIRST NAME</label>
-                    <input id="doc_fname" name="StaffFname" type="text" required />
-                </div>
-                <div class="form-group">
-                    <label for="doc_lname">LAST NAME</label>
-                    <input id="doc_lname" name="StaffLname" type="text" required />
-                </div>
-                <div class="form-group">
-                    <label for="doc_spec">SPECIALIZATION (DOCSPEC)</label>
-                    <input id="doc_spec" name="DocSpec" type="text" placeholder="e.g. Pediatrics" required />
-                </div>
-                <div class="form-group">
-                    <label for="doc_contact">CONTACT NUMBER</label>
-                    <input id="doc_contact" name="StaffContactNumber" type="tel" required />
-                </div>
-                <div class="form-group">
-                    <label for="doc_email">EMAIL ADDRESS</label>
-                    <input id="doc_email" name="StaffEmail" type="email" required />
-                </div>
-                <div class="form-group">
-                    <label for="doc_active">STATUS (DOCISACTIVE)</label>
-                    <select id="doc_active" name="DocIsActive">
-                        <option value="true">Active</option>
-                        <option value="false">Inactive</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="sched-footer">
-                <button type="button" onclick="closeDoctorModal()" class="btn-modal-close">Close</button>
-                <button id="doctor-save-button" type="submit" class="btn-action">Create Doctor</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- EDIT DOCTOR MODAL -->
-<div id="edit-doctor-modal"
-     class="modal"
-     onclick="if (event.target === this) closeEditDoctorModal()">
-    <div class="modal-box sched-modal">
-        <div class="sched-head">
-            <div>
-                <span id="edit-doctor-badge" class="sched-pill">EDIT DOCTOR</span>
-                <h3 id="edit-doctor-title">Edit Doctor Record</h3>
-            </div>
-            <button type="button"
-                    onclick="closeEditDoctorModal()"
-                    aria-label="Close edit modal"
-                    class="sched-x">
-                &times;
-            </button>
-        </div>
-
-        <form id="edit-doctor-form"
-              asp-controller="Doctor"
-              asp-action="Edit"
-              method="post"
-              onsubmit="return confirmEditDoctor(event)"
-              class="sched-body">
-            @Html.AntiForgeryToken()
-            <input type="hidden" id="edit_doc_id" name="DocId" />
-
-            <div class="sched-grid">
-                <div class="form-group">
-                    <label for="edit_doc_fname">FIRST NAME</label>
-                    <input id="edit_doc_fname" name="StaffFname" type="text" required />
-                </div>
-                <div class="form-group">
-                    <label for="edit_doc_lname">LAST NAME</label>
-                    <input id="edit_doc_lname" name="StaffLname" type="text" required />
-                </div>
-                <div class="form-group">
-                    <label for="edit_doc_spec">SPECIALIZATION (DOCSPEC)</label>
-                    <input id="edit_doc_spec" name="DocSpec" type="text" required />
-                </div>
-                <div class="form-group">
-                    <label for="edit_doc_contact">CONTACT NUMBER</label>
-                    <input id="edit_doc_contact" name="StaffContactNumber" type="tel" required />
-                </div>
-                <div class="form-group">
-                    <label for="edit_doc_email">EMAIL ADDRESS</label>
-                    <input id="edit_doc_email" name="StaffEmail" type="email" required />
-                </div>
-                <div class="form-group">
-                    <label for="edit_doc_active">STATUS (DOCISACTIVE)</label>
-                    <select id="edit_doc_active" name="DocIsActive">
-                        <option value="true">Active</option>
-                        <option value="false">Inactive</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="sched-footer">
-                <button type="button" onclick="closeEditDoctorModal()" class="btn-modal-close">Cancel</button>
-                <button type="submit" class="btn-action">Save Doctor Changes</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- HIDDEN DELETE FORM -->
-<form id="delete-doctor-form"
-      asp-controller="Doctor"
-      asp-action="Delete"
-      method="post"
-      style="display:none;">
-    @Html.AntiForgeryToken()
-    <input type="hidden" id="delete_doc_id" name="id" />
-</form>
+@if (TempData["Success"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof window.showPopup === "function") {
+                window.showPopup("@TempData["Success"]", "success", "Status Updated");
+            }
+        });
+    </script>
+}
 
 <script>
-    function setDoctorFormReadonly(readonly) {
-        document.querySelectorAll("#doctor-form input, #doctor-form select")
-            .forEach(el => {
-                if (el.name === "__RequestVerificationToken") return;
-                el.disabled = readonly;
-            });
-        document.getElementById("doctor-save-button").style.display = readonly ? "none" : "inline-block";
-    }
-
-    function openDoctorModal() {
-        setDoctorFormReadonly(false);
-        document.getElementById("doctor-form").reset();
-        document.getElementById("doctor-modal-badge").textContent = "NEW DOCTOR REGISTRATION";
-        document.getElementById("doctor-modal-title").textContent = "Add New Doctor";
-        document.getElementById("doctor-save-button").textContent = "Create Doctor";
-        document.getElementById("doctor-modal").classList.add("show");
-    }
-
-    function openViewDoctorModal(row) {
-        document.getElementById("doc_fname").value = row.dataset.fname || "";
-        document.getElementById("doc_lname").value = row.dataset.lname || "";
-        document.getElementById("doc_spec").value = row.dataset.spec || "";
-        document.getElementById("doc_contact").value = row.dataset.contact || "";
-        document.getElementById("doc_email").value = row.dataset.email || "";
-        document.getElementById("doc_active").value = row.dataset.active || "true";
-
-        setDoctorFormReadonly(true);
-        document.getElementById("doctor-modal-badge").textContent = `DOCTOR PROFILE • ${row.dataset.id}`;
-        document.getElementById("doctor-modal-title").textContent = "View Doctor Record";
-        document.getElementById("doctor-modal").classList.add("show");
-    }
-
-    function closeDoctorModal() {
-        document.getElementById("doctor-modal").classList.remove("show");
-    }
-
-    function openEditDoctorModal(row) {
-        document.getElementById("edit_doc_id").value = row.dataset.id || "";
-        document.getElementById("edit_doc_fname").value = row.dataset.fname || "";
-        document.getElementById("edit_doc_lname").value = row.dataset.lname || "";
-        document.getElementById("edit_doc_spec").value = row.dataset.spec || "";
-        document.getElementById("edit_doc_contact").value = row.dataset.contact || "";
-        document.getElementById("edit_doc_email").value = row.dataset.email || "";
-        document.getElementById("edit_doc_active").value = row.dataset.active || "true";
-
-        document.getElementById("edit-doctor-badge").textContent = `DOCTOR PROFILE • ${row.dataset.id}`;
-        document.getElementById("edit-doctor-title").textContent = `Edit Doctor Record (${row.dataset.id})`;
-        document.getElementById("edit-doctor-modal").classList.add("show");
-    }
-
-    function closeEditDoctorModal() {
-        document.getElementById("edit-doctor-modal").classList.remove("show");
-    }
-
-    function saveDoctor(event) {
-        event.preventDefault();
-        const form = event.currentTarget;
-        if (typeof window.showConfirm === "function") {
-            window.showConfirm("Are you sure you want to add this new doctor?", "Confirm New Doctor")
-                .then(confirmed => { if (confirmed) form.submit(); });
-        } else {
-            form.submit();
-        }
-        return false;
-    }
-
-    function confirmEditDoctor(event) {
-        event.preventDefault();
-        const form = event.currentTarget;
-        if (typeof window.showConfirm === "function") {
-            window.showConfirm("Are you sure you want to save these doctor changes?", "Confirm Doctor Changes")
-                .then(confirmed => { if (confirmed) form.submit(); });
-        } else {
-            form.submit();
-        }
-        return false;
-    }
-
-    document.getElementById("crudBody").addEventListener("click", function (event) {
-        const row = event.target.closest("tr");
-        if (!row) return;
-
-        if (event.target.closest(".btn-view")) {
-            openViewDoctorModal(row);
-            return;
-        }
-        if (event.target.closest(".btn-edit")) {
-            openEditDoctorModal(row);
-            return;
-        }
-        const deleteBtn = event.target.closest(".btn-delete");
-        if (deleteBtn) {
-            const id = deleteBtn.dataset.id || row.dataset.id;
-            if (!id) return;
-
-            const submitDelete = () => {
-                document.getElementById("delete_doc_id").value = id;
-                document.getElementById("delete-doctor-form").submit();
-            };
-
-            if (typeof window.showConfirm === "function") {
-                window.showConfirm(`Delete doctor #${id}? This cannot be undone.`, "Confirm Delete")
-                    .then(confirmed => { if (confirmed) submitDelete(); });
-            } else if (confirm(`Delete doctor #${id}?`)) {
-                submitDelete();
-            }
-        }
-    });
-
-    document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-            closeDoctorModal();
-            closeEditDoctorModal();
-        }
-    });
-
     (function () {
         const searchInput = document.querySelector(".search-box");
         const tbody = document.getElementById("crudBody");

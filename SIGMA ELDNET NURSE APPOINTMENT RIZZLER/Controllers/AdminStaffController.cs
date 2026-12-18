@@ -22,13 +22,29 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            var staffRows = await (
-                from s in _context.ClinicStaff.AsNoTracking()
-                join a in _context.Accounts.AsNoTracking()
-                    on s.StaffId equals a.StaffId into accJoin
-                from a in accJoin.DefaultIfEmpty()
-                orderby s.StaffId
-                select new AdminStaffRowVm
+            var staffList = await _context.ClinicStaff
+                .AsNoTracking()
+                .OrderBy(s => s.StaffId)
+                .ToListAsync();
+
+            var accountsByStaffId = await _context.Accounts
+                .AsNoTracking()
+                .GroupBy(a => a.StaffId)
+                .Select(g => g.First())
+                .ToDictionaryAsync(a => a.StaffId);
+
+            var doctorsByStaffId = await _context.Doctor
+                .AsNoTracking()
+                .GroupBy(d => d.StaffId)
+                .Select(g => g.First())
+                .ToDictionaryAsync(d => d.StaffId);
+
+            var staffRows = staffList.Select(s =>
+            {
+                accountsByStaffId.TryGetValue(s.StaffId, out var acc);
+                doctorsByStaffId.TryGetValue(s.StaffId, out var doc);
+
+                return new AdminStaffRowVm
                 {
                     StaffId = s.StaffId,
                     StaffFname = s.StaffFname,
@@ -36,10 +52,11 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                     StaffRole = s.StaffRole,
                     StaffEmail = s.StaffEmail,
                     StaffContactNumber = s.StaffContactNumber,
-                    Username = a != null ? a.Username : "",
-                    IsActive = a == null || a.IsActive
-                }
-            ).ToListAsync();
+                    Username = acc?.Username ?? "",
+                    IsActive = acc?.IsActive ?? true,
+                    DocSpec = doc?.DocSpec ?? ""
+                };
+            }).ToList();
 
             var vm = new AdminStaffPageVm
             {
@@ -60,6 +77,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                 return RedirectToAction("Login", "Account");
 
             var roleValue = string.IsNullOrWhiteSpace(input.StaffRole) ? "Receptionist" : input.StaffRole.Trim();
+            var isDoctor = string.Equals(roleValue, "Doctor", StringComparison.OrdinalIgnoreCase);
 
             await using var tx = await _context.Database.BeginTransactionAsync();
             try
@@ -76,23 +94,34 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                 _context.ClinicStaff.Add(staff);
                 await _context.SaveChangesAsync();
 
+                if (isDoctor)
+                {
+                    _context.Doctor.Add(new Doctor
+                    {
+                        StaffId = staff.StaffId,
+                        DocSpec = string.IsNullOrWhiteSpace(input.DocSpec) ? "General Medicine" : input.DocSpec.Trim(),
+                        DocIsActive = input.IsActive
+                    });
+                    await _context.SaveChangesAsync();
+                }
+
                 if (!string.IsNullOrWhiteSpace(input.Username))
                 {
-                    var account = new Accounts
+                    _context.Accounts.Add(new Accounts
                     {
                         StaffId = staff.StaffId,
                         Username = input.Username.Trim(),
                         PasswordHash = string.IsNullOrWhiteSpace(input.PasswordHash) ? "1234" : input.PasswordHash.Trim(),
                         Role = roleValue,
                         IsActive = input.IsActive
-                    };
-
-                    _context.Accounts.Add(account);
+                    });
                     await _context.SaveChangesAsync();
                 }
 
                 await tx.CommitAsync();
-                TempData["Success"] = "New staff account created successfully!";
+                TempData["Success"] = isDoctor
+                    ? "New doctor staff account created successfully!"
+                    : "New staff account created successfully!";
             }
             catch (DbUpdateException)
             {
@@ -111,6 +140,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                 return RedirectToAction("Login", "Account");
 
             var roleValue = string.IsNullOrWhiteSpace(input.StaffRole) ? "Receptionist" : input.StaffRole.Trim();
+            var isDoctor = string.Equals(roleValue, "Doctor", StringComparison.OrdinalIgnoreCase);
 
             await using var tx = await _context.Database.BeginTransactionAsync();
             try
@@ -124,6 +154,31 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                 existing.StaffRole = roleValue;
                 existing.StaffEmail = input.StaffEmail?.Trim() ?? existing.StaffEmail;
                 existing.StaffContactNumber = input.StaffContactNumber?.Trim() ?? existing.StaffContactNumber;
+
+                var existingDoctor = await _context.Doctor.FirstOrDefaultAsync(d => d.StaffId == input.StaffId);
+                if (isDoctor)
+                {
+                    if (existingDoctor != null)
+                    {
+                        existingDoctor.DocSpec = string.IsNullOrWhiteSpace(input.DocSpec)
+                            ? existingDoctor.DocSpec
+                            : input.DocSpec.Trim();
+                        existingDoctor.DocIsActive = input.IsActive;
+                    }
+                    else
+                    {
+                        _context.Doctor.Add(new Doctor
+                        {
+                            StaffId = existing.StaffId,
+                            DocSpec = string.IsNullOrWhiteSpace(input.DocSpec) ? "General Medicine" : input.DocSpec.Trim(),
+                            DocIsActive = input.IsActive
+                        });
+                    }
+                }
+                else if (existingDoctor != null)
+                {
+                    existingDoctor.DocIsActive = false;
+                }
 
                 var account = await _context.Accounts.FirstOrDefaultAsync(a => a.StaffId == input.StaffId);
                 if (account != null)
@@ -174,22 +229,65 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                 if (existing == null)
                     return RedirectToAction(nameof(Index));
 
+                // 1. Clean up linked Doctor and its dependent records first (flushing each step for RESTRICT FKs)
+                var doctor = await _context.Doctor.FirstOrDefaultAsync(d => d.StaffId == id);
+                if (doctor != null)
+                {
+                    var appointmentIds = await _context.Appointment
+                        .Where(a => a.DocId == doctor.DocId)
+                        .Select(a => a.AppId)
+                        .ToListAsync();
+
+                    var consultations = await _context.ConsultationRecord
+                        .Where(c => c.DocId == doctor.DocId || appointmentIds.Contains(c.AppId))
+                        .ToListAsync();
+                    if (consultations.Count > 0)
+                    {
+                        _context.ConsultationRecord.RemoveRange(consultations);
+                        await _context.SaveChangesAsync();
+                    }
+
+                    var schedules = await _context.DoctorSchedule
+                        .Where(ds => ds.DocId == doctor.DocId)
+                        .ToListAsync();
+                    if (schedules.Count > 0)
+                    {
+                        _context.DoctorSchedule.RemoveRange(schedules);
+                        await _context.SaveChangesAsync();
+                    }
+
+                    var appointments = await _context.Appointment
+                        .Where(a => a.DocId == doctor.DocId)
+                        .ToListAsync();
+                    if (appointments.Count > 0)
+                    {
+                        _context.Appointment.RemoveRange(appointments);
+                        await _context.SaveChangesAsync();
+                    }
+
+                    _context.Doctor.Remove(doctor);
+                    await _context.SaveChangesAsync();
+                }
+
+                // 2. Remove linked Accounts
                 var linkedAccounts = await _context.Accounts.Where(a => a.StaffId == id).ToListAsync();
                 if (linkedAccounts.Count > 0)
                 {
                     _context.Accounts.RemoveRange(linkedAccounts);
+                    await _context.SaveChangesAsync();
                 }
 
+                // 3. Remove ClinicStaff
                 _context.ClinicStaff.Remove(existing);
                 await _context.SaveChangesAsync();
-                await tx.CommitAsync();
 
+                await tx.CommitAsync();
                 TempData["Success"] = $"Staff account STF-{id:D2} removed.";
             }
             catch (DbUpdateException)
             {
                 await tx.RollbackAsync();
-                TempData["Error"] = $"Cannot remove STF-{id:D2} because it is still referenced by doctor profiles or appointment records.";
+                TempData["Error"] = $"Cannot remove STF-{id:D2} because it is still referenced by other database records.";
             }
 
             return RedirectToAction(nameof(Index));
@@ -214,6 +312,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         public string StaffContactNumber { get; set; } = "";
         public string Username { get; set; } = "";
         public bool IsActive { get; set; } = true;
+        public string DocSpec { get; set; } = "";
     }
 
     public class AdminStaffSaveVm
@@ -227,5 +326,6 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         public string? Username { get; set; }
         public string? PasswordHash { get; set; }
         public bool IsActive { get; set; } = true;
+        public string? DocSpec { get; set; }
     }
 }

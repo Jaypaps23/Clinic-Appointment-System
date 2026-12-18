@@ -1,5 +1,7 @@
-﻿@{
-    Layout = "DoctorDomain/_DoctorLayout";
+﻿@model SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers.ConsultationPageVm
+@{
+    var vm = Model ?? new SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers.ConsultationPageVm();
+    Layout = "~/Views/Account/DoctorDomain/_DoctorLayout.cshtml";
     ViewData["Title"] = "Consultation Records";
     ViewData["Active"] = "Records";
 }
@@ -13,31 +15,176 @@
     <div class="panel-header">
         <h2>Records</h2>
         <div class="panel-tools">
-            <input type="search" class="search-box" placeholder="Search..." />
-            <button type="button" class="btn-action" data-open>+ Add Record</button>
+            <input type="search" class="search-box" id="recordSearch" placeholder="Search..." />
+            <button type="button" class="btn-action" onclick="openConsultModal()">+ Add Record</button>
         </div>
     </div>
     <table>
-        <thead><tr><th>Patient</th><th>Date</th><th>Diagnosis</th><th>Notes</th><th>Actions</th></tr></thead>
+        <thead>
+            <tr>
+                <th>Patient</th>
+                <th>Date</th>
+                <th>Symptoms</th>
+                <th>Diagnosis</th>
+                <th>Prescription</th>
+                <th>Cost</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
         <tbody id="crudBody">
-            <tr><td data-f="patient">Maria Santos</td><td data-f="date">2026-12-02</td><td data-f="diagnosis">Routine check-up</td><td data-f="notes">Vitals normal</td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
-            <tr><td data-f="patient">Juan Dela Cruz</td><td data-f="date">2026-12-02</td><td data-f="diagnosis">Common cold</td><td data-f="notes">Rest and fluids</td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
+            @if (vm.Records.Count == 0)
+            {
+                <tr>
+                    <td colspan="7" style="text-align:center;opacity:0.75;">No consultation records yet.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var r in vm.Records)
+                {
+                    <tr data-consid="@r.ConsId"
+                        data-appid="@r.AppId"
+                        data-date="@r.ConsDate.ToString("yyyy-MM-dd")"
+                        data-symptoms="@r.ConsSymptoms"
+                        data-diagnosis="@r.ConsDiagnosis"
+                        data-prescription="@r.ConsPrescription"
+                        data-cost="@r.ConsTreatmentCosts"
+                        data-confidential="@(r.ConsIsConfidential ? "true" : "false")">
+                        <td data-f="patient">@r.PatientName</td>
+                        <td data-f="date">@r.ConsDate.ToString("yyyy-MM-dd")</td>
+                        <td data-f="symptoms">@r.ConsSymptoms</td>
+                        <td data-f="diagnosis">@r.ConsDiagnosis</td>
+                        <td data-f="prescription">@r.ConsPrescription</td>
+                        <td data-f="cost">@r.ConsTreatmentCosts.ToString("N2")</td>
+                        <td class="row-actions">
+                            <button type="button" class="btn-edit" onclick="editConsultRow(this)">Edit</button>
+                            <form asp-controller="ConsultationRecord"
+                                  asp-action="Delete"
+                                  method="post"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Delete this consultation record?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@r.ConsId" />
+                                <button type="submit" class="btn-delete">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
         </tbody>
     </table>
 </section>
 
-<div class="modal" data-title="Record">
+<div class="modal" id="consult-modal" onclick="if (event.target === this) closeConsultModal()">
     <div class="modal-box">
-        <h3></h3>
-        <form class="crud-form">
-            <div class="form-group"><label>Patient</label><input type="text" name="patient" required /></div>
-            <div class="form-group"><label>Date</label><input type="date" name="date" required /></div>
-            <div class="form-group"><label>Diagnosis</label><input type="text" name="diagnosis" required /></div>
-            <div class="form-group"><label>Notes</label><input type="text" name="notes" /></div>
+        <h3 id="consult-modal-title">Add Record</h3>
+        <form id="consult-form"
+              asp-controller="ConsultationRecord"
+              asp-action="Create"
+              method="post"
+              class="crud-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="cons-id" name="ConsId" value="0" />
+
+            <div class="form-group">
+                <label for="cons-app-id">Appointment / Patient</label>
+                <select id="cons-app-id" name="AppId" required>
+                    <option value="">-- Select Appointment --</option>
+                    @foreach (var appt in vm.Appointments)
+                    {
+                        <option value="@appt.AppId">@appt.Label</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="cons-date">Date</label>
+                <input type="date" id="cons-date" name="ConsDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="form-group">
+                <label for="cons-symptoms">Symptoms</label>
+                <input type="text" id="cons-symptoms" name="ConsSymptoms" placeholder="Clinical Assessment" />
+            </div>
+            <div class="form-group">
+                <label for="cons-diagnosis">Diagnosis</label>
+                <input type="text" id="cons-diagnosis" name="ConsDiagnosis" required />
+            </div>
+            <div class="form-group">
+                <label for="cons-prescription">Prescription / Notes</label>
+                <input type="text" id="cons-prescription" name="ConsPrescription" />
+            </div>
+            <div class="form-group">
+                <label for="cons-cost">Treatment Cost</label>
+                <input type="number" step="0.01" min="0" id="cons-cost" name="ConsTreatmentCosts" value="0" />
+            </div>
+            <div class="form-group">
+                <label style="display:flex;align-items:center;gap:0.5rem;">
+                    <input type="checkbox" id="cons-confidential" name="ConsIsConfidential" value="true" />
+                    Confidential Record
+                </label>
+            </div>
             <div class="modal-actions">
-                <button type="button" class="btn-cancel" data-close>Cancel</button>
+                <button type="button" class="btn-cancel" onclick="closeConsultModal()">Cancel</button>
                 <button type="submit" class="btn-action">Save</button>
             </div>
         </form>
     </div>
 </div>
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof window.showPopup === "function") {
+                window.showPopup("@TempData["Success"]", "success", "Saved");
+            }
+        });
+    </script>
+}
+
+<script>
+    function openConsultModal() {
+        const form = document.getElementById("consult-form");
+        form.action = "/ConsultationRecord/Create";
+        document.getElementById("cons-id").value = "0";
+        document.getElementById("cons-app-id").value = "";
+        document.getElementById("cons-date").value = "@DateTime.Today.ToString("yyyy-MM-dd")";
+        document.getElementById("cons-symptoms").value = "";
+        document.getElementById("cons-diagnosis").value = "";
+        document.getElementById("cons-prescription").value = "";
+        document.getElementById("cons-cost").value = "0";
+        document.getElementById("cons-confidential").checked = false;
+        document.getElementById("consult-modal-title").textContent = "Add Record";
+        document.getElementById("consult-modal").classList.add("show");
+    }
+
+    function editConsultRow(btn) {
+        const tr = btn.closest("tr");
+        const form = document.getElementById("consult-form");
+        form.action = "/ConsultationRecord/Edit";
+        document.getElementById("cons-id").value = tr.dataset.consid || "0";
+        document.getElementById("cons-app-id").value = tr.dataset.appid || "";
+        document.getElementById("cons-date").value = tr.dataset.date || "";
+        document.getElementById("cons-symptoms").value = tr.dataset.symptoms || "";
+        document.getElementById("cons-diagnosis").value = tr.dataset.diagnosis || "";
+        document.getElementById("cons-prescription").value = tr.dataset.prescription || "";
+        document.getElementById("cons-cost").value = tr.dataset.cost || "0";
+        document.getElementById("cons-confidential").checked = tr.dataset.confidential === "true";
+        document.getElementById("consult-modal-title").textContent = "Edit Record";
+        document.getElementById("consult-modal").classList.add("show");
+    }
+
+    function closeConsultModal() {
+        document.getElementById("consult-modal").classList.remove("show");
+    }
+
+    document.getElementById("recordSearch").addEventListener("input", function () {
+        const q = this.value.toLowerCase();
+        document.querySelectorAll("#crudBody tr").forEach(function (r) {
+            r.style.display = r.textContent.toLowerCase().includes(q) ? "" : "none";
+        });
+    });
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeConsultModal();
+    });
+</script>

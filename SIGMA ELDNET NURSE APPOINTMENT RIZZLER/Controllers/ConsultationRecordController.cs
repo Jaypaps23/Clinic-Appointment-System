@@ -117,7 +117,11 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "New consultation record created successfully!";
-            return RedirectToAction(nameof(Index));
+            var returnTo = HttpContext.Session.GetString("Role") == "Doctor"
+    ? nameof(DoctorRecords)
+    : nameof(Index);
+
+            return RedirectToAction(returnTo);
         }
 
         [HttpPost]
@@ -156,7 +160,111 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Consultation record updated successfully!";
-            return RedirectToAction(nameof(Index));
+            var returnTo = HttpContext.Session.GetString("Role") == "Doctor"
+    ? nameof(DoctorRecords)
+    : nameof(Index);
+
+            return RedirectToAction(returnTo);
+        }
+        [HttpGet]
+        [HttpGet]
+        public async Task<IActionResult> DoctorRecords()
+        {
+            var role = HttpContext.Session.GetString("Role");
+            if (string.IsNullOrEmpty(role))
+                return RedirectToAction("Login", "Account");
+
+            var docId = HttpContext.Session.GetInt32("DocId");
+            if (!docId.HasValue)
+            {
+                var staffId = HttpContext.Session.GetInt32("StaffId");
+                if (staffId.HasValue)
+                {
+                    var doc = await _context.Doctor.AsNoTracking()
+                        .FirstOrDefaultAsync(d => d.StaffId == staffId.Value);
+                    if (doc != null)
+                    {
+                        docId = doc.DocId;
+                        HttpContext.Session.SetInt32("DocId", doc.DocId);
+                        HttpContext.Session.SetString("DocSpec", doc.DocSpec ?? "");
+                    }
+                }
+            }
+
+            if (!docId.HasValue)
+                return View("~/Views/Account/DoctorDomain/DoctorConsultationRecord.cshtml", new ConsultationPageVm());
+
+            var appointments = await (
+                from a in _context.Appointment.AsNoTracking()
+                join p in _context.Patient.AsNoTracking() on a.PtId equals p.pt_id
+                where a.DocId == docId.Value
+                orderby a.AppId descending
+                select new ConsultationAppointmentOptionVm
+                {
+                    AppId = a.AppId,
+                    PtId = a.PtId,
+                    DocId = a.DocId,
+                    Label = $"APP-{a.AppId:D2} • {p.pt_fname} {p.pt_lname} ({a.AppDate:yyyy-MM-dd})"
+                }
+            ).ToListAsync();
+
+            var records = await (
+                from c in _context.ConsultationRecord.AsNoTracking()
+                join p in _context.Patient.AsNoTracking() on c.PtId equals p.pt_id
+                join d in _context.Doctor.AsNoTracking() on c.DocId equals d.DocId
+                join ds in _context.ClinicStaff.AsNoTracking() on d.StaffId equals ds.StaffId
+                where c.DocId == docId.Value
+                orderby c.ConsId descending
+                select new ConsultationRowVm
+                {
+                    ConsId = c.ConsId,
+                    AppId = c.AppId,
+                    PtId = c.PtId,
+                    DocId = c.DocId,
+                    PatientName = $"{p.pt_fname} {p.pt_lname}".Trim(),
+                    DoctorName = $"Dr. {ds.StaffFname} {ds.StaffLname}".Trim(),
+                    ConsDate = c.ConsDate,
+                    ConsSymptoms = c.ConsSymptoms,
+                    ConsDiagnosis = c.ConsDiagnosis,
+                    ConsTreatmentCosts = c.ConsTreatmentCosts,
+                    ConsPrescription = c.ConsPrescription,
+                    ConsIsConfidential = c.ConsIsConfidential
+                }
+            ).ToListAsync();
+
+            var today = DateTime.UtcNow.Date;
+            var vm = new ConsultationPageVm
+            {
+                Records = records,
+                Appointments = appointments,
+                TotalRecords = records.Count,
+                ConfidentialCount = records.Count(r => r.ConsIsConfidential),
+                CompletedTodayCount = records.Count(r => r.ConsDate.Date == today)
+            };
+
+            return View("~/Views/Account/DoctorDomain/DoctorConsultationRecord.cshtml", vm);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("Role")))
+                return RedirectToAction("Login", "Account");
+
+            var existing = await _context.ConsultationRecord.FirstOrDefaultAsync(c => c.ConsId == id);
+            if (existing != null)
+            {
+                _context.ConsultationRecord.Remove(existing);
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Consultation record deleted.";
+            }
+
+            var returnTo = HttpContext.Session.GetString("Role") == "Doctor"
+                ? nameof(DoctorRecords)
+                : nameof(Index);
+
+            return RedirectToAction(returnTo);
         }
     }
 

@@ -62,15 +62,15 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                     HttpContext.Session.SetInt32("DocId", doctor.DocId);
                     HttpContext.Session.SetString("DocSpec", doctor.DocSpec);
                 }
-                return View("DoctorDomain/DoctorSchedule");
+                return RedirectToAction("MySchedule", "Doctor");
             }
-            else if (account.Role == "Nurse")
+            else if (account.Role == "Receptionist")
             {
                 return View("Receptionist/ReceptionistAppointment");
             }
-            else if (account.Username == "user4")
+            else if (account.Role == "Nurse")
             {
-                return View("Patient/PatientDashboard");
+                return View("~/Views/Account/StaffDomainExpansion/_StaffLayout.cshtml");
             }
 
             else
@@ -167,7 +167,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         [HttpGet]
         public IActionResult drConsultationRecords()
         {
-            return View("DoctorDomain/DoctorConsultationRecord");
+            return RedirectToAction("DoctorRecords", "ConsultationRecord");
         }
 
 

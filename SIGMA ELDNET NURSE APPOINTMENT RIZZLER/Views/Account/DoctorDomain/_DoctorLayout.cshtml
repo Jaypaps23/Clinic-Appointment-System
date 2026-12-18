@@ -19,20 +19,20 @@
             </div>
         </div>
         <nav class="pill-nav">
-            <a asp-controller="Account" asp-action="drSchedule" class="@Cls("Schedule")"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" /></svg>Schedule</a>
+            <a asp-controller="Doctor" asp-action="MySchedule" class="@Cls("Schedule")"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" /></svg>Schedule</a>
             <a asp-controller="Account" asp-action="drAppointment" class="@Cls("Appointments")"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" /></svg>Appointments</a>
-            <a asp-controller="Account" asp-action="drConsultationRecords" class="@Cls("Records")"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" /></svg>Consultation</a>
-            
+            <a asp-controller="ConsultationRecord" asp-action="DoctorRecords" class="@Cls("Records")">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" /></svg>Consultation
+            </a>
         </nav>
-        <a asp-controller="Account" asp-action="Login" class="pill-logout">Log Out</a>
+        <a asp-controller="Account" asp-action="Logout" class="pill-logout">Log Out</a>
     </aside>
-
+    
     <div class="main-area">
         <header class="greet">
             <div>
-               
                 <h1>Hello, Dr. @(Context.Session.GetString("FullName"))!</h1>
-                <h1>Specialization:  @(Context.Session.GetString("DocSpec")) </h1>
+                <h1>Specialization: @(Context.Session.GetString("DocSpec"))</h1>
                 <p>@ViewData["Title"] Interface</p>
             </div>
             <div class="greet-tools">
@@ -44,5 +44,7 @@
             @RenderBody()
         </main>
     </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
