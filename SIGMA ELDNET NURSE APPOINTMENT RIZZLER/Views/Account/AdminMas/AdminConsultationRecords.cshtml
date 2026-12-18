@@ -11,7 +11,6 @@
         <p>Confidential patient diagnosis, symptoms, treatment notes, prescriptions, and privacy flags.</p>
         <button type="button" class="btn-primary" onclick="openRecordFormModal()">+ New Record</button>
     </div>
-   
 </div>
 
 <section class="stat-row">
@@ -44,7 +43,7 @@
 <section class="panel">
     <div class="panel-header">
         <h2>Medical Consultation Logs</h2>
-        <span class="entity-tag">Entity: Consultation Record (cons_id)</span>
+        <span class="entity-tag">Entity: Consultation Record</span>
     </div>
     <table>
         <thead>
@@ -99,15 +98,15 @@
     </table>
 </section>
 
-<!-- 1. Consultation Record View Modal (CONS-01) -->
+<!-- 1. Consultation Record View Modal -->
 <div id="record-view-modal"
      class="modal"
      onclick="if (event.target === this) closeRecordViewModal()">
     <div class="modal-box sched-modal">
         <div class="sched-head">
             <div>
-                <span id="rec-view-badge" class="sched-pill">MEDICAL RECORD &bull; CONS-01</span>
-                <h3 id="rec-view-title">Consultation Record (CONS-01)</h3>
+                <span id="rec-view-badge" class="sched-pill">MEDICAL RECORD</span>
+                <h3 id="rec-view-title">Consultation Record</h3>
             </div>
             <button type="button" onclick="closeRecordViewModal()" aria-label="Close record details" class="sched-x">&times;</button>
         </div>
@@ -183,14 +182,9 @@
             </div>
 
             <div class="form-group">
-                <label for="rec-prescription">PRESCRIPTION (CONS_PRESCRIPTION)</label>
+                <label for="rec-prescription">PRESCRIPTION</label>
                 <input id="rec-prescription" type="text" placeholder="e.g. Paracetamol 500mg TID" required />
             </div>
-
-            <label class="confidential-check-card">
-                <input id="rec-confidential" type="checkbox" checked />
-                <span>Mark as Confidential Record (cons_is_confidential = true)</span>
-            </label>
 
             <div class="sched-footer">
                 <button type="button" onclick="closeRecordFormModal()" class="btn-modal-close">Close</button>
@@ -222,8 +216,8 @@
     function viewRecordRow(btn) {
         const data = getRowRecordData(btn.closest("tr"));
 
-        document.getElementById("rec-view-badge").textContent = `MEDICAL RECORD • ${data.id}`;
-        document.getElementById("rec-view-title").textContent = `Consultation Record (${data.id})`;
+        document.getElementById("rec-view-badge").textContent = "MEDICAL RECORD";
+        document.getElementById("rec-view-title").textContent = "Consultation Record";
         document.getElementById("rec-view-patient").textContent = data.patient;
         document.getElementById("rec-view-meta").textContent = `Attending: ${data.doctor} • ${data.date}`;
         document.getElementById("rec-view-symptoms").textContent = data.symptoms || "Clinical Assessment";
@@ -258,13 +252,12 @@
         activeRecordId = isEdit ? data.id : null;
 
         document.getElementById("rec-form-title").textContent =
-            isEdit ? `Edit Record (${data.id})` : "New Consultation Record";
+            isEdit ? "Edit Record" : "New Consultation Record";
 
         document.getElementById("rec-patient").value = isEdit ? data.patient : "";
         document.getElementById("rec-cost").value = isEdit ? data.cost : "850.00";
         document.getElementById("rec-diagnosis").value = isEdit ? data.diagnosis : "";
         document.getElementById("rec-prescription").value = isEdit ? data.rxFull : "";
-        document.getElementById("rec-confidential").checked = isEdit ? data.isConfidential : true;
 
         document.getElementById("record-form-modal").classList.add("show");
     }
@@ -282,15 +275,15 @@
         const costVal = parseFloat(document.getElementById("rec-cost").value || "0").toFixed(2);
         const diagnosisInput = document.getElementById("rec-diagnosis").value.trim();
         const rxInput = document.getElementById("rec-prescription").value.trim();
-        const isConfidential = document.getElementById("rec-confidential").checked;
 
         const todayStr = new Date().toISOString().slice(0, 10);
+        const tbody = document.getElementById("crudBody");
+        let tr = activeRecordId ? tbody.querySelector(`tr[data-id="${activeRecordId}"]`) : null;
+
+        const isConfidential = tr ? tr.dataset.confidential === "true" : true;
         const privacyHtml = isConfidential
             ? '<span class="status-badge status-confidential">&#128274; Confidential</span>'
             : '<span class="status-badge status-cancelled">Standard</span>';
-
-        const tbody = document.getElementById("crudBody");
-        let tr = activeRecordId ? tbody.querySelector(`tr[data-id="${activeRecordId}"]`) : null;
 
         if (!tr) {
             const nextNum = String(tbody.querySelectorAll("tr").length + 1).padStart(2, "0");
