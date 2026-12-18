@@ -162,7 +162,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         [HttpGet]
         public IActionResult drAppointment()
         {
-            return View("DoctorDomain/DoctorAppointment");
+            return RedirectToAction("MyAppointments", "Doctor");
         }
         [HttpGet]
         public IActionResult drConsultationRecords()

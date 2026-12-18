@@ -289,6 +289,105 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             TempData["Success"] = $"Doctor #{id} is now {(doctor.DocIsActive ? "Active" : "Inactive")}.";
             return RedirectToAction(nameof(Index));
         }
+        [HttpGet]
+        public async Task<IActionResult> MyAppointments(string? status = null, string? q = null)
+        {
+            var role = HttpContext.Session.GetString("Role");
+            if (string.IsNullOrEmpty(role))
+                return RedirectToAction("Login", "Account");
+
+            var docId = HttpContext.Session.GetInt32("DocId");
+            if (!docId.HasValue)
+            {
+                var staffId = HttpContext.Session.GetInt32("StaffId");
+                if (staffId.HasValue)
+                {
+                    var doc = await _context.Doctor.AsNoTracking()
+                        .FirstOrDefaultAsync(d => d.StaffId == staffId.Value);
+                    if (doc != null)
+                    {
+                        docId = doc.DocId;
+                        HttpContext.Session.SetInt32("DocId", doc.DocId);
+                        HttpContext.Session.SetString("DocSpec", doc.DocSpec ?? "");
+                    }
+                }
+            }
+
+            var vm = new DoctorAppointmentsPageVm
+            {
+                DoctorName = HttpContext.Session.GetString("FullName") ?? "Doctor",
+                DocSpec = HttpContext.Session.GetString("DocSpec") ?? "",
+                SelectedStatus = status ?? "",
+                SearchQuery = q ?? ""
+            };
+
+            if (!docId.HasValue)
+                return View("~/Views/Account/DoctorDomain/DoctorAppointment.cshtml", vm);
+
+            var query =
+                from a in _context.Appointment.AsNoTracking()
+                join p in _context.Patient.AsNoTracking() on a.PtId equals p.pt_id
+                where a.DocId == docId.Value
+                orderby a.AppDate descending, a.AppTime descending
+                select new DoctorAppointmentRowVm
+                {
+                    AppId = a.AppId,
+                    PatientName = $"{p.pt_fname} {p.pt_lname}".Trim(),
+                    AppDate = a.AppDate,
+                    AppTime = a.AppTime,
+                    AppReason = a.AppReason ?? "",
+                    AppStatus = a.AppStatus ?? "Scheduled"
+                };
+
+            var rows = await query.ToListAsync();
+
+            if (!string.IsNullOrWhiteSpace(status))
+                rows = rows.Where(r => string.Equals(r.AppStatus, status, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                var needle = q.Trim().ToLowerInvariant();
+                rows = rows.Where(r =>
+                    r.PatientName.ToLowerInvariant().Contains(needle) ||
+                    r.AppReason.ToLowerInvariant().Contains(needle) ||
+                    r.AppStatus.ToLowerInvariant().Contains(needle) ||
+                    r.AppDate.ToString("yyyy-MM-dd").Contains(needle)
+                ).ToList();
+            }
+
+            vm.Appointments = rows;
+            return View("~/Views/Account/DoctorDomain/DoctorAppointment.cshtml", vm);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateAppointmentStatus(int appId, string status)
+        {
+            var role = HttpContext.Session.GetString("Role");
+            if (string.IsNullOrEmpty(role))
+                return RedirectToAction("Login", "Account");
+
+            var allowed = new[] { "Pending", "Scheduled", "Approved", "Completed", "Cancelled" };
+            if (!allowed.Contains(status))
+            {
+                TempData["Error"] = "Invalid appointment status.";
+                return RedirectToAction(nameof(MyAppointments));
+            }
+
+            var docId = HttpContext.Session.GetInt32("DocId");
+            var appt = await _context.Appointment
+                .FirstOrDefaultAsync(a => a.AppId == appId && (!docId.HasValue || a.DocId == docId.Value));
+
+            if (appt != null)
+            {
+                appt.AppStatus = status;
+                appt.AppDateUpdated = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+                TempData["Success"] = $"Appointment #{appId} marked as {status}.";
+            }
+
+            return RedirectToAction(nameof(MyAppointments));
+        }
     }
 
     public class DoctorRowVm
@@ -342,5 +441,23 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         public DateTime AppDate { get; set; }
         public TimeSpan AppTime { get; set; }
         public string AppStatus { get; set; } = "Pending";
+    }
+    public class DoctorAppointmentsPageVm
+    {
+        public string DoctorName { get; set; } = "Doctor";
+        public string DocSpec { get; set; } = "";
+        public string SelectedStatus { get; set; } = "";
+        public string SearchQuery { get; set; } = "";
+        public List<DoctorAppointmentRowVm> Appointments { get; set; } = new();
+    }
+
+    public class DoctorAppointmentRowVm
+    {
+        public int AppId { get; set; }
+        public string PatientName { get; set; } = "";
+        public DateTime AppDate { get; set; }
+        public TimeSpan AppTime { get; set; }
+        public string AppReason { get; set; } = "";
+        public string AppStatus { get; set; } = "";
     }
 }

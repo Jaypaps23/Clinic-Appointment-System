@@ -111,35 +111,62 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id, bool force = false)
         {
             var role = HttpContext.Session.GetString("Role");
             if (string.IsNullOrEmpty(role))
-            {
                 return RedirectToAction("Login", "Account");
-            }
 
             var existing = await _context.Patient.FirstOrDefaultAsync(p => p.pt_id == id);
             if (existing == null)
+                return RedirectToAction(nameof(Index));
+
+            var appointmentIds = await _context.Appointment
+                .Where(a => a.PtId == id)
+                .Select(a => a.AppId)
+                .ToListAsync();
+
+            var consultCount = await _context.ConsultationRecord
+                .CountAsync(c => appointmentIds.Contains(c.AppId) || c.PtId == id);
+
+            if (!force && (appointmentIds.Count > 0 || consultCount > 0))
             {
+                TempData["Error"] = $"Blocked: Patient #{id} has {appointmentIds.Count} appointment(s) and {consultCount} consultation record(s).";
                 return RedirectToAction(nameof(Index));
             }
 
             await using var tx = await _context.Database.BeginTransactionAsync();
-
-            // Remove dependent appointments first (check your exact Appointment FK column name)
-            var appointments = await _context.Appointment
-                .Where(a => a.PtId == id)
-                .ToListAsync();
-
-            if (appointments.Count > 0)
+            try
             {
-                _context.Appointment.RemoveRange(appointments);
-            }
+                var consultations = await _context.ConsultationRecord
+                    .Where(c => appointmentIds.Contains(c.AppId) || c.PtId == id)
+                    .ToListAsync();
+                if (consultations.Count > 0)
+                {
+                    _context.ConsultationRecord.RemoveRange(consultations);
+                    await _context.SaveChangesAsync();
+                }
 
-            _context.Patient.Remove(existing);
-            await _context.SaveChangesAsync();
-            await tx.CommitAsync();
+                var appointments = await _context.Appointment
+                    .Where(a => a.PtId == id)
+                    .ToListAsync();
+                if (appointments.Count > 0)
+                {
+                    _context.Appointment.RemoveRange(appointments);
+                    await _context.SaveChangesAsync();
+                }
+
+                _context.Patient.Remove(existing);
+                await _context.SaveChangesAsync();
+
+                await tx.CommitAsync();
+                TempData["Success"] = "Patient and linked records deleted.";
+            }
+            catch (DbUpdateException)
+            {
+                await tx.RollbackAsync();
+                TempData["Error"] = "Blocked by another linked record in PostgreSQL (foreign key constraint).";
+            }
 
             return RedirectToAction(nameof(Index));
         }

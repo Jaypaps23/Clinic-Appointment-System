@@ -419,3 +419,33 @@
         searchInput.addEventListener("search", filterPatients); // handles clicking browser's clear (x) button
     })();
 </script>
+@if (TempData["Error"] != null || TempData["Success"] != null)
+{
+    var isError = TempData["Error"] != null;
+    var msg = (TempData["Error"] ?? TempData["Success"])?.ToString();
+
+    <div id="status-popup" class="modal show" onclick="if (event.target === this) this.classList.remove('show')">
+        <div class="modal-box" style="max-width:420px;text-align:center;">
+            <h3 style="margin-bottom:0.5rem;color:@(isError ? "#dc2626" : "#16a34a");">
+                @(isError ? "Cannot Delete Patient" : "Success")
+            </h3>
+            <p style="margin-bottom:1.25rem;opacity:0.9;">@msg</p>
+            <div class="modal-actions" style="justify-content:center;">
+                <button type="button"
+                        class="btn-action"
+                        onclick="document.getElementById('status-popup').classList.remove('show')">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") {
+                const p = document.getElementById("status-popup");
+                if (p) p.classList.remove("show");
+            }
+        });
+    </script>
+}

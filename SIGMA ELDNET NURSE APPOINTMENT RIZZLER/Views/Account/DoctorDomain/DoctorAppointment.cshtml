@@ -1,7 +1,17 @@
-﻿@{
-    Layout = "DoctorDomain/_DoctorLayout";
+﻿@model SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers.DoctorAppointmentsPageVm
+@{
+    var vm = Model ?? new SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers.DoctorAppointmentsPageVm();
+    Layout = "~/Views/Account/DoctorDomain/_DoctorLayout.cshtml";
     ViewData["Title"] = "Appointments";
     ViewData["Active"] = "Appointments";
+
+    string BadgeClass(string status) => status.ToLowerInvariant() switch
+    {
+        "approved" => "status-badge status-approved",
+        "completed" => "status-badge status-completed",
+        "cancelled" => "status-badge status-cancelled",
+        _ => "status-badge status-pending"
+    };
 }
 
 <div class="page-heading">
@@ -15,22 +25,101 @@
         <div class="panel-tools">
             <select class="filter-select" id="statusFilter">
                 <option value="">All statuses</option>
-                <option>Pending</option>
-                <option>Approved</option>
-                <option>Completed</option>
-                <option>Cancelled</option>
+                <option value="Pending">Pending</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Approved">Approved</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
             </select>
-            <input type="search" class="search-box" placeholder="Search..." />
+            <input type="search" class="search-box" id="apptSearch" value="@vm.SearchQuery" placeholder="Search..." />
         </div>
     </div>
     <table>
-        <thead><tr><th>Patient</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead>
+            <tr>
+                <th>Patient</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
         <tbody id="crudBody">
-            <tr><td data-f="patient">Maria Santos</td><td data-f="date">2026-12-02</td><td data-f="time">09:00</td><td data-f="status"><span class="status-badge status-approved">Approved</span></td><td class="row-actions"><button type="button" class="btn-status" data-set="Completed">Complete</button><button type="button" class="btn-status" data-set="Cancelled">Cancel</button></td></tr>
-            <tr><td data-f="patient">Juan Dela Cruz</td><td data-f="date">2026-12-02</td><td data-f="time">10:30</td><td data-f="status"><span class="status-badge status-approved">Approved</span></td><td class="row-actions"><button type="button" class="btn-status" data-set="Completed">Complete</button><button type="button" class="btn-status" data-set="Cancelled">Cancel</button></td></tr>
-            <tr><td data-f="patient">Liza Garcia</td><td data-f="date">2026-12-02</td><td data-f="time">14:00</td><td data-f="status"><span class="status-badge status-pending">Pending</span></td><td class="row-actions"><button type="button" class="btn-status" data-set="Approved">Approve</button><button type="button" class="btn-status" data-set="Cancelled">Cancel</button></td></tr>
-            <tr><td data-f="patient">Ana Reyes</td><td data-f="date">2026-12-03</td><td data-f="time">11:00</td><td data-f="status"><span class="status-badge status-approved">Approved</span></td><td class="row-actions"><button type="button" class="btn-status" data-set="Completed">Complete</button><button type="button" class="btn-status" data-set="Cancelled">Cancel</button></td></tr>
+            @if (vm.Appointments.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" style="text-align:center;opacity:0.75;">No appointments found.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var appt in vm.Appointments)
+                {
+                    var statusLower = appt.AppStatus.ToLowerInvariant();
+                    <tr data-status="@statusLower">
+                        <td data-f="patient">@appt.PatientName</td>
+                        <td data-f="date">@appt.AppDate.ToString("yyyy-MM-dd")</td>
+                        <td data-f="time">@appt.AppTime.ToString(@"hh\:mm")</td>
+                        <td data-f="reason">@appt.AppReason</td>
+                        <td data-f="status">
+                            <span class="@BadgeClass(appt.AppStatus)">@appt.AppStatus</span>
+                        </td>
+                        <td class="row-actions">
+                            @if (statusLower is "pending" or "scheduled")
+                            {
+                                <form asp-controller="Doctor" asp-action="UpdateAppointmentStatus" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="appId" value="@appt.AppId" />
+                                    <input type="hidden" name="status" value="Approved" />
+                                    <button type="submit" class="btn-status">Approve</button>
+                                </form>
+                            }
+                            @if (statusLower != "completed")
+                            {
+                                <form asp-controller="Doctor" asp-action="UpdateAppointmentStatus" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="appId" value="@appt.AppId" />
+                                    <input type="hidden" name="status" value="Completed" />
+                                    <button type="submit" class="btn-status">Complete</button>
+                                </form>
+                            }
+                            @if (statusLower != "cancelled")
+                            {
+                                <form asp-controller="Doctor" asp-action="UpdateAppointmentStatus" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="appId" value="@appt.AppId" />
+                                    <input type="hidden" name="status" value="Cancelled" />
+                                    <button type="submit" class="btn-status">Cancel</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
         </tbody>
     </table>
 </section>
 
+<script>
+    (function () {
+        const statusSel = document.getElementById("statusFilter");
+        const searchInp = document.getElementById("apptSearch");
+
+        function applyFilters() {
+            const statusVal = (statusSel?.value || "").toLowerCase();
+            const qVal = (searchInp?.value || "").toLowerCase().trim();
+
+            document.querySelectorAll("#crudBody tr[data-status]").forEach(row => {
+                const rowStatus = (row.dataset.status || "").toLowerCase();
+                const text = row.textContent.toLowerCase();
+                const matchStatus = !statusVal || rowStatus === statusVal;
+                const matchText = !qVal || text.includes(qVal);
+                row.style.display = (matchStatus && matchText) ? "" : "none";
+            });
+        }
+
+        statusSel?.addEventListener("change", applyFilters);
+        searchInp?.addEventListener("input", applyFilters);
+    })();
+</script>
