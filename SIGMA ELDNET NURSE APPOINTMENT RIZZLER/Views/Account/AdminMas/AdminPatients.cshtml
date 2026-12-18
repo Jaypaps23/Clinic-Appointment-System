@@ -1,8 +1,11 @@
-﻿@{
+﻿@model IEnumerable<SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models.Patient>
+@{
     Layout = "~/Views/Account/AdminMas/_AdminLayout.cshtml";
     ViewData["Title"] = "Patients";
     ViewData["Subtitle"] = "Patient Records Management • Registered Directory";
     ViewData["Active"] = "Patients";
+
+    var totalPatients = Model.Count();
 }
 
 <div class="page-heading">
@@ -11,14 +14,14 @@
         <p>Manage registered patient profiles, demographics, contact numbers, and home addresses.</p>
         <button type="button" class="btn-primary" onclick="openPatientModal()">+ Add Patient</button>
     </div>
-    </div>
+</div>
 
 <section class="stat-row">
     <div class="stat-tile left-ico">
         <div class="stat-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M12 8v8M8 12h8" /></svg></div>
         <div>
             <div class="label">Total Patients</div>
-            <div class="num">5</div>
+            <div class="num">@ViewBag.TotalPatients</div>
             <div class="sub">Registered Profiles</div>
         </div>
     </div>
@@ -26,7 +29,7 @@
         <div class="stat-ico teal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3" /><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4" /></svg></div>
         <div>
             <div class="label">New This Month</div>
-            <div class="num">2</div>
+            <div class="num">@ViewBag.NewThisMonth</div>
             <div class="sub">Joined Recently</div>
         </div>
     </div>
@@ -34,7 +37,7 @@
         <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h4" /></svg></div>
         <div>
             <div class="label">Active Visits</div>
-            <div class="num">3</div>
+            <div class="num">@ViewBag.ActiveVisits</div>
             <div class="sub">Currently Scheduled</div>
         </div>
     </div>
@@ -44,7 +47,7 @@
     <div class="panel-header">
         <h2>Registered Patients</h2>
         <div class="panel-tools">
-            <input type="search" class="search-box" placeholder="Search patients by name or ID..." />
+            <input type="search" class="search-box" placeholder="Search patients by name..." />
         </div>
     </div>
     <table>
@@ -62,8 +65,6 @@
         <tbody id="crudBody">
             @foreach (var pt in Model)
             {
-                var age = DateTime.Today.Year - pt.pt_birthday.Year;
-                if (pt.pt_birthday.Date > DateTime.Today.AddYears(-age)) { age--; }
                 <tr data-id="@pt.pt_id"
                     data-fname="@pt.pt_fname"
                     data-lname="@pt.pt_lname"
@@ -73,14 +74,15 @@
                     data-email="@pt.pt_email"
                     data-address="@pt.pt_address">
                     <td>@pt.pt_id</td>
-                    <td>@pt.pt_fname @pt.pt_lname</td>
-                    <td>@pt.pt_birthday.ToString("yyyy-MM-dd") • @pt.pt_gender</td>
+                    <td data-f="name"><strong>@pt.pt_fname @pt.pt_lname</strong></td>
+                    <td data-f="bday">@pt.pt_birthday.ToString("yyyy-MM-dd") &bull; @pt.pt_gender</td>
                     <td data-f="contact">@pt.pt_contact_number</td>
-                    <td>@pt.pt_email</td>
-                    <td>@pt.pt_address</td>
+                    <td data-f="email">@pt.pt_email</td>
+                    <td data-f="address">@pt.pt_address</td>
                     <td class="row-actions">
                         <button type="button" class="btn-view">&#128065; View</button>
                         <button type="button" class="btn-edit">&#9998; Edit</button>
+                        <button type="button" class="btn-delete" data-id="@pt.pt_id">&#128465; Delete</button>
                     </td>
                 </tr>
             }
@@ -88,18 +90,16 @@
     </table>
 </section>
 
-<!--ADDD PATIENT -->
+<!-- ADD / VIEW PATIENT MODAL -->
 <div id="patient-modal"
      class="modal"
      onclick="if (event.target === this) closePatientModal()">
     <div class="modal-box sched-modal">
-        <!-- Header -->
         <div class="sched-head">
             <div>
                 <span id="patient-modal-badge" class="sched-pill">NEW PATIENT REGISTRATION</span>
                 <h3 id="patient-modal-title">Add New Patient</h3>
             </div>
-
             <button type="button"
                     onclick="closePatientModal()"
                     aria-label="Close patient modal"
@@ -108,230 +108,314 @@
             </button>
         </div>
 
-        <!-- Form -->
-        <form id="patient-form" onsubmit="savePatient(event)" class="sched-body">
+        <form id="patient-form"
+              asp-controller="Patients"
+              asp-action="Create"
+              method="post"
+              onsubmit="return savePatient(event)"
+              class="sched-body">
+            @Html.AntiForgeryToken()
+
             <div class="sched-grid">
                 <div class="form-group">
-                    <label for="pt-fname">FIRST NAME (PT_FNAME)</label>
-                    <input id="pt-fname" type="text" placeholder="e.g. Maria" required />
+                    <label for="pt_fname">FIRST NAME (PT_FNAME)</label>
+                    <input id="pt_fname" name="pt_fname" type="text" placeholder="e.g. Maria" required />
                 </div>
-
                 <div class="form-group">
-                    <label for="pt-lname">LAST NAME (PT_LNAME)</label>
-                    <input id="pt-lname" type="text" placeholder="e.g. Santos" required />
+                    <label for="pt_lname">LAST NAME (PT_LNAME)</label>
+                    <input id="pt_lname" name="pt_lname" type="text" placeholder="e.g. Santos" required />
                 </div>
-
                 <div class="form-group">
-                    <label for="pt-bday">BIRTHDAY (YYYY-MM-DD)</label>
-                    <input id="pt-bday" type="date" value="1995-04-12" required />
+                    <label for="pt_birthday">BIRTHDAY (YYYY-MM-DD)</label>
+                    <input id="pt_birthday" name="pt_birthday" type="date" value="1995-04-12" required />
                 </div>
-
                 <div class="form-group">
-                    <label for="pt-gender">GENDER (PT_GENDER)</label>
-                    <select id="pt-gender">
+                    <label for="pt_gender">GENDER (PT_GENDER)</label>
+                    <select id="pt_gender" name="pt_gender">
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
                     </select>
                 </div>
-
                 <div class="form-group">
-                    <label for="pt-contact">CONTACT NUMBER</label>
-                    <input id="pt-contact" type="tel" placeholder="0917-000-0000" required />
+                    <label for="pt_contact_number">CONTACT NUMBER</label>
+                    <input id="pt_contact_number" name="pt_contact_number" type="tel" placeholder="0917-000-0000" required />
                 </div>
-
                 <div class="form-group">
-                    <label for="pt-email">EMAIL ADDRESS</label>
-                    <input id="pt-email" type="email" placeholder="patient@email.com" required />
+                    <label for="pt_email">EMAIL ADDRESS</label>
+                    <input id="pt_email" name="pt_email" type="email" placeholder="patient@email.com" required />
                 </div>
             </div>
 
             <div class="form-group" style="margin-top: 1rem;">
-                <label for="pt-address">HOME ADDRESS (PT_ADDRESS)</label>
-                <input id="pt-address" type="text" placeholder="Banilad, Cebu City" required />
+                <label for="pt_address">HOME ADDRESS (PT_ADDRESS)</label>
+                <input id="pt_address" name="pt_address" type="text" placeholder="Banilad, Cebu City" required />
             </div>
 
-            <!-- Footer -->
             <div class="sched-footer">
-                <button type="button" onclick="closePatientModal()" class="btn-modal-close">
-                    Close
-                </button>
-
-                <button id="patient-save-button" type="submit" class="btn-action">
-                    Create Patient
-                </button>
+                <button type="button" onclick="closePatientModal()" class="btn-modal-close">Close</button>
+                <button id="patient-save-button" type="submit" class="btn-action">Create Patient</button>
             </div>
         </form>
     </div>
 </div>
 
+<!-- EDIT PATIENT MODAL -->
+<div id="edit-patient-modal"
+     class="modal"
+     onclick="if (event.target === this) closeEditPatientModal()">
+    <div class="modal-box sched-modal">
+        <div class="sched-head">
+            <div>
+                <span id="edit-patient-badge" class="sched-pill">EDIT PATIENT</span>
+                <h3 id="edit-patient-title">Edit Patient Record</h3>
+            </div>
+            <button type="button"
+                    onclick="closeEditPatientModal()"
+                    aria-label="Close edit modal"
+                    class="sched-x">
+                &times;
+            </button>
+        </div>
+
+        <form id="edit-patient-form"
+              asp-controller="Patients"
+              asp-action="Edit"
+              method="post"
+              onsubmit="return confirmEditPatient(event)"
+              class="sched-body">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="edit_pt_id" name="pt_id" />
+
+            <div class="sched-grid">
+                <div class="form-group">
+                    <label for="edit_pt_fname">FIRST NAME (PT_FNAME)</label>
+                    <input id="edit_pt_fname" name="pt_fname" type="text" required />
+                </div>
+                <div class="form-group">
+                    <label for="edit_pt_lname">LAST NAME (PT_LNAME)</label>
+                    <input id="edit_pt_lname" name="pt_lname" type="text" required />
+                </div>
+                <div class="form-group">
+                    <label for="edit_pt_birthday">BIRTHDAY (YYYY-MM-DD)</label>
+                    <input id="edit_pt_birthday" name="pt_birthday" type="date" required />
+                </div>
+                <div class="form-group">
+                    <label for="edit_pt_gender">GENDER (PT_GENDER)</label>
+                    <select id="edit_pt_gender" name="pt_gender">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit_pt_contact_number">CONTACT NUMBER</label>
+                    <input id="edit_pt_contact_number" name="pt_contact_number" type="tel" required />
+                </div>
+                <div class="form-group">
+                    <label for="edit_pt_email">EMAIL ADDRESS</label>
+                    <input id="edit_pt_email" name="pt_email" type="email" required />
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+                <label for="edit_pt_address">HOME ADDRESS (PT_ADDRESS)</label>
+                <input id="edit_pt_address" name="pt_address" type="text" required />
+            </div>
+
+            <div class="sched-footer">
+                <button type="button" onclick="closeEditPatientModal()" class="btn-modal-close">Cancel</button>
+                <button type="submit" class="btn-action">Save Patient Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- HIDDEN DELETE FORM -->
+<form id="delete-patient-form"
+      asp-controller="Patients"
+      asp-action="Delete"
+      method="post"
+      style="display:none;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="delete_pt_id" name="id" />
+</form>
+
 <script>
-    let activePatientId = null;
-
-    function openPatientModal(data = {}) {
-        activePatientId = data.id || null;
-
-        // Reset fields so they can be edited again.
+    function setPatientFormReadonly(readonly) {
         document.querySelectorAll("#patient-form input, #patient-form select")
-            .forEach(input => input.disabled = false);
+            .forEach(el => {
+                if (el.name === "__RequestVerificationToken") return;
+                el.disabled = readonly;
+            });
+        document.getElementById("patient-save-button").style.display = readonly ? "none" : "inline-block";
+    }
 
-        document.getElementById("patient-save-button").style.display = "inline-block";
+    function openPatientModal() {
+        setPatientFormReadonly(false);
+        document.getElementById("patient-form").reset();
+        document.getElementById("pt_birthday").value = "1995-04-12";
+        document.getElementById("patient-modal-badge").textContent = "NEW PATIENT REGISTRATION";
+        document.getElementById("patient-modal-title").textContent = "Add New Patient";
+        document.getElementById("patient-save-button").textContent = "Create Patient";
+        document.getElementById("patient-modal").classList.add("show");
+    }
 
-        document.getElementById("patient-modal-badge").textContent =
-            data.id ? `PATIENT PROFILE • ${data.id}` : "NEW PATIENT REGISTRATION";
+    function openViewPatientModal(row) {
+        document.getElementById("pt_fname").value = row.dataset.fname || "";
+        document.getElementById("pt_lname").value = row.dataset.lname || "";
+        document.getElementById("pt_birthday").value = row.dataset.birthday || "1995-04-12";
+        document.getElementById("pt_gender").value = row.dataset.gender || "Male";
+        document.getElementById("pt_contact_number").value = row.dataset.contact || "";
+        document.getElementById("pt_email").value = row.dataset.email || "";
+        document.getElementById("pt_address").value = row.dataset.address || "";
 
-        document.getElementById("patient-modal-title").textContent =
-            data.id ? `Edit Patient Record (${data.id})` : "Add New Patient";
-
-        document.getElementById("pt-fname").value = data.fname || "";
-        document.getElementById("pt-lname").value = data.lname || "";
-        document.getElementById("pt-bday").value = data.bday || "1995-04-12";
-        document.getElementById("pt-gender").value = data.gender || "Male";
-        document.getElementById("pt-contact").value = data.contact || "";
-        document.getElementById("pt-email").value = data.email || "";
-        document.getElementById("pt-address").value = data.address || "";
-
-        document.getElementById("patient-save-button").textContent =
-            data.id ? "Save Patient Changes" : "Create Patient";
-
+        setPatientFormReadonly(true);
+        document.getElementById("patient-modal-badge").textContent = `PATIENT PROFILE • ${row.dataset.id}`;
+        document.getElementById("patient-modal-title").textContent = "View Patient Record";
         document.getElementById("patient-modal").classList.add("show");
     }
 
     function closePatientModal() {
         document.getElementById("patient-modal").classList.remove("show");
-        activePatientId = null;
     }
 
-    // Handles View and Edit buttons.
+    function openEditPatientModal(row) {
+        document.getElementById("edit_pt_id").value = row.dataset.id || "";
+        document.getElementById("edit_pt_fname").value = row.dataset.fname || "";
+        document.getElementById("edit_pt_lname").value = row.dataset.lname || "";
+        document.getElementById("edit_pt_birthday").value = row.dataset.birthday || "1995-04-12";
+        document.getElementById("edit_pt_gender").value = row.dataset.gender || "Male";
+        document.getElementById("edit_pt_contact_number").value = row.dataset.contact || "";
+        document.getElementById("edit_pt_email").value = row.dataset.email || "";
+        document.getElementById("edit_pt_address").value = row.dataset.address || "";
+
+        document.getElementById("edit-patient-badge").textContent = `PATIENT PROFILE • ${row.dataset.id}`;
+        document.getElementById("edit-patient-title").textContent = `Edit Patient Record (${row.dataset.id})`;
+        document.getElementById("edit-patient-modal").classList.add("show");
+    }
+
+    function closeEditPatientModal() {
+        document.getElementById("edit-patient-modal").classList.remove("show");
+    }
+
+    function savePatient(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+
+        if (typeof window.showConfirm === "function") {
+            window.showConfirm("Are you sure you want to add this new patient?", "Confirm New Patient")
+                .then(confirmed => { if (confirmed) form.submit(); });
+        } else {
+            form.submit();
+        }
+        return false;
+    }
+
+    function confirmEditPatient(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+
+        if (typeof window.showConfirm === "function") {
+            window.showConfirm("Are you sure you want to save these patient changes?", "Confirm Patient Changes")
+                .then(confirmed => { if (confirmed) form.submit(); });
+        } else {
+            form.submit();
+        }
+        return false;
+    }
+
     document.getElementById("crudBody").addEventListener("click", function (event) {
-        const button = event.target.closest(".btn-view, .btn-edit");
-
-        if (!button) return;
-
-        const row = button.closest("tr");
-
+        const row = event.target.closest("tr");
         if (!row) return;
 
-        const isView = button.classList.contains("btn-view");
+        if (event.target.closest(".btn-view")) {
+            openViewPatientModal(row);
+            return;
+        }
 
-        const name = row.querySelector('[data-f="name"]').textContent.trim();
-        const nameParts = name.split(" ");
-        const birthdayGender = row.querySelector('[data-f="bday"]').textContent.split("•");
+        if (event.target.closest(".btn-edit")) {
+            openEditPatientModal(row);
+            return;
+        }
 
-        const patientData = {
-            id: row.cells[0].textContent.trim(),
-            fname: nameParts[0],
-            lname: nameParts.slice(1).join(" "),
-            bday: birthdayGender[0].trim(),
-            gender: birthdayGender[1]?.trim() || "Male",
-            contact: row.querySelector('[data-f="contact"]').textContent.trim(),
-            email: row.querySelector('[data-f="email"]').textContent.trim(),
-            address: row.querySelector('[data-f="address"]').textContent.trim()
-        };
+        const deleteBtn = event.target.closest(".btn-delete");
+        if (deleteBtn) {
+            const id = deleteBtn.dataset.id || row.dataset.id;
+            if (!id) return;
 
-        openPatientModal(patientData);
+            const submitDelete = () => {
+                document.getElementById("delete_pt_id").value = id;
+                document.getElementById("delete-patient-form").submit();
+            };
 
-        if (isView) {
-            document.querySelectorAll("#patient-form input, #patient-form select")
-                .forEach(input => input.disabled = true);
-
-            document.getElementById("patient-save-button").style.display = "none";
-            document.getElementById("patient-modal-title").textContent = "View Patient Record";
+            if (typeof window.showConfirm === "function") {
+                window.showConfirm(`Delete patient #${id}? This cannot be undone.`, "Confirm Delete")
+                    .then(confirmed => { if (confirmed) submitDelete(); });
+            } else if (confirm(`Delete patient #${id}?`)) {
+                submitDelete();
+            }
         }
     });
 
-        function savePatient(event) {
-        event.preventDefault();
-
-        const isEditing = activePatientId !== null;
-
-        window.showConfirm(
-            isEditing
-                ? "Are you sure you want to save these patient changes?"
-                : "Are you sure you want to add this new patient?",
-            isEditing ? "Confirm Patient Changes" : "Confirm New Patient"
-        ).then(function (confirmed) {
-            if (confirmed) {
-                savePatientData();
-            }
-        });
-    }
-
-        function savePatientData() {
-        const isEditing = activePatientId !== null;
-
-        const fname = document.getElementById("pt-fname").value.trim();
-        const lname = document.getElementById("pt-lname").value.trim();
-        const bday = document.getElementById("pt-bday").value;
-        const gender = document.getElementById("pt-gender").value;
-        const contact = document.getElementById("pt-contact").value.trim();
-        const email = document.getElementById("pt-email").value.trim();
-        const address = document.getElementById("pt-address").value.trim();
-
-        const tbody = document.getElementById("crudBody");
-        const fullName = `${fname} ${lname}`;
-
-        if (isEditing) {
-            // Update existing patient.
-            const rows = tbody.querySelectorAll("tr");
-            let patientRow = null;
-
-            rows.forEach(row => {
-                if (row.cells[0].textContent.trim() === activePatientId) {
-                    patientRow = row;
-                }
-            });
-
-            if (patientRow) {
-                patientRow.querySelector('[data-f="name"]').innerHTML =
-                    `<strong>${fullName}</strong>`;
-
-                patientRow.querySelector('[data-f="bday"]').innerHTML =
-                    `${bday} &bull; ${gender}`;
-
-                patientRow.querySelector('[data-f="contact"]').textContent = contact;
-                patientRow.querySelector('[data-f="email"]').textContent = email;
-                patientRow.querySelector('[data-f="address"]').textContent = address;
-            }
-        } else {
-            // Add new patient.
-            const nextNum = String(tbody.querySelectorAll("tr").length + 1).padStart(3, "0");
-            const newId = `PT-${nextNum}`;
-
-            const tr = document.createElement("tr");
-
-            tr.innerHTML = `
-                <td>${newId}</td>
-                <td data-f="name"><strong>${fullName}</strong></td>
-                <td data-f="bday">${bday} &bull; ${gender}</td>
-                <td data-f="contact">${contact}</td>
-                <td data-f="email">${email}</td>
-                <td data-f="address">${address}</td>
-                <td class="row-actions">
-                    <button type="button" class="btn-view">&#128065; View</button>
-                    <button type="button" class="btn-edit">&#9998; Edit</button>
-                </td>
-            `;
-
-            tbody.appendChild(tr);
-        }
-
-        const successMessage = isEditing
-            ? "Patient information updated successfully!"
-            : "New patient added successfully!";
-
-        closePatientModal();
-
-        // Display the success popup with a check mark.
-        window.showPopup(
-            successMessage,
-            "success",
-            isEditing ? "Patient Updated" : "Patient Added"
-        );
-    }
-
-        document.addEventListener("keydown", function (event) {
+    document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
             closePatientModal();
+            closeEditPatientModal();
         }
     });
+    (function () {
+        const searchInput = document.querySelector(".search-box");
+        const tbody = document.getElementById("crudBody");
+        const totalStat = document.getElementById("stat-total-patients");
+        if (!searchInput || !tbody) return;
+
+        const totalRegistered = tbody.querySelectorAll("tr").length;
+        let emptyRow = document.getElementById("patient-search-empty");
+
+        function ensureEmptyRow() {
+            if (emptyRow) return emptyRow;
+            emptyRow = document.createElement("tr");
+            emptyRow.id = "patient-search-empty";
+            emptyRow.style.display = "none";
+            emptyRow.innerHTML = `<td colspan="7" style="text-align:center; padding:1.25rem; opacity:0.75;">No matching patients found.</td>`;
+            tbody.appendChild(emptyRow);
+            return emptyRow;
+        }
+
+        function filterPatients() {
+            const query = searchInput.value.trim().toLowerCase();
+            const rows = Array.from(tbody.querySelectorAll("tr:not(#patient-search-empty)"));
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const haystack = [
+                    row.dataset.id,
+                    row.dataset.fname,
+                    row.dataset.lname,
+                    row.dataset.birthday,
+                    row.dataset.gender,
+                    row.dataset.contact,
+                    row.dataset.email,
+                    row.dataset.address,
+                    row.textContent
+                ]
+                    .filter(Boolean)
+                    .join(" ")
+                    .toLowerCase();
+
+                const matches = !query || haystack.includes(query);
+                row.style.display = matches ? "" : "none";
+                if (matches) visibleCount++;
+            });
+
+            const empty = ensureEmptyRow();
+            empty.style.display = visibleCount === 0 ? "" : "none";
+
+            if (totalStat) {
+                totalStat.textContent = query ? `${visibleCount} / ${totalRegistered}` : String(totalRegistered);
+            }
+        }
+
+        searchInput.addEventListener("input", filterPatients);
+        searchInput.addEventListener("search", filterPatients); // handles clicking browser's clear (x) button
+    })();
 </script>

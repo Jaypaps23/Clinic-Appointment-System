@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Data;
 using SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models;
+using System.Data;
 
 namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
 {
@@ -14,36 +15,12 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             _context = context;
         }
         //Temporary patient records
-        private static List<Patient> patients = new List<Patient>
-        {
-            new Patient
-            {
-                pt_id = 1,
-                pt_fname = "Rizzler",
-                pt_lname = "Lore",
-                pt_contact_number = "0917-000-0003"
-            },
-            new Patient
-            {
-                pt_id = 2,
-                pt_fname = "Ivana",
-                pt_lname = "Alawi",
-                pt_contact_number = "0917-000-0004"
-            },
-            new Patient
-            {
-                pt_id = 3,
-                pt_fname = "Juan",
-                pt_lname = "Carlos",
-                pt_contact_number = "0917-000-0005"
-            }
-        };
+
 
         private static int nextId = 4;
 
         public async Task<IActionResult> Index()
         {
-
             var role = HttpContext.Session.GetString("Role");
             if (string.IsNullOrEmpty(role))
             {
@@ -54,50 +31,118 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                 .AsNoTracking()
                 .OrderBy(p => p.pt_id)
                 .ToListAsync();
+
+            var today = DateOnly.FromDateTime(DateTime.Today); // or DateTime.Today if pt_birthday is DateTime
+
+            // Live active visits from Appointment (adjust status strings to match your DB)
+            var activeVisits = await _context.Appointment
+                .AsNoTracking()
+                .CountAsync(a => a.AppStatus != "Cancelled" && a.AppStatus != "Completed");
+
+            ViewBag.TotalPatients = patients.Count;
+            ViewBag.NewThisMonth = 0; // Needs a created_at column on Patient to compute accurately
+            ViewBag.ActiveVisits = activeVisits;
+
             return View("~/Views/Account/AdminMas/AdminPatients.cshtml", patients);
         }
         //display patient
-        
+
 
         //add patient
         [HttpPost]
-        public IActionResult Create(Patient patient)
+        public async Task<IActionResult> CreateAsync(Patient patient)
         {
-            patient.pt_id = nextId++;
+            var role = HttpContext.Session.GetString("Role");
+            if (string.IsNullOrEmpty(role))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+            var birthday = patient.pt_birthday.Kind == DateTimeKind.Utc
+    ? patient.pt_birthday
+    : DateTime.SpecifyKind(patient.pt_birthday, DateTimeKind.Utc);
+            var newpatient = new Patient
+            {
+                pt_fname = patient.pt_fname.Trim(),
+                pt_lname = patient.pt_lname.Trim(),
+                pt_birthday = birthday,
+                pt_gender = patient.pt_gender?.Trim() ?? "",
+                pt_contact_number = patient.pt_contact_number?.Trim() ?? "",
+                pt_email = patient.pt_email?.Trim() ?? "",
+                pt_address = patient.pt_address?.Trim() ?? ""
+            };
+            _context.Patient.Add(newpatient);
+            await _context.SaveChangesAsync();
 
-            patients.Add(patient);
 
             return RedirectToAction("Index");
         }
 
-        //edit patient
         [HttpPost]
-        public IActionResult Edit(Patient updatedPatient)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(Patient updatedPatient)
         {
-            var patient = patients.FirstOrDefault(p => p.pt_id == updatedPatient.pt_id);
+            var role = HttpContext.Session.GetString("Role");
+            if (string.IsNullOrEmpty(role))
+            {
+                return RedirectToAction("Login", "Account");
+            }
 
-            if (patient == null)
-                return NotFound();
+            var existing = await _context.Patient.FirstOrDefaultAsync(p => p.pt_id == updatedPatient.pt_id);
+            if (existing == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
 
-            patient.pt_fname = updatedPatient.pt_fname;
-            patient.pt_lname = updatedPatient.pt_lname;
-            patient.pt_contact_number = updatedPatient.pt_contact_number;
+            var birthday = updatedPatient.pt_birthday.Kind == DateTimeKind.Utc
+                ? updatedPatient.pt_birthday
+                : DateTime.SpecifyKind(updatedPatient.pt_birthday, DateTimeKind.Utc);
 
-            return RedirectToAction("Index");
+            existing.pt_fname = updatedPatient.pt_fname?.Trim() ?? "";
+            existing.pt_lname = updatedPatient.pt_lname?.Trim() ?? "";
+            existing.pt_birthday = birthday;
+            existing.pt_gender = updatedPatient.pt_gender?.Trim() ?? "";
+            existing.pt_contact_number = updatedPatient.pt_contact_number?.Trim() ?? "";
+            existing.pt_email = updatedPatient.pt_email?.Trim() ?? "";
+            existing.pt_address = updatedPatient.pt_address?.Trim() ?? "";
+
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
         }
 
-        //delete patiient
         [HttpPost]
-        public IActionResult Delete(int id)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
         {
-            var patient = patients.FirstOrDefault(p => p.pt_id == id);
+            var role = HttpContext.Session.GetString("Role");
+            if (string.IsNullOrEmpty(role))
+            {
+                return RedirectToAction("Login", "Account");
+            }
 
-            if (patient == null)
-                return NotFound();
+            var existing = await _context.Patient.FirstOrDefaultAsync(p => p.pt_id == id);
+            if (existing == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
 
-            patients.Remove(patient);
+            await using var tx = await _context.Database.BeginTransactionAsync();
 
-            return RedirectToAction("Index");
+            // Remove dependent appointments first (check your exact Appointment FK column name)
+            var appointments = await _context.Appointment
+                .Where(a => a.PtId == id)
+                .ToListAsync();
+
+            if (appointments.Count > 0)
+            {
+                _context.Appointment.RemoveRange(appointments);
+            }
+
+            _context.Patient.Remove(existing);
+            await _context.SaveChangesAsync();
+            await tx.CommitAsync();
+
+            return RedirectToAction(nameof(Index));
         }
     }
-}//since wala pay database kani pa lang ako gehimo sa, so ang CRUD kay ge JS nalang nako for now ₍^. .^₎⟆
+}
+    
