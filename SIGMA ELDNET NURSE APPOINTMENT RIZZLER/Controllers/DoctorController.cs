@@ -1,12 +1,188 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Data;
+using SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models;
 
 namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
 {
     public class DoctorController : Controller
     {
-        public IActionResult Index()
+        private readonly DatabaseContext _context;
+
+        public DoctorController(DatabaseContext context)
         {
-            return View();
+            _context = context;
         }
+
+        public async Task<IActionResult> Index()
+        {
+            var role = HttpContext.Session.GetString("Role");
+            if (string.IsNullOrEmpty(role))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var doctors = await (
+                from d in _context.Doctor.AsNoTracking()
+                join s in _context.ClinicStaff.AsNoTracking()
+                    on d.StaffId equals s.StaffId
+                orderby d.DocId
+                select new DoctorRowVm
+                {
+                    DocId = d.DocId,
+                    StaffId = d.StaffId,
+                    StaffFname = s.StaffFname,
+                    StaffLname = s.StaffLname,
+                    StaffEmail = s.StaffEmail,
+                    StaffContactNumber = s.StaffContactNumber,
+                    DocSpec = d.DocSpec,
+                    DocIsActive = d.DocIsActive
+                }
+            ).ToListAsync();
+
+            ViewBag.TotalDoctors = doctors.Count;
+            ViewBag.ActiveDoctors = doctors.Count(x => x.DocIsActive);
+            ViewBag.InactiveDoctors = doctors.Count(x => !x.DocIsActive);
+
+            return View("~/Views/Account/AdminMas/AdminDoctors.cshtml", doctors);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(DoctorCreateVm input)
+        {
+            var role = HttpContext.Session.GetString("Role");
+            if (string.IsNullOrEmpty(role))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            await using var tx = await _context.Database.BeginTransactionAsync();
+
+            var staff = new ClinicStaff
+            {
+                StaffFname = input.StaffFname?.Trim() ?? "",
+                StaffLname = input.StaffLname?.Trim() ?? "",
+                StaffRole = "Doctor",
+                StaffEmail = input.StaffEmail?.Trim() ?? "",
+                StaffContactNumber = input.StaffContactNumber?.Trim() ?? ""
+            };
+
+            _context.ClinicStaff.Add(staff);
+            await _context.SaveChangesAsync();
+
+            var doctor = new Doctor
+            {
+                StaffId = staff.StaffId,
+                DocSpec = input.DocSpec?.Trim() ?? "",
+                DocIsActive = input.DocIsActive
+            };
+
+            _context.Doctor.Add(doctor);
+            await _context.SaveChangesAsync();
+
+            await tx.CommitAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(DoctorEditVm input)
+        {
+            var role = HttpContext.Session.GetString("Role");
+            if (string.IsNullOrEmpty(role))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var doctor = await _context.Doctor.FirstOrDefaultAsync(d => d.DocId == input.DocId);
+            if (doctor == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            var staff = await _context.ClinicStaff.FirstOrDefaultAsync(s => s.StaffId == doctor.StaffId);
+            if (staff != null)
+            {
+                staff.StaffFname = input.StaffFname?.Trim() ?? "";
+                staff.StaffLname = input.StaffLname?.Trim() ?? "";
+                staff.StaffEmail = input.StaffEmail?.Trim() ?? "";
+                staff.StaffContactNumber = input.StaffContactNumber?.Trim() ?? "";
+            }
+
+            doctor.DocSpec = input.DocSpec?.Trim() ?? "";
+            doctor.DocIsActive = input.DocIsActive;
+
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var role = HttpContext.Session.GetString("Role");
+            if (string.IsNullOrEmpty(role))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var doctor = await _context.Doctor.FirstOrDefaultAsync(d => d.DocId == id);
+            if (doctor == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            await using var tx = await _context.Database.BeginTransactionAsync();
+
+            var schedules = await _context.DoctorSchedule
+                .Where(ds => ds.DocId == id)
+                .ToListAsync();
+            if (schedules.Count > 0)
+            {
+                _context.DoctorSchedule.RemoveRange(schedules);
+            }
+
+            var appointments = await _context.Appointment
+                .Where(a => a.DocId == id)
+                .ToListAsync();
+            if (appointments.Count > 0)
+            {
+                _context.Appointment.RemoveRange(appointments);
+            }
+
+            _context.Doctor.Remove(doctor);
+            await _context.SaveChangesAsync();
+            await tx.CommitAsync();
+
+            return RedirectToAction(nameof(Index));
+        }
+    }
+
+    public class DoctorRowVm
+    {
+        public int DocId { get; set; }
+        public int StaffId { get; set; }
+        public string StaffFname { get; set; } = "";
+        public string StaffLname { get; set; } = "";
+        public string StaffEmail { get; set; } = "";
+        public string StaffContactNumber { get; set; } = "";
+        public string DocSpec { get; set; } = "";
+        public bool DocIsActive { get; set; }
+    }
+
+    public class DoctorCreateVm
+    {
+        public string StaffFname { get; set; } = "";
+        public string StaffLname { get; set; } = "";
+        public string StaffEmail { get; set; } = "";
+        public string StaffContactNumber { get; set; } = "";
+        public string DocSpec { get; set; } = "";
+        public bool DocIsActive { get; set; } = true;
+    }
+
+    public class DoctorEditVm : DoctorCreateVm
+    {
+        public int DocId { get; set; }
     }
 }

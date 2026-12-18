@@ -1,581 +1,393 @@
-﻿@{
+﻿@model IEnumerable<SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers.DoctorRowVm>
+@{
     Layout = "~/Views/Account/AdminMas/_AdminLayout.cshtml";
     ViewData["Title"] = "Doctors";
-    ViewData["Subtitle"] = "Doctor Profiles & Schedules • Physician Roster";
+    ViewData["Subtitle"] = "Doctor Directory Management • Staff & Specialties";
     ViewData["Active"] = "Doctors";
 }
 
 <div class="page-heading">
     <div class="hero-left">
-        <h2>Doctors &amp; Availability</h2>
-        <p>Manage physician specializations, active statuses (doc_isactive), and weekly schedule time slots.</p>
-        <button type="button" class="btn-primary" onclick="openDoctorFormModal()">+ Add Doctor</button>
+        <h2>Doctor Records</h2>
+        <p>Manage registered doctors, specializations, contact details, and active status.</p>
+        <button type="button" class="btn-primary" onclick="openDoctorModal()">+ Add Doctor</button>
     </div>
-    
 </div>
 
 <section class="stat-row">
-    <div class="stat-tile">
+    <div class="stat-tile left-ico">
+        <div class="stat-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M12 8v8M8 12h8" /></svg></div>
+        <div>
+            <div class="label">Total Doctors</div>
+            <div class="num" id="stat-total-doctors">@ViewBag.TotalDoctors</div>
+            <div class="sub">Registered Profiles</div>
+        </div>
+    </div>
+    <div class="stat-tile left-ico">
+        <div class="stat-ico teal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3" /><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4" /></svg></div>
         <div>
             <div class="label">Active Doctors</div>
-            <div class="num" id="statActiveDocs">3</div>
-            <div class="sub">Registered Physicians</div>
+            <div class="num">@ViewBag.ActiveDoctors</div>
+            <div class="sub">Available for Shifts</div>
         </div>
-        <div class="stat-ico teal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3" /><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4" /></svg></div>
     </div>
-    <div class="stat-tile">
-        <div>
-            <div class="label">On-Duty Today</div>
-            <div class="num" id="statOnDutyDocs">3</div>
-            <div class="sub">Available for Booking</div>
-        </div>
-        <div class="stat-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M12 8v8M8 12h8" /></svg></div>
-    </div>
-    <div class="stat-tile">
-        <div>
-            <div class="label">Specializations</div>
-            <div class="num" id="statSpecs">3</div>
-            <div class="sub">Clinical Departments</div>
-        </div>
+    <div class="stat-tile left-ico">
         <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h4" /></svg></div>
+        <div>
+            <div class="label">Inactive</div>
+            <div class="num">@ViewBag.InactiveDoctors</div>
+            <div class="sub">Off Duty / Archived</div>
+        </div>
     </div>
 </section>
 
-<div class="two-col">
-    <section class="panel">
-        <div class="panel-header">
-            <h2>Clinic Doctors</h2>
-            <span class="entity-tag">Entity: Doctor (doc_id)</span>
-        </div>
-        <table>
-            <thead>
-                <tr>
-                    <th>Doctor Name</th>
-                    <th>Specialization</th>
-                    <th>Contact Email</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody id="crudBody">
-                <tr data-id="DOC-01" data-fname="Ernest" data-lname="Allen" data-phone="0917-222-0101" data-schedule="Mon – Wed • 08:00 AM – 05:00 PM">
-                    <td data-f="name"><strong>Dr. Ernest Allen</strong></td>
-                    <td data-f="spec">General Medicine</td>
-                    <td data-f="contact">dr.allen@clinicare.ph</td>
-                    <td data-f="status"><span class="status-badge status-active">Active</span></td>
-                    <td class="row-actions">
-                        <button type="button" class="btn-row-view" onclick="viewDoctorRow(this)">View</button>
-                        <button type="button" class="btn-modal-close" style="padding:.32rem .75rem; font-size:.78rem;" onclick="editDoctorRow(this)">Edit</button>
-                    </td>
-                </tr>
-                <tr data-id="DOC-02" data-fname="John Paul" data-lname="Manubag" data-phone="0917-222-0102" data-schedule="Thu – Fri • 08:00 AM – 05:00 PM">
-                    <td data-f="name"><strong>Dr. John Paul Manubag</strong></td>
-                    <td data-f="spec">Internal Medicine</td>
-                    <td data-f="contact">dr.manubag@clinicare.ph</td>
-                    <td data-f="status"><span class="status-badge status-active">Active</span></td>
-                    <td class="row-actions">
-                        <button type="button" class="btn-row-view" onclick="viewDoctorRow(this)">View</button>
-                        <button type="button" class="btn-modal-close" style="padding:.32rem .75rem; font-size:.78rem;" onclick="editDoctorRow(this)">Edit</button>
-                    </td>
-                </tr>
-                <tr data-id="DOC-03" data-fname="Mabanag" data-lname="" data-phone="0917-222-0103" data-schedule="Saturday • 09:00 AM – 01:00 PM">
-                    <td data-f="name"><strong>Dr. Mabanag</strong></td>
-                    <td data-f="spec">Pediatrics</td>
-                    <td data-f="contact">dr.mabanag@clinicare.ph</td>
-                    <td data-f="status"><span class="status-badge status-active">Active</span></td>
-                    <td class="row-actions">
-                        <button type="button" class="btn-row-view" onclick="viewDoctorRow(this)">View</button>
-                        <button type="button" class="btn-modal-close" style="padding:.32rem .75rem; font-size:.78rem;" onclick="editDoctorRow(this)">Edit</button>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section class="panel">
-        <div class="panel-header">
-            <h2>Weekly Schedule Slots</h2>
-            <span class="entity-link">Doctor Schedule</span>
-        </div>
-        <div class="panel-body" id="scheduleSlotsContainer">
-            <div class="slot-card" data-doc-id="DOC-01">
-                <div>
-                    <small>Mon &ndash; Wed (Dr. Allen)</small>
-                    <strong>08:00 AM &ndash; 05:00 PM</strong>
-                </div>
-                <span class="status-badge status-nurse">Available</span>
-            </div>
-            <div class="slot-card" data-doc-id="DOC-02">
-                <div>
-                    <small>Thu &ndash; Fri (Dr. Manubag)</small>
-                    <strong>08:00 AM &ndash; 05:00 PM</strong>
-                </div>
-                <span class="status-badge status-nurse">Available</span>
-            </div>
-            <div class="slot-card" data-doc-id="DOC-03">
-                <div>
-                    <small>Saturday (Dr. Mabanag)</small>
-                    <strong>09:00 AM &ndash; 01:00 PM</strong>
-                </div>
-                <span class="status-badge status-approved">On Call</span>
-            </div>
-        </div>
-    </section>
-</div>
-
-<!-- 1. Doctor Details View Modal (DOC-01) -->
-<div id="doctor-view-modal"
-     class="modal"
-     onclick="if (event.target === this) closeDoctorViewModal()">
-    <div class="modal-box sched-modal">
-        <div class="sched-head">
-            <div>
-                <span id="doc-view-badge" class="sched-pill">PHYSICIAN PROFILE &bull; DOC-01</span>
-                <h3 id="doc-view-title">Doctor Details (DOC-01)</h3>
-            </div>
-            <button type="button" onclick="closeDoctorViewModal()" aria-label="Close doctor details" class="sched-x">&times;</button>
-        </div>
-
-        <div class="sched-body">
-            <div class="doc-profile-card">
-                <div class="doc-profile-left">
-                    <div class="doc-avatar" id="doc-view-initials">EA</div>
-                    <div>
-                        <div class="doc-profile-name" id="doc-view-name">Dr. Ernest Allen</div>
-                        <div class="doc-profile-spec" id="doc-view-spec">General Medicine</div>
-                    </div>
-                </div>
-                <span id="doc-view-status" class="status-badge status-active">Active</span>
-            </div>
-
-            <div class="doc-info-grid">
-                <div class="doc-info-box">
-                    <div class="doc-info-label">EMAIL ADDRESS</div>
-                    <div class="doc-info-val" id="doc-view-email">dr.allen@clinicare.ph</div>
-                </div>
-                <div class="doc-info-box">
-                    <div class="doc-info-label">CONTACT NUMBER</div>
-                    <div class="doc-info-val" id="doc-view-phone">0917-222-0101</div>
-                </div>
-            </div>
-
-            <div class="doc-info-box">
-                <div class="doc-info-label">ASSIGNED CLINIC SCHEDULE (DOCTOR SCHEDULE)</div>
-                <div class="doc-info-val" id="doc-view-schedule">Mon &ndash; Wed &bull; 08:00 AM &ndash; 05:00 PM</div>
-            </div>
-
-            <div class="sched-footer">
-                <button type="button" onclick="closeDoctorViewModal()" class="btn-modal-close">Close</button>
-                <button type="button" onclick="switchToEditDoctor()" class="btn-action">Edit Doctor Profile</button>
-            </div>
+<section class="panel">
+    <div class="panel-header">
+        <h2>Registered Doctors</h2>
+        <div class="panel-tools">
+            <input type="search" class="search-box" placeholder="Search doctors by name, specialty, or ID..." />
         </div>
     </div>
-</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Doctor ID</th>
+                <th>Complete Name</th>
+                <th>Specialization</th>
+                <th>Contact Number</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="crudBody">
+            @foreach (var doc in Model)
+            {
+                <tr data-id="@doc.DocId"
+                    data-fname="@doc.StaffFname"
+                    data-lname="@doc.StaffLname"
+                    data-spec="@doc.DocSpec"
+                    data-contact="@doc.StaffContactNumber"
+                    data-email="@doc.StaffEmail"
+                    data-active="@(doc.DocIsActive ? "true" : "false")">
+                    <td>@doc.DocId</td>
+                    <td><strong>Dr. @doc.StaffFname @doc.StaffLname</strong></td>
+                    <td>@doc.DocSpec</td>
+                    <td>@doc.StaffContactNumber</td>
+                    <td>@doc.StaffEmail</td>
+                    <td>@(doc.DocIsActive ? "Active" : "Inactive")</td>
+                    <td class="row-actions">
+                        <button type="button" class="btn-view">&#128065; View</button>
+                        <button type="button" class="btn-edit">&#9998; Edit</button>
+                        <button type="button" class="btn-delete" data-id="@doc.DocId">&#128465; Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
 
-<!-- 2. Add / Edit Doctor Modal -->
-<div id="doctor-form-modal"
+<!-- ADD / VIEW DOCTOR MODAL -->
+<div id="doctor-modal"
      class="modal"
-     onclick="if (event.target === this) closeDoctorFormModal()">
+     onclick="if (event.target === this) closeDoctorModal()">
     <div class="modal-box sched-modal">
         <div class="sched-head">
             <div>
-                <span id="doc-form-badge" class="sched-pill">NEW PHYSICIAN REGISTRATION</span>
-                <h3 id="doc-form-title">Add New Doctor</h3>
+                <span id="doctor-modal-badge" class="sched-pill">NEW DOCTOR REGISTRATION</span>
+                <h3 id="doctor-modal-title">Add New Doctor</h3>
             </div>
-            <button type="button" onclick="closeDoctorFormModal()" aria-label="Close doctor form" class="sched-x">&times;</button>
+            <button type="button"
+                    onclick="closeDoctorModal()"
+                    aria-label="Close doctor modal"
+                    class="sched-x">
+                &times;
+            </button>
         </div>
 
-        <form id="doctor-form" onsubmit="saveDoctor(event)" class="sched-body">
+        <form id="doctor-form"
+              asp-controller="Doctor"
+              asp-action="Create"
+              method="post"
+              onsubmit="return saveDoctor(event)"
+              class="sched-body">
+            @Html.AntiForgeryToken()
+
             <div class="sched-grid">
                 <div class="form-group">
-                    <label for="doc-fname">FIRST NAME (DOC_FNAME)</label>
-                    <input id="doc-fname" type="text" placeholder="e.g. Ernest" required />
+                    <label for="doc_fname">FIRST NAME</label>
+                    <input id="doc_fname" name="StaffFname" type="text" required />
                 </div>
-
                 <div class="form-group">
-                    <label for="doc-lname">LAST NAME (DOC_LNAME)</label>
-                    <input id="doc-lname" type="text" placeholder="e.g. Allen" required />
+                    <label for="doc_lname">LAST NAME</label>
+                    <input id="doc_lname" name="StaffLname" type="text" required />
                 </div>
-
                 <div class="form-group">
-                    <label for="doc-spec">SPECIALIZATION (DOC_SPEC)</label>
-                    <input id="doc-spec" type="text" placeholder="e.g. General Medicine" required />
+                    <label for="doc_spec">SPECIALIZATION (DOCSPEC)</label>
+                    <input id="doc_spec" name="DocSpec" type="text" placeholder="e.g. Pediatrics" required />
                 </div>
-
                 <div class="form-group">
-                    <label for="doc-status">ROSTER STATUS (DOC_ISACTIVE)</label>
-                    <select id="doc-status">
-                        <option value="Active">Active</option>
-                        <option value="Inactive">Inactive</option>
+                    <label for="doc_contact">CONTACT NUMBER</label>
+                    <input id="doc_contact" name="StaffContactNumber" type="tel" required />
+                </div>
+                <div class="form-group">
+                    <label for="doc_email">EMAIL ADDRESS</label>
+                    <input id="doc_email" name="StaffEmail" type="email" required />
+                </div>
+                <div class="form-group">
+                    <label for="doc_active">STATUS (DOCISACTIVE)</label>
+                    <select id="doc_active" name="DocIsActive">
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
                     </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="doc-email">EMAIL (DOC_EMAIL)</label>
-                    <input id="doc-email" type="email" placeholder="e.g. dr.allen@clinicare.ph" required />
-                </div>
-
-                <div class="form-group">
-                    <label for="doc-phone">CONTACT NUMBER</label>
-                    <input id="doc-phone" type="tel" placeholder="e.g. 0917-222-0101" required />
-                </div>
-            </div>
-
-                        <div class="form-group" style="margin-top: 1rem;">
-                <label>WEEKLY CLINIC SCHEDULE</label>
-
-                <div class="sched-grid">
-                    <div class="form-group">
-                        <label>AVAILABLE DAYS</label>
-
-                        <div class="day-dropdown" id="day-dropdown">
-                            <button type="button" class="day-dropdown-button" onclick="toggleDayDropdown()">
-                                <span id="selected-days-label">Select available days</span>
-                                <span>▼</span>
-                            </button>
-
-                            <div class="day-dropdown-options" id="day-dropdown-options">
-                                <label><input type="checkbox" value="Monday" onchange="updateSelectedDays()"> Monday</label>
-                                <label><input type="checkbox" value="Tuesday" onchange="updateSelectedDays()"> Tuesday</label>
-                                <label><input type="checkbox" value="Wednesday" onchange="updateSelectedDays()"> Wednesday</label>
-                                <label><input type="checkbox" value="Thursday" onchange="updateSelectedDays()"> Thursday</label>
-                                <label><input type="checkbox" value="Friday" onchange="updateSelectedDays()"> Friday</label>
-                                <label><input type="checkbox" value="Saturday" onchange="updateSelectedDays()"> Saturday</label>
-                                <label><input type="checkbox" value="Sunday" onchange="updateSelectedDays()"> Sunday</label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="doc-start-time">START TIME</label>
-                        <select id="doc-start-time" required>
-                            <option value="">Select start time</option>
-                            <option value="08:00 AM">08:00 AM</option>
-                            <option value="09:00 AM">09:00 AM</option>
-                            <option value="10:00 AM">10:00 AM</option>
-                            <option value="11:00 AM">11:00 AM</option>
-                            <option value="12:00 PM">12:00 PM</option>
-                            <option value="01:00 PM">01:00 PM</option>
-                            <option value="02:00 PM">02:00 PM</option>
-                            <option value="03:00 PM">03:00 PM</option>
-                            <option value="04:00 PM">04:00 PM</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="doc-end-time">END TIME</label>
-                        <select id="doc-end-time" required>
-                            <option value="">Select end time</option>
-                            <option value="09:00 AM">09:00 AM</option>
-                            <option value="10:00 AM">10:00 AM</option>
-                            <option value="11:00 AM">11:00 AM</option>
-                            <option value="12:00 PM">12:00 PM</option>
-                            <option value="01:00 PM">01:00 PM</option>
-                            <option value="02:00 PM">02:00 PM</option>
-                            <option value="03:00 PM">03:00 PM</option>
-                            <option value="04:00 PM">04:00 PM</option>
-                            <option value="05:00 PM">05:00 PM</option>
-                        </select>
-                    </div>
                 </div>
             </div>
 
             <div class="sched-footer">
-                <button type="button" onclick="closeDoctorFormModal()" class="btn-modal-close">Close</button>
-                <button id="doc-save-btn" type="submit" class="btn-action">Create Doctor</button>
+                <button type="button" onclick="closeDoctorModal()" class="btn-modal-close">Close</button>
+                <button id="doctor-save-button" type="submit" class="btn-action">Create Doctor</button>
             </div>
         </form>
     </div>
 </div>
 
+<!-- EDIT DOCTOR MODAL -->
+<div id="edit-doctor-modal"
+     class="modal"
+     onclick="if (event.target === this) closeEditDoctorModal()">
+    <div class="modal-box sched-modal">
+        <div class="sched-head">
+            <div>
+                <span id="edit-doctor-badge" class="sched-pill">EDIT DOCTOR</span>
+                <h3 id="edit-doctor-title">Edit Doctor Record</h3>
+            </div>
+            <button type="button"
+                    onclick="closeEditDoctorModal()"
+                    aria-label="Close edit modal"
+                    class="sched-x">
+                &times;
+            </button>
+        </div>
+
+        <form id="edit-doctor-form"
+              asp-controller="Doctor"
+              asp-action="Edit"
+              method="post"
+              onsubmit="return confirmEditDoctor(event)"
+              class="sched-body">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="edit_doc_id" name="DocId" />
+
+            <div class="sched-grid">
+                <div class="form-group">
+                    <label for="edit_doc_fname">FIRST NAME</label>
+                    <input id="edit_doc_fname" name="StaffFname" type="text" required />
+                </div>
+                <div class="form-group">
+                    <label for="edit_doc_lname">LAST NAME</label>
+                    <input id="edit_doc_lname" name="StaffLname" type="text" required />
+                </div>
+                <div class="form-group">
+                    <label for="edit_doc_spec">SPECIALIZATION (DOCSPEC)</label>
+                    <input id="edit_doc_spec" name="DocSpec" type="text" required />
+                </div>
+                <div class="form-group">
+                    <label for="edit_doc_contact">CONTACT NUMBER</label>
+                    <input id="edit_doc_contact" name="StaffContactNumber" type="tel" required />
+                </div>
+                <div class="form-group">
+                    <label for="edit_doc_email">EMAIL ADDRESS</label>
+                    <input id="edit_doc_email" name="StaffEmail" type="email" required />
+                </div>
+                <div class="form-group">
+                    <label for="edit_doc_active">STATUS (DOCISACTIVE)</label>
+                    <select id="edit_doc_active" name="DocIsActive">
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="sched-footer">
+                <button type="button" onclick="closeEditDoctorModal()" class="btn-modal-close">Cancel</button>
+                <button type="submit" class="btn-action">Save Doctor Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- HIDDEN DELETE FORM -->
+<form id="delete-doctor-form"
+      asp-controller="Doctor"
+      asp-action="Delete"
+      method="post"
+      style="display:none;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="delete_doc_id" name="id" />
+</form>
+
 <script>
-
-    // Open or close the available days dropdown.
-    function toggleDayDropdown() {
-        document.getElementById("day-dropdown-options").classList.toggle("show");
+    function setDoctorFormReadonly(readonly) {
+        document.querySelectorAll("#doctor-form input, #doctor-form select")
+            .forEach(el => {
+                if (el.name === "__RequestVerificationToken") return;
+                el.disabled = readonly;
+            });
+        document.getElementById("doctor-save-button").style.display = readonly ? "none" : "inline-block";
     }
 
-    // Update the dropdown label when days are selected.
-    function updateSelectedDays() {
-        const checkboxes = document.querySelectorAll(
-            "#day-dropdown-options input[type='checkbox']"
-        );
-
-        const selectedDays = Array.from(checkboxes)
-            .filter(checkbox => checkbox.checked)
-            .map(checkbox => checkbox.value);
-
-        document.getElementById("selected-days-label").textContent =
-            selectedDays.length > 0
-                ? selectedDays.join(", ")
-                : "Select available days";
+    function openDoctorModal() {
+        setDoctorFormReadonly(false);
+        document.getElementById("doctor-form").reset();
+        document.getElementById("doctor-modal-badge").textContent = "NEW DOCTOR REGISTRATION";
+        document.getElementById("doctor-modal-title").textContent = "Add New Doctor";
+        document.getElementById("doctor-save-button").textContent = "Create Doctor";
+        document.getElementById("doctor-modal").classList.add("show");
     }
 
-    let activeDoctorId = null;
-    let viewingDoctorData = null;
+    function openViewDoctorModal(row) {
+        document.getElementById("doc_fname").value = row.dataset.fname || "";
+        document.getElementById("doc_lname").value = row.dataset.lname || "";
+        document.getElementById("doc_spec").value = row.dataset.spec || "";
+        document.getElementById("doc_contact").value = row.dataset.contact || "";
+        document.getElementById("doc_email").value = row.dataset.email || "";
+        document.getElementById("doc_active").value = row.dataset.active || "true";
 
-    function getRowDoctorData(tr) {
-        return {
-            id: tr.dataset.id,
-            fname: tr.dataset.fname || "",
-            lname: tr.dataset.lname || "",
-            fullName: tr.querySelector('[data-f="name"]').textContent.trim(),
-            spec: tr.querySelector('[data-f="spec"]').textContent.trim(),
-            email: tr.querySelector('[data-f="contact"]').textContent.trim(),
-            phone: tr.dataset.phone || "",
-            schedule: tr.dataset.schedule || "",
-            status: tr.querySelector('[data-f="status"]').textContent.trim()
-        };
+        setDoctorFormReadonly(true);
+        document.getElementById("doctor-modal-badge").textContent = `DOCTOR PROFILE • ${row.dataset.id}`;
+        document.getElementById("doctor-modal-title").textContent = "View Doctor Record";
+        document.getElementById("doctor-modal").classList.add("show");
     }
 
-    // 1. View Doctor Details Modal
-    function viewDoctorRow(btn) {
-        const data = getRowDoctorData(btn.closest("tr"));
-        viewingDoctorData = data;
-
-        const initials = ((data.fname[0] || "") + (data.lname[0] || data.fname[1] || "")).toUpperCase();
-        document.getElementById("doc-view-badge").textContent = `PHYSICIAN PROFILE • ${data.id}`;
-        document.getElementById("doc-view-title").textContent = `Doctor Details (${data.id})`;
-        document.getElementById("doc-view-initials").textContent = initials;
-        document.getElementById("doc-view-name").textContent = data.fullName;
-        document.getElementById("doc-view-spec").textContent = data.spec;
-        document.getElementById("doc-view-email").textContent = data.email;
-        document.getElementById("doc-view-phone").textContent = data.phone;
-        document.getElementById("doc-view-schedule").textContent = data.schedule;
-
-        const statusBadge = document.getElementById("doc-view-status");
-        statusBadge.textContent = data.status;
-        statusBadge.className = `status-badge status-${data.status.toLowerCase()}`;
-
-        document.getElementById("doctor-view-modal").classList.add("show");
+    function closeDoctorModal() {
+        document.getElementById("doctor-modal").classList.remove("show");
     }
 
-    function closeDoctorViewModal() {
-        document.getElementById("doctor-view-modal").classList.remove("show");
+    function openEditDoctorModal(row) {
+        document.getElementById("edit_doc_id").value = row.dataset.id || "";
+        document.getElementById("edit_doc_fname").value = row.dataset.fname || "";
+        document.getElementById("edit_doc_lname").value = row.dataset.lname || "";
+        document.getElementById("edit_doc_spec").value = row.dataset.spec || "";
+        document.getElementById("edit_doc_contact").value = row.dataset.contact || "";
+        document.getElementById("edit_doc_email").value = row.dataset.email || "";
+        document.getElementById("edit_doc_active").value = row.dataset.active || "true";
+
+        document.getElementById("edit-doctor-badge").textContent = `DOCTOR PROFILE • ${row.dataset.id}`;
+        document.getElementById("edit-doctor-title").textContent = `Edit Doctor Record (${row.dataset.id})`;
+        document.getElementById("edit-doctor-modal").classList.add("show");
     }
 
-    function switchToEditDoctor() {
-        const data = viewingDoctorData;
-        closeDoctorViewModal();
-        if (data) {
-            openDoctorFormModal(data);
-        }
+    function closeEditDoctorModal() {
+        document.getElementById("edit-doctor-modal").classList.remove("show");
     }
 
-    // 2. Open Add / Edit Doctor Form Modal
-    function editDoctorRow(btn) {
-        const data = getRowDoctorData(btn.closest("tr"));
-        openDoctorFormModal(data);
-    }
-
-    function openDoctorFormModal(data = null) {
-        const isEdit = Boolean(data && data.id);
-        activeDoctorId = isEdit ? data.id : null;
-
-        document.getElementById("doc-form-badge").textContent =
-            isEdit ? `UPDATE PHYSICIAN • ${data.id}` : "NEW PHYSICIAN REGISTRATION";
-
-        document.getElementById("doc-form-title").textContent =
-            isEdit ? `Edit Doctor (${data.id})` : "Add New Doctor";
-
-        document.getElementById("doc-fname").value = isEdit ? data.fname : "";
-        document.getElementById("doc-lname").value = isEdit ? data.lname : "";
-        document.getElementById("doc-spec").value = isEdit ? data.spec : "";
-        document.getElementById("doc-status").value = isEdit ? data.status : "Active";
-        document.getElementById("doc-email").value = isEdit ? data.email : "";
-        document.getElementById("doc-phone").value = isEdit ? data.phone : "";
-
-        // Load the doctor's schedule when editing.
-        const scheduleParts = isEdit ? data.schedule.split(" • ") : [];
-        const selectedDays = scheduleParts[0]
-            ? scheduleParts[0].split(", ").map(day => day.trim())
-            : [];
-
-        const dayCheckboxes = document.querySelectorAll(
-            "#day-dropdown-options input[type='checkbox']"
-        );
-
-        dayCheckboxes.forEach(checkbox => {
-            checkbox.checked = selectedDays.includes(checkbox.value);
-        });
-
-        updateSelectedDays();
-        document.getElementById("day-dropdown-options").classList.remove("show");
-
-        document.getElementById("doc-start-time").value =
-            scheduleParts[1]?.split(" – ")[0] || "";
-
-        document.getElementById("doc-end-time").value =
-            scheduleParts[1]?.split(" – ")[1] || "";
-
-        document.getElementById("doc-save-btn").textContent =
-            isEdit ? "Save Changes" : "Create Doctor";
-
-        document.getElementById("doctor-form-modal").classList.add("show");
-    }
-
-    function closeDoctorFormModal() {
-        activeDoctorId = null;
-        document.getElementById("doctor-form-modal").classList.remove("show");
-    }
-
-        // 3. Confirm before saving a new or updated doctor.
     function saveDoctor(event) {
         event.preventDefault();
-
-        const isEditing = activeDoctorId !== null;
-
-        window.showConfirm(
-            isEditing
-                ? "Are you sure you want to save these doctor changes?"
-                : "Are you sure you want to add this new doctor?",
-            isEditing ? "Confirm Doctor Changes" : "Confirm New Doctor"
-        ).then(function (confirmed) {
-            if (confirmed) {
-                saveDoctorData();
-            }
-        });
-    }
-
-    // 4. Save New or Updated Doctor
-    function saveDoctorData() {
-        const isEditing = activeDoctorId !== null;
-
-        const fname = document.getElementById("doc-fname").value.trim();
-        const lname = document.getElementById("doc-lname").value.trim();
-        const spec = document.getElementById("doc-spec").value.trim();
-        const status = document.getElementById("doc-status").value;
-        const email = document.getElementById("doc-email").value.trim();
-        const phone = document.getElementById("doc-phone").value.trim();
-        // Get selected days and time slots.
-        const selectedDays = Array.from(
-        document.querySelectorAll("#day-dropdown-options input[type='checkbox']:checked")
-        ).map(checkbox => checkbox.value);
-
-        const startTime = document.getElementById("doc-start-time").value;
-        const endTime = document.getElementById("doc-end-time").value;
-
-        if (selectedDays.length === 0 || !startTime || !endTime) {
-            alert("Please complete the doctor's weekly schedule.");
-            return;
-        }
-
-                // Convert the selected times into minutes for accurate comparison.
-        function convertTimeToMinutes(time) {
-            const [clock, period] = time.split(" ");
-            let [hours, minutes] = clock.split(":").map(Number);
-
-            if (hours === 12) {
-                hours = 0;
-            }
-
-            if (period === "PM") {
-                hours += 12;
-            }
-
-            return (hours * 60) + minutes;
-        }
-
-        if (convertTimeToMinutes(endTime) <= convertTimeToMinutes(startTime)) {
-            alert("End time must be later than start time.");
-            return;
-        }
-
-        const schedule = `${selectedDays.join(", ")} • ${startTime} – ${endTime}`;
-
-        const fullName = lname ? `Dr. ${fname} ${lname}` : `Dr. ${fname}`;
-        const shortName = lname ? `Dr. ${lname}` : `Dr. ${fname}`;
-        const statusKey = status.toLowerCase();
-
-        const tbody = document.getElementById("crudBody");
-        let tr = activeDoctorId ? tbody.querySelector(`tr[data-id="${activeDoctorId}"]`) : null;
-        let docId = activeDoctorId;
-
-        if (!tr) {
-            const nextNum = String(tbody.querySelectorAll("tr").length + 1).padStart(2, "0");
-            docId = `DOC-${nextNum}`;
-
-            tr = document.createElement("tr");
-            tr.dataset.id = docId;
-
-            tr.innerHTML = `
-                <td data-f="name"><strong>${fullName}</strong></td>
-                <td data-f="spec">${spec}</td>
-                <td data-f="contact">${email}</td>
-                <td data-f="status"><span class="status-badge status-${statusKey}">${status}</span></td>
-                <td class="row-actions">
-                    <button type="button" class="btn-row-view" onclick="viewDoctorRow(this)">View</button>
-                    <button type="button" class="btn-modal-close" style="padding:.32rem .75rem; font-size:.78rem;" onclick="editDoctorRow(this)">Edit</button>
-                </td>
-            `;
-
-            tbody.appendChild(tr);
+        const form = event.currentTarget;
+        if (typeof window.showConfirm === "function") {
+            window.showConfirm("Are you sure you want to add this new doctor?", "Confirm New Doctor")
+                .then(confirmed => { if (confirmed) form.submit(); });
         } else {
-            tr.querySelector('[data-f="name"]').innerHTML = `<strong>${fullName}</strong>`;
-            tr.querySelector('[data-f="spec"]').textContent = spec;
-            tr.querySelector('[data-f="contact"]').textContent = email;
-            tr.querySelector('[data-f="status"]').innerHTML =
-                `<span class="status-badge status-${statusKey}">${status}</span>`;
+            form.submit();
         }
-
-        tr.dataset.fname = fname;
-        tr.dataset.lname = lname;
-        tr.dataset.phone = phone;
-        tr.dataset.schedule = schedule;
-
-        // Update or add Weekly Schedule Slot card.
-        const slotsWrap = document.getElementById("scheduleSlotsContainer");
-        const parts = schedule.split("•");
-        const dayLabel = parts[0] ? parts[0].trim() : schedule;
-        const timeLabel = parts[1] ? parts[1].trim() : "Scheduled";
-
-        let slotCard = slotsWrap.querySelector(`.slot-card[data-doc-id="${docId}"]`);
-
-        if (!slotCard) {
-            slotCard = document.createElement("div");
-            slotCard.className = "slot-card";
-            slotCard.dataset.docId = docId;
-            slotsWrap.appendChild(slotCard);
-        }
-
-        slotCard.innerHTML = `
-            <div>
-                <small>${dayLabel} (${shortName})</small>
-                <strong>${timeLabel}</strong>
-            </div>
-            <span class="status-badge ${status === "Active" ? "status-nurse" : "status-cancelled"}">${status === "Active" ? "Available" : "Inactive"}</span>
-        `;
-
-        refreshDoctorStats();
-
-        const successMessage = isEditing
-            ? "Doctor information updated successfully!"
-            : "New doctor added successfully!";
-
-        closeDoctorFormModal();
-
-        // Display the success popup with a check mark.
-        window.showPopup(
-            successMessage,
-            "success",
-            isEditing ? "Doctor Updated" : "Doctor Added"
-        );
+        return false;
     }
 
-    function refreshDoctorStats() {
-        const rows = Array.from(document.querySelectorAll("#crudBody tr"));
-        const activeRows = rows.filter(r => r.querySelector('[data-f="status"]').textContent.trim() === "Active");
-        const specs = new Set(rows.map(r => r.querySelector('[data-f="spec"]').textContent.trim()));
-
-        document.getElementById("statActiveDocs").textContent = activeRows.length;
-        document.getElementById("statOnDutyDocs").textContent = activeRows.length;
-        document.getElementById("statSpecs").textContent = specs.size;
+    function confirmEditDoctor(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (typeof window.showConfirm === "function") {
+            window.showConfirm("Are you sure you want to save these doctor changes?", "Confirm Doctor Changes")
+                .then(confirmed => { if (confirmed) form.submit(); });
+        } else {
+            form.submit();
+        }
+        return false;
     }
+
+    document.getElementById("crudBody").addEventListener("click", function (event) {
+        const row = event.target.closest("tr");
+        if (!row) return;
+
+        if (event.target.closest(".btn-view")) {
+            openViewDoctorModal(row);
+            return;
+        }
+        if (event.target.closest(".btn-edit")) {
+            openEditDoctorModal(row);
+            return;
+        }
+        const deleteBtn = event.target.closest(".btn-delete");
+        if (deleteBtn) {
+            const id = deleteBtn.dataset.id || row.dataset.id;
+            if (!id) return;
+
+            const submitDelete = () => {
+                document.getElementById("delete_doc_id").value = id;
+                document.getElementById("delete-doctor-form").submit();
+            };
+
+            if (typeof window.showConfirm === "function") {
+                window.showConfirm(`Delete doctor #${id}? This cannot be undone.`, "Confirm Delete")
+                    .then(confirmed => { if (confirmed) submitDelete(); });
+            } else if (confirm(`Delete doctor #${id}?`)) {
+                submitDelete();
+            }
+        }
+    });
 
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
-            closeDoctorViewModal();
-            closeDoctorFormModal();
+            closeDoctorModal();
+            closeEditDoctorModal();
         }
     });
+
+    (function () {
+        const searchInput = document.querySelector(".search-box");
+        const tbody = document.getElementById("crudBody");
+        const totalStat = document.getElementById("stat-total-doctors");
+        if (!searchInput || !tbody) return;
+
+        const totalRegistered = tbody.querySelectorAll("tr").length;
+        let emptyRow = document.getElementById("doctor-search-empty");
+
+        function ensureEmptyRow() {
+            if (emptyRow) return emptyRow;
+            emptyRow = document.createElement("tr");
+            emptyRow.id = "doctor-search-empty";
+            emptyRow.style.display = "none";
+            emptyRow.innerHTML = `<td colspan="7" style="text-align:center; padding:1.25rem; opacity:0.75;">No matching doctors found.</td>`;
+            tbody.appendChild(emptyRow);
+            return emptyRow;
+        }
+
+        function filterDoctors() {
+            const query = searchInput.value.trim().toLowerCase();
+            const rows = Array.from(tbody.querySelectorAll("tr:not(#doctor-search-empty)"));
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const haystack = [
+                    row.dataset.id, row.dataset.fname, row.dataset.lname,
+                    row.dataset.spec, row.dataset.contact, row.dataset.email,
+                    row.textContent
+                ].filter(Boolean).join(" ").toLowerCase();
+
+                const matches = !query || haystack.includes(query);
+                row.style.display = matches ? "" : "none";
+                if (matches) visibleCount++;
+            });
+
+            const empty = ensureEmptyRow();
+            empty.style.display = visibleCount === 0 ? "" : "none";
+
+            if (totalStat) {
+                totalStat.textContent = query ? `${visibleCount} / ${totalRegistered}` : String(totalRegistered);
+            }
+        }
+
+        searchInput.addEventListener("input", filterDoctors);
+        searchInput.addEventListener("search", filterDoctors);
+    })();
 </script>
