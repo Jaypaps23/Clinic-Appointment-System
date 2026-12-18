@@ -66,7 +66,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             }
             else if (account.Role == "Receptionist")
             {
-                return View("Receptionist/ReceptionistAppointment");
+                return RedirectToAction("Dashboard", "Receptionist");
             }
             
 
@@ -170,36 +170,11 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
 
 
         //staff nav bar
-        [HttpGet]
-        public IActionResult ReceptionistDashboard()
-        {
-            return View("Receptionist/ReceptionistDashboard");
-        }
-
-        [HttpGet]
-        public IActionResult ReceptionistAppointment()
-        {
-            return View("Receptionist/ReceptionistAppointment");
-        }
-
-        [HttpGet]
-        public IActionResult ReceptionistConsultation()
-        {
-            return View("Receptionist/ReceptionistConsultation");
-        }
-
-        [HttpGet]
-        public IActionResult ReceptionistPatients()
-        {
-            return View("Receptionist/ReceptionistPatients");
-        }
-
-        [HttpGet]
-        public IActionResult ReceptionistDoctor()
-        {
-            return View("Receptionist/ReceptionistDoctor");
-        }
-
+        [HttpGet] public IActionResult ReceptionistDashboard() => RedirectToAction("Dashboard", "Receptionist");
+        [HttpGet] public IActionResult ReceptionistAppointment() => RedirectToAction("Appointments", "Receptionist");
+        [HttpGet] public IActionResult ReceptionistConsultation() => RedirectToAction("Consultations", "Receptionist");
+        [HttpGet] public IActionResult ReceptionistPatients() => RedirectToAction("Patients", "Receptionist");
+        [HttpGet] public IActionResult ReceptionistDoctor() => RedirectToAction("Doctors", "Receptionist");
 
 
         //patient nav bar
