@@ -61,7 +61,7 @@
                 Settings
             </a>
         </nav>
-        <a asp-controller="Account" asp-action="Login" class="pill-logout">Log Out</a>
+        <a asp-controller="Account" asp-action="Logout" class="pill-logout">Log Out</a>
     </aside>
 
     <div class="main-area">
@@ -252,6 +252,119 @@
                 }
             });
         })();
+    </script>
+
+    <!-- Logout Confirmation Popup -->
+    <div id="logoutConfirmOverlay" class="logout-confirm-overlay">
+        <div class="logout-confirm-box">
+            <div class="logout-confirm-icon">!</div>
+
+            <h3>Confirm Logout</h3>
+            <p>Are you sure you want to log out?</p>
+
+            <div class="logout-confirm-actions">
+                <button type="button" id="cancelLogout">Cancel</button>
+                <button type="button" id="confirmLogout">Log Out</button>
+            </div>
+        </div>
+    </div>
+    <!-- General Confirmation Popup -->
+    <div id="generalConfirmOverlay" class="logout-confirm-overlay">
+        <div class="logout-confirm-box">
+            <div class="logout-confirm-icon">!</div>
+
+            <h3 id="generalConfirmTitle">Confirm Action</h3>
+            <p id="generalConfirmMessage">Are you sure?</p>
+
+            <div class="logout-confirm-actions">
+                <button type="button" id="generalConfirmCancel">Cancel</button>
+                <button type="button" id="generalConfirmOk">Confirm</button>
+            </div>
+        </div>
+    </div>
+        <script>
+        // Logout confirmation popup script
+        document.addEventListener("DOMContentLoaded", function() {
+
+            const logoutLink = document.querySelector(".pill-logout");
+            const logoutOverlay = document.getElementById("logoutConfirmOverlay");
+            const cancelLogout = document.getElementById("cancelLogout");
+            const confirmLogout = document.getElementById("confirmLogout");
+
+            logoutLink?.addEventListener("click", function(event) {
+                event.preventDefault();
+
+                if (logoutOverlay) {
+                    logoutOverlay.classList.add("show");
+                }
+            });
+
+            cancelLogout?.addEventListener("click", function() {
+                logoutOverlay.classList.remove("show");
+            });
+
+            confirmLogout?.addEventListener("click", function() {
+                window.location.href = logoutLink.href;
+            });
+
+        });
+        // Reusable centered confirmation popup
+        window.showConfirm = function (message, title = "Confirm Action") {
+            return new Promise((resolve) => {
+                const overlay = document.getElementById("generalConfirmOverlay");
+                const titleElement = document.getElementById("generalConfirmTitle");
+                const messageElement = document.getElementById("generalConfirmMessage");
+                const cancelButton = document.getElementById("generalConfirmCancel");
+                const confirmButton = document.getElementById("generalConfirmOk");
+                const icon = overlay.querySelector(".logout-confirm-icon");
+                icon.textContent = "!";
+
+                titleElement.textContent = title;
+                messageElement.textContent = message;
+
+                cancelButton.style.display = "";
+                confirmButton.textContent = "Confirm";
+
+                overlay.classList.add("show");
+
+                cancelButton.onclick = function () {
+                    overlay.classList.remove("show");
+                    resolve(false);
+                };
+
+                confirmButton.onclick = function () {
+                    overlay.classList.remove("show");
+                    resolve(true);
+                };
+            });
+        };
+
+        // Reusable centered success/error popup
+        window.showPopup = function (message, type = "success", title = "Success") {
+            const overlay = document.getElementById("generalConfirmOverlay");
+
+            const icon = overlay.querySelector(".logout-confirm-icon");
+            const titleElement = document.getElementById("generalConfirmTitle");
+            const messageElement = document.getElementById("generalConfirmMessage");
+            const cancelButton = document.getElementById("generalConfirmCancel");
+            const confirmButton = document.getElementById("generalConfirmOk");
+
+            titleElement.textContent = title;
+            messageElement.textContent = message;
+
+            icon.textContent = type === "success" ? "✓" : "✕";
+
+            cancelButton.style.display = "none";
+            confirmButton.textContent = "OK";
+
+            overlay.classList.add("show");
+
+            confirmButton.onclick = function () {
+                overlay.classList.remove("show");
+                cancelButton.style.display = "";
+                confirmButton.textContent = "Confirm";
+            };
+        };
     </script>
     @RenderSection("Scripts", required: false)
 </body>

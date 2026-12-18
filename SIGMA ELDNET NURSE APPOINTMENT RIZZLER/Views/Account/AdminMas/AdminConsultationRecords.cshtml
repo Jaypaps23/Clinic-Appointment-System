@@ -274,8 +274,8 @@
         document.getElementById("record-form-modal").classList.remove("show");
     }
 
-    // 3. Save New or Updated Consultation Record
-    function saveConsultationRecord(event) {
+        // 3. Save New or Updated Consultation Record
+    async function saveConsultationRecord(event) {
         event.preventDefault();
 
         const patient = document.getElementById("rec-patient").value.trim();
@@ -284,39 +284,63 @@
         const rxInput = document.getElementById("rec-prescription").value.trim();
         const isConfidential = document.getElementById("rec-confidential").checked;
 
+        const isEdit = Boolean(activeRecordId);
+
+        // Ask for confirmation before saving.
+        const confirmed = await window.showConfirm(
+            isEdit
+                ? "Are you sure you want to save these consultation record changes?"
+                : "Are you sure you want to create this new consultation record?",
+            isEdit ? "Confirm Record Update" : "Confirm Record Creation"
+        );
+
+        if (!confirmed) return;
+
         const todayStr = new Date().toISOString().slice(0, 10);
+
         const privacyHtml = isConfidential
             ? '<span class="status-badge status-confidential">&#128274; Confidential</span>'
             : '<span class="status-badge status-cancelled">Standard</span>';
 
         const tbody = document.getElementById("crudBody");
-        let tr = activeRecordId ? tbody.querySelector(`tr[data-id="${activeRecordId}"]`) : null;
+
+        let tr = activeRecordId
+            ? tbody.querySelector(`tr[data-id="${activeRecordId}"]`)
+            : null;
 
         if (!tr) {
             const nextNum = String(tbody.querySelectorAll("tr").length + 1).padStart(2, "0");
             const newId = `CONS-${nextNum}`;
+
             tr = document.createElement("tr");
             tr.dataset.id = newId;
             tr.dataset.doctor = "Dr. Allen";
             tr.dataset.symptoms = "Clinical Assessment";
+
             tr.innerHTML = `
-                    <td>${newId}</td>
-                    <td data-f="patient"><strong>${patient}</strong> &bull; Dr. Allen</td>
-                    <td data-f="date">${todayStr}</td>
-                    <td data-f="diagnosis">Clinical Assessment &bull; <strong>${diagnosisInput}</strong></td>
-                    <td data-f="prescription">${rxInput}</td>
-                    <td data-f="privacy">${privacyHtml}</td>
-                    <td class="row-actions">
-                        <button type="button" class="btn-status" onclick="viewRecordRow(this)">View</button>
-                        <button type="button" class="btn-edit" onclick="editRecordRow(this)">Edit</button>
-                    </td>
-                `;
+                <td>${newId}</td>
+                <td data-f="patient"><strong>${patient}</strong> &bull; Dr. Allen</td>
+                <td data-f="date">${todayStr}</td>
+                <td data-f="diagnosis">Clinical Assessment &bull; <strong>${diagnosisInput}</strong></td>
+                <td data-f="prescription">${rxInput}</td>
+                <td data-f="privacy">${privacyHtml}</td>
+                <td class="row-actions">
+                    <button type="button" class="btn-status" onclick="viewRecordRow(this)">View</button>
+                    <button type="button" class="btn-edit" onclick="editRecordRow(this)">Edit</button>
+                </td>
+            `;
+
             tbody.appendChild(tr);
         } else {
             const doctor = tr.dataset.doctor || "Dr. Allen";
             const symptoms = tr.dataset.symptoms || "Clinical Assessment";
-            tr.querySelector('[data-f="patient"]').innerHTML = `<strong>${patient}</strong> &bull; ${doctor}`;
-            tr.querySelector('[data-f="diagnosis"]').innerHTML = `${symptoms} &bull; <strong>${diagnosisInput}</strong>`;
+
+            tr.querySelector('[data-f="patient"]').innerHTML =
+                `<strong>${patient}</strong> &bull; ${doctor}`;
+
+            tr.querySelector('[data-f="diagnosis"]').innerHTML =
+                `${symptoms} &bull; <strong>${diagnosisInput}</strong>`;
+
             tr.querySelector('[data-f="prescription"]').textContent = rxInput;
             tr.querySelector('[data-f="privacy"]').innerHTML = privacyHtml;
         }
@@ -329,6 +353,15 @@
 
         refreshRecordStats();
         closeRecordFormModal();
+
+        // Display success popup.
+        window.showPopup(
+            isEdit
+                ? "Consultation record updated successfully!"
+                : "New consultation record created successfully!",
+            "success",
+            isEdit ? "Record Updated" : "Record Created"
+        );
     }
 
     function refreshRecordStats() {

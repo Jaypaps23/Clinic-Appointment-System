@@ -9,7 +9,7 @@
     <div class="hero-left">
         <h2>Patient Records</h2>
         <p>Manage registered patient profiles, demographics, contact numbers, and home addresses.</p>
-        <button type="button" class="btn-primary" data-open>+ Add Patient</button>
+        <button type="button" class="btn-primary" onclick="openPatientModal()">+ Add Patient</button>
     </div>
     </div>
 
@@ -124,24 +124,6 @@
     </table>
 </section>
 
-<div class="modal" data-title="Patient">
-    <div class="modal-box">
-        <h3>Add Patient</h3>
-        <form class="crud-form" novalidate>
-            <div class="form-group"><label>Complete Name</label><input type="text" name="name" required /></div>
-            <div class="form-group"><label>Birthday &amp; Gender</label><input type="text" name="bday" placeholder="1995-04-12 • Male" required /></div>
-            <div class="form-group"><label>Contact Number</label><input type="tel" name="contact" required /></div>
-            <div class="form-group"><label>Email</label><input type="email" name="email" required /></div>
-            <div class="form-group"><label>Address</label><input type="text" name="address" required /></div>
-            <div class="modal-actions">
-                <button type="button" class="btn-cancel" data-close>Cancel</button>
-                <button type="submit" class="btn-action">Save</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-
 <!--ADDD PATIENT -->
 <div id="patient-modal"
      class="modal"
@@ -224,6 +206,12 @@
     function openPatientModal(data = {}) {
         activePatientId = data.id || null;
 
+        // Reset fields so they can be edited again.
+        document.querySelectorAll("#patient-form input, #patient-form select")
+            .forEach(input => input.disabled = false);
+
+        document.getElementById("patient-save-button").style.display = "inline-block";
+
         document.getElementById("patient-modal-badge").textContent =
             data.id ? `PATIENT PROFILE • ${data.id}` : "NEW PATIENT REGISTRATION";
 
@@ -246,10 +234,66 @@
 
     function closePatientModal() {
         document.getElementById("patient-modal").classList.remove("show");
+        activePatientId = null;
     }
 
-    function savePatient(event) {
+    // Handles View and Edit buttons.
+    document.getElementById("crudBody").addEventListener("click", function (event) {
+        const button = event.target.closest(".btn-view, .btn-edit");
+
+        if (!button) return;
+
+        const row = button.closest("tr");
+
+        if (!row) return;
+
+        const isView = button.classList.contains("btn-view");
+
+        const name = row.querySelector('[data-f="name"]').textContent.trim();
+        const nameParts = name.split(" ");
+        const birthdayGender = row.querySelector('[data-f="bday"]').textContent.split("•");
+
+        const patientData = {
+            id: row.cells[0].textContent.trim(),
+            fname: nameParts[0],
+            lname: nameParts.slice(1).join(" "),
+            bday: birthdayGender[0].trim(),
+            gender: birthdayGender[1]?.trim() || "Male",
+            contact: row.querySelector('[data-f="contact"]').textContent.trim(),
+            email: row.querySelector('[data-f="email"]').textContent.trim(),
+            address: row.querySelector('[data-f="address"]').textContent.trim()
+        };
+
+        openPatientModal(patientData);
+
+        if (isView) {
+            document.querySelectorAll("#patient-form input, #patient-form select")
+                .forEach(input => input.disabled = true);
+
+            document.getElementById("patient-save-button").style.display = "none";
+            document.getElementById("patient-modal-title").textContent = "View Patient Record";
+        }
+    });
+
+        function savePatient(event) {
         event.preventDefault();
+
+        const isEditing = activePatientId !== null;
+
+        window.showConfirm(
+            isEditing
+                ? "Are you sure you want to save these patient changes?"
+                : "Are you sure you want to add this new patient?",
+            isEditing ? "Confirm Patient Changes" : "Confirm New Patient"
+        ).then(function (confirmed) {
+            if (confirmed) {
+                savePatientData();
+            }
+        });
+    }
+
+        function savePatientData() {
+        const isEditing = activePatientId !== null;
 
         const fname = document.getElementById("pt-fname").value.trim();
         const lname = document.getElementById("pt-lname").value.trim();
@@ -260,28 +304,68 @@
         const address = document.getElementById("pt-address").value.trim();
 
         const tbody = document.getElementById("crudBody");
-        if (tbody) {
+        const fullName = `${fname} ${lname}`;
+
+        if (isEditing) {
+            // Update existing patient.
+            const rows = tbody.querySelectorAll("tr");
+            let patientRow = null;
+
+            rows.forEach(row => {
+                if (row.cells[0].textContent.trim() === activePatientId) {
+                    patientRow = row;
+                }
+            });
+
+            if (patientRow) {
+                patientRow.querySelector('[data-f="name"]').innerHTML =
+                    `<strong>${fullName}</strong>`;
+
+                patientRow.querySelector('[data-f="bday"]').innerHTML =
+                    `${bday} &bull; ${gender}`;
+
+                patientRow.querySelector('[data-f="contact"]').textContent = contact;
+                patientRow.querySelector('[data-f="email"]').textContent = email;
+                patientRow.querySelector('[data-f="address"]').textContent = address;
+            }
+        } else {
+            // Add new patient.
             const nextNum = String(tbody.querySelectorAll("tr").length + 1).padStart(3, "0");
             const newId = `PT-${nextNum}`;
+
             const tr = document.createElement("tr");
+
             tr.innerHTML = `
-                    <td>${newId}</td>
-                    <td><strong>${fname} ${lname}</strong></td>
-                    <td>${bday} &bull; ${gender}</td>
-                    <td>${contact}</td>
-                    <td>${email}</td>
-                    <td>${address}</td>
-                    <td class="row-actions">
-                        <button type="button" class="btn-row-view">View</button>
-                    </td>
-                `;
+                <td>${newId}</td>
+                <td data-f="name"><strong>${fullName}</strong></td>
+                <td data-f="bday">${bday} &bull; ${gender}</td>
+                <td data-f="contact">${contact}</td>
+                <td data-f="email">${email}</td>
+                <td data-f="address">${address}</td>
+                <td class="row-actions">
+                    <button type="button" class="btn-view">&#128065; View</button>
+                    <button type="button" class="btn-edit">&#9998; Edit</button>
+                </td>
+            `;
+
             tbody.appendChild(tr);
         }
 
+        const successMessage = isEditing
+            ? "Patient information updated successfully!"
+            : "New patient added successfully!";
+
         closePatientModal();
+
+        // Display the success popup with a check mark.
+        window.showPopup(
+            successMessage,
+            "success",
+            isEditing ? "Patient Updated" : "Patient Added"
+        );
     }
 
-    document.addEventListener("keydown", function (event) {
+        document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
             closePatientModal();
         }

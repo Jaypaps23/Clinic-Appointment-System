@@ -10,7 +10,7 @@
     <div class="hero-left">
         <h2>System &amp; Clinic Settings</h2>
         <p>Configure clinic profile, operating hours, role-based access rules, and database backups.</p>
-        <button type="button" class="btn-primary" onclick="alert('Clinic settings saved successfully.')">Save Changes</button>
+        <button type="button" class="btn-primary" onclick="saveClinicSettings()">Save Changes</button>
     </div>
 </div>
 
@@ -117,3 +117,20 @@
         </div>
     </section>
 </div>
+
+<script>
+    async function saveClinicSettings() {
+        const confirmed = await window.showConfirm(
+            "Are you sure you want to save the clinic settings?",
+            "Confirm Settings Changes"
+        );
+
+        if (!confirmed) return;
+
+        window.showPopup(
+            "Clinic settings saved successfully!",
+            "success",
+            "Settings Saved"
+        );
+    }
+</script>

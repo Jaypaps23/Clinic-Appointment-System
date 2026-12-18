@@ -181,7 +181,7 @@
 
                 <div class="form-group">
                     <label for="appointment-time">TIME SLOT</label>
-                    <input id="appointment-time" type="text" placeholder="e.g. 09:00 AM" required />
+                    <input id="appointment-time" type="time" placeholder="e.g. 09:00 AM" required />
                 </div>
             </div>
 
@@ -249,9 +249,65 @@
     </div>
 </div>
 
+<!-- Appointment Success Popup -->
+<div id="appointmentSuccessOverlay" class="logout-confirm-overlay">
+    <div class="logout-confirm-box">
+        <div class="logout-confirm-icon" style="color: #16a34a;">✓</div>
+        <h3 id="appointmentSuccessTitle">Success!</h3>
+        <p id="appointmentSuccessMessage">Appointment created successfully!</p>
+
+        <div class="logout-confirm-actions">
+            <button type="button" id="appointmentSuccessOk">
+                OK
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
     let activeAppointmentId = null;
     let pendingCancelRow = null;
+
+    // Show the appointment success popup.
+    function showAppointmentSuccess(message) {
+        document.getElementById("appointmentSuccessMessage").textContent = message;
+        document.getElementById("appointmentSuccessOverlay").classList.add("show");
+    }
+
+    // Close the appointment success popup.
+        document.getElementById("appointmentSuccessOk").addEventListener("click", function () {
+        document.getElementById("appointmentSuccessOverlay").classList.remove("show");
+    });
+    // Convert 24-hour time into 12-hour AM/PM format.
+    function formatTime(time) {
+        if (!time) return "";
+
+        const [hours, minutes] = time.split(":");
+        let hour = parseInt(hours);
+        const period = hour >= 12 ? "PM" : "AM";
+
+        hour = hour % 12 || 12;
+
+        return `${String(hour).padStart(2, "0")}:${minutes} ${period}`;
+    }
+
+    // Convert displayed AM/PM time back into time-picker format.
+    function parseTime(time) {
+        if (!time) return "";
+
+        const parts = time.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+
+        if (!parts) return "";
+
+        let hour = parseInt(parts[1]);
+        const minutes = parts[2];
+        const period = parts[3].toUpperCase();
+
+        if (period === "PM" && hour !== 12) hour += 12;
+        if (period === "AM" && hour === 12) hour = 0;
+
+        return `${String(hour).padStart(2, "0")}:${minutes}`;
+    }
 
     function openAppointmentModal(data = null) {
         const isEdit = Boolean(data && data.id);
@@ -290,7 +346,7 @@
             nurse: (nurseRaw === "—" || nurseRaw === "-") ? "" : nurseRaw,
             doctor: tr.querySelector('[data-f="doctor"]').textContent.trim(),
             date: scheduleParts[0] ? scheduleParts[0].trim() : "",
-            time: scheduleParts[1] ? scheduleParts[1].trim() : "",
+            time: scheduleParts[1] ? parseTime(scheduleParts[1].trim()) : "",
             reason: tr.querySelector('[data-f="reason"]').textContent.trim(),
             status: tr.querySelector('[data-f="status"]').textContent.trim()
         });
@@ -342,7 +398,7 @@
         document.getElementById("appointment-modal").classList.remove("show");
     }
 
-    function saveAppointment(event) {
+            function saveAppointment(event) {
         event.preventDefault();
 
         const patient = document.getElementById("appointment-patient").value.trim();
@@ -354,7 +410,31 @@
         const time = document.getElementById("appointment-time").value.trim();
         const reason = document.getElementById("appointment-reason").value.trim();
 
-        const statusKey = status.toLowerCase();
+        const isEditing = Boolean(activeAppointmentId);
+
+        const message = isEditing
+            ? "Are you sure you want to save these appointment changes?"
+            : "Are you sure you want to create this appointment?";
+
+        if (typeof window.showConfirm !== "function") {
+            console.error("The centered confirmation popup was not found.");
+            return;
+        }
+
+        window.showConfirm(
+            message,
+            isEditing ? "Confirm Changes" : "Confirm Appointment"
+        ).then(function (confirmed) {
+            if (!confirmed) return;
+
+            saveAppointmentData(patient, doctor, nurseDisplay, status, date, time, reason);
+        });
+    }
+
+    function saveAppointmentData(patient, doctor, nurseDisplay, status, date, time, reason) {
+    const wasNewAppointment = !activeAppointmentId;
+    const statusKey = status.toLowerCase();
+
         const actionsHtml = (statusKey === "pending" || statusKey === "approved")
             ? '<button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button> <button type="button" class="btn-row-cancel" onclick="cancelRowBooking(this)">Cancel</button>'
             : '<button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button>';
@@ -365,33 +445,43 @@
         if (!tr) {
             const nextNum = String(tbody.querySelectorAll("tr").length + 1).padStart(2, "0");
             const newId = `APP-${nextNum}`;
+
             tr = document.createElement("tr");
             tr.dataset.id = newId;
+
             tr.innerHTML = `
                     <td>${newId}</td>
                     <td data-f="patient"><strong>${patient}</strong></td>
                     <td data-f="nurse">${nurseDisplay}</td>
                     <td data-f="doctor">${doctor}</td>
-                    <td data-f="schedule">${date} &bull; ${time}</td>
+                    <td data-f="schedule">${date} &bull; ${formatTime(time)}</td>
                     <td data-f="reason">${reason}</td>
                     <td data-f="status"><span class="status-badge status-${statusKey}">${status}</span></td>
                     <td class="row-actions">${actionsHtml}</td>
                 `;
+
             tbody.appendChild(tr);
         } else {
             tr.querySelector('[data-f="patient"]').innerHTML = `<strong>${patient}</strong>`;
             tr.querySelector('[data-f="nurse"]').innerHTML = nurseDisplay;
             tr.querySelector('[data-f="doctor"]').textContent = doctor;
-            tr.querySelector('[data-f="schedule"]').innerHTML = `${date} &bull; ${time}`;
+            tr.querySelector('[data-f="schedule"]').innerHTML = `${date} &bull; ${formatTime(time)}`;
             tr.querySelector('[data-f="reason"]').textContent = reason;
             tr.querySelector('[data-f="status"]').innerHTML = `<span class="status-badge status-${statusKey}">${status}</span>`;
             tr.querySelector(".row-actions").innerHTML = actionsHtml;
         }
 
         tr.dataset.filter = statusKey;
+
         refreshStats();
         applyActiveFilter();
         closeAppointmentModal();
+
+        if (wasNewAppointment) {
+            showAppointmentSuccess("Appointment created successfully!");
+        } else {
+            showAppointmentSuccess("Appointment updated successfully!");
+        }
     }
 
     function refreshStats() {
@@ -423,6 +513,14 @@
         if (event.key === "Escape") {
             closeAppointmentModal();
             closeCancelModal();
+        }
+    });
+    // Automatically open the appointment form when redirected from Dashboard.
+    document.addEventListener("DOMContentLoaded", function () {
+        const urlParams = new URLSearchParams(window.location.search);
+
+        if (urlParams.get("openCreate") === "true") {
+            openAppointmentModal();
         }
     });
 </script>

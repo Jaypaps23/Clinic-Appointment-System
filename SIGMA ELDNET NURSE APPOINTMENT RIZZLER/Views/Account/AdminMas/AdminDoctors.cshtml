@@ -221,9 +221,63 @@
                 </div>
             </div>
 
-            <div class="form-group" style="margin-top: 1rem;">
-                <label for="doc-schedule">WEEKLY CLINIC SCHEDULE</label>
-                <input id="doc-schedule" type="text" placeholder="e.g. Mon – Wed • 08:00 AM – 05:00 PM" required />
+                        <div class="form-group" style="margin-top: 1rem;">
+                <label>WEEKLY CLINIC SCHEDULE</label>
+
+                <div class="sched-grid">
+                    <div class="form-group">
+                        <label>AVAILABLE DAYS</label>
+
+                        <div class="day-dropdown" id="day-dropdown">
+                            <button type="button" class="day-dropdown-button" onclick="toggleDayDropdown()">
+                                <span id="selected-days-label">Select available days</span>
+                                <span>▼</span>
+                            </button>
+
+                            <div class="day-dropdown-options" id="day-dropdown-options">
+                                <label><input type="checkbox" value="Monday" onchange="updateSelectedDays()"> Monday</label>
+                                <label><input type="checkbox" value="Tuesday" onchange="updateSelectedDays()"> Tuesday</label>
+                                <label><input type="checkbox" value="Wednesday" onchange="updateSelectedDays()"> Wednesday</label>
+                                <label><input type="checkbox" value="Thursday" onchange="updateSelectedDays()"> Thursday</label>
+                                <label><input type="checkbox" value="Friday" onchange="updateSelectedDays()"> Friday</label>
+                                <label><input type="checkbox" value="Saturday" onchange="updateSelectedDays()"> Saturday</label>
+                                <label><input type="checkbox" value="Sunday" onchange="updateSelectedDays()"> Sunday</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="doc-start-time">START TIME</label>
+                        <select id="doc-start-time" required>
+                            <option value="">Select start time</option>
+                            <option value="08:00 AM">08:00 AM</option>
+                            <option value="09:00 AM">09:00 AM</option>
+                            <option value="10:00 AM">10:00 AM</option>
+                            <option value="11:00 AM">11:00 AM</option>
+                            <option value="12:00 PM">12:00 PM</option>
+                            <option value="01:00 PM">01:00 PM</option>
+                            <option value="02:00 PM">02:00 PM</option>
+                            <option value="03:00 PM">03:00 PM</option>
+                            <option value="04:00 PM">04:00 PM</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="doc-end-time">END TIME</label>
+                        <select id="doc-end-time" required>
+                            <option value="">Select end time</option>
+                            <option value="09:00 AM">09:00 AM</option>
+                            <option value="10:00 AM">10:00 AM</option>
+                            <option value="11:00 AM">11:00 AM</option>
+                            <option value="12:00 PM">12:00 PM</option>
+                            <option value="01:00 PM">01:00 PM</option>
+                            <option value="02:00 PM">02:00 PM</option>
+                            <option value="03:00 PM">03:00 PM</option>
+                            <option value="04:00 PM">04:00 PM</option>
+                            <option value="05:00 PM">05:00 PM</option>
+                        </select>
+                    </div>
+                </div>
             </div>
 
             <div class="sched-footer">
@@ -235,6 +289,28 @@
 </div>
 
 <script>
+
+    // Open or close the available days dropdown.
+    function toggleDayDropdown() {
+        document.getElementById("day-dropdown-options").classList.toggle("show");
+    }
+
+    // Update the dropdown label when days are selected.
+    function updateSelectedDays() {
+        const checkboxes = document.querySelectorAll(
+            "#day-dropdown-options input[type='checkbox']"
+        );
+
+        const selectedDays = Array.from(checkboxes)
+            .filter(checkbox => checkbox.checked)
+            .map(checkbox => checkbox.value);
+
+        document.getElementById("selected-days-label").textContent =
+            selectedDays.length > 0
+                ? selectedDays.join(", ")
+                : "Select available days";
+    }
+
     let activeDoctorId = null;
     let viewingDoctorData = null;
 
@@ -308,7 +384,29 @@
         document.getElementById("doc-status").value = isEdit ? data.status : "Active";
         document.getElementById("doc-email").value = isEdit ? data.email : "";
         document.getElementById("doc-phone").value = isEdit ? data.phone : "";
-        document.getElementById("doc-schedule").value = isEdit ? data.schedule : "";
+
+        // Load the doctor's schedule when editing.
+        const scheduleParts = isEdit ? data.schedule.split(" • ") : [];
+        const selectedDays = scheduleParts[0]
+            ? scheduleParts[0].split(", ").map(day => day.trim())
+            : [];
+
+        const dayCheckboxes = document.querySelectorAll(
+            "#day-dropdown-options input[type='checkbox']"
+        );
+
+        dayCheckboxes.forEach(checkbox => {
+            checkbox.checked = selectedDays.includes(checkbox.value);
+        });
+
+        updateSelectedDays();
+        document.getElementById("day-dropdown-options").classList.remove("show");
+
+        document.getElementById("doc-start-time").value =
+            scheduleParts[1]?.split(" – ")[0] || "";
+
+        document.getElementById("doc-end-time").value =
+            scheduleParts[1]?.split(" – ")[1] || "";
 
         document.getElementById("doc-save-btn").textContent =
             isEdit ? "Save Changes" : "Create Doctor";
@@ -321,9 +419,27 @@
         document.getElementById("doctor-form-modal").classList.remove("show");
     }
 
-    // 3. Save New or Updated Doctor
+        // 3. Confirm before saving a new or updated doctor.
     function saveDoctor(event) {
         event.preventDefault();
+
+        const isEditing = activeDoctorId !== null;
+
+        window.showConfirm(
+            isEditing
+                ? "Are you sure you want to save these doctor changes?"
+                : "Are you sure you want to add this new doctor?",
+            isEditing ? "Confirm Doctor Changes" : "Confirm New Doctor"
+        ).then(function (confirmed) {
+            if (confirmed) {
+                saveDoctorData();
+            }
+        });
+    }
+
+    // 4. Save New or Updated Doctor
+    function saveDoctorData() {
+        const isEditing = activeDoctorId !== null;
 
         const fname = document.getElementById("doc-fname").value.trim();
         const lname = document.getElementById("doc-lname").value.trim();
@@ -331,7 +447,41 @@
         const status = document.getElementById("doc-status").value;
         const email = document.getElementById("doc-email").value.trim();
         const phone = document.getElementById("doc-phone").value.trim();
-        const schedule = document.getElementById("doc-schedule").value.trim();
+        // Get selected days and time slots.
+        const selectedDays = Array.from(
+        document.querySelectorAll("#day-dropdown-options input[type='checkbox']:checked")
+        ).map(checkbox => checkbox.value);
+
+        const startTime = document.getElementById("doc-start-time").value;
+        const endTime = document.getElementById("doc-end-time").value;
+
+        if (selectedDays.length === 0 || !startTime || !endTime) {
+            alert("Please complete the doctor's weekly schedule.");
+            return;
+        }
+
+                // Convert the selected times into minutes for accurate comparison.
+        function convertTimeToMinutes(time) {
+            const [clock, period] = time.split(" ");
+            let [hours, minutes] = clock.split(":").map(Number);
+
+            if (hours === 12) {
+                hours = 0;
+            }
+
+            if (period === "PM") {
+                hours += 12;
+            }
+
+            return (hours * 60) + minutes;
+        }
+
+        if (convertTimeToMinutes(endTime) <= convertTimeToMinutes(startTime)) {
+            alert("End time must be later than start time.");
+            return;
+        }
+
+        const schedule = `${selectedDays.join(", ")} • ${startTime} – ${endTime}`;
 
         const fullName = lname ? `Dr. ${fname} ${lname}` : `Dr. ${fname}`;
         const shortName = lname ? `Dr. ${lname}` : `Dr. ${fname}`;
@@ -344,24 +494,28 @@
         if (!tr) {
             const nextNum = String(tbody.querySelectorAll("tr").length + 1).padStart(2, "0");
             docId = `DOC-${nextNum}`;
+
             tr = document.createElement("tr");
             tr.dataset.id = docId;
+
             tr.innerHTML = `
-                    <td data-f="name"><strong>${fullName}</strong></td>
-                    <td data-f="spec">${spec}</td>
-                    <td data-f="contact">${email}</td>
-                    <td data-f="status"><span class="status-badge status-${statusKey}">${status}</span></td>
-                    <td class="row-actions">
-                        <button type="button" class="btn-row-view" onclick="viewDoctorRow(this)">View</button>
-                        <button type="button" class="btn-modal-close" style="padding:.32rem .75rem; font-size:.78rem;" onclick="editDoctorRow(this)">Edit</button>
-                    </td>
-                `;
+                <td data-f="name"><strong>${fullName}</strong></td>
+                <td data-f="spec">${spec}</td>
+                <td data-f="contact">${email}</td>
+                <td data-f="status"><span class="status-badge status-${statusKey}">${status}</span></td>
+                <td class="row-actions">
+                    <button type="button" class="btn-row-view" onclick="viewDoctorRow(this)">View</button>
+                    <button type="button" class="btn-modal-close" style="padding:.32rem .75rem; font-size:.78rem;" onclick="editDoctorRow(this)">Edit</button>
+                </td>
+            `;
+
             tbody.appendChild(tr);
         } else {
             tr.querySelector('[data-f="name"]').innerHTML = `<strong>${fullName}</strong>`;
             tr.querySelector('[data-f="spec"]').textContent = spec;
             tr.querySelector('[data-f="contact"]').textContent = email;
-            tr.querySelector('[data-f="status"]').innerHTML = `<span class="status-badge status-${statusKey}">${status}</span>`;
+            tr.querySelector('[data-f="status"]').innerHTML =
+                `<span class="status-badge status-${statusKey}">${status}</span>`;
         }
 
         tr.dataset.fname = fname;
@@ -369,11 +523,12 @@
         tr.dataset.phone = phone;
         tr.dataset.schedule = schedule;
 
-        // Update or add Weekly Schedule Slot card
+        // Update or add Weekly Schedule Slot card.
         const slotsWrap = document.getElementById("scheduleSlotsContainer");
         const parts = schedule.split("•");
         const dayLabel = parts[0] ? parts[0].trim() : schedule;
         const timeLabel = parts[1] ? parts[1].trim() : "Scheduled";
+
         let slotCard = slotsWrap.querySelector(`.slot-card[data-doc-id="${docId}"]`);
 
         if (!slotCard) {
@@ -382,16 +537,29 @@
             slotCard.dataset.docId = docId;
             slotsWrap.appendChild(slotCard);
         }
+
         slotCard.innerHTML = `
-                <div>
-                    <small>${dayLabel} (${shortName})</small>
-                    <strong>${timeLabel}</strong>
-                </div>
-                <span class="status-badge ${status === "Active" ? "status-nurse" : "status-cancelled"}">${status === "Active" ? "Available" : "Inactive"}</span>
-            `;
+            <div>
+                <small>${dayLabel} (${shortName})</small>
+                <strong>${timeLabel}</strong>
+            </div>
+            <span class="status-badge ${status === "Active" ? "status-nurse" : "status-cancelled"}">${status === "Active" ? "Available" : "Inactive"}</span>
+        `;
 
         refreshDoctorStats();
+
+        const successMessage = isEditing
+            ? "Doctor information updated successfully!"
+            : "New doctor added successfully!";
+
         closeDoctorFormModal();
+
+        // Display the success popup with a check mark.
+        window.showPopup(
+            successMessage,
+            "success",
+            isEditing ? "Doctor Updated" : "Doctor Added"
+        );
     }
 
     function refreshDoctorStats() {

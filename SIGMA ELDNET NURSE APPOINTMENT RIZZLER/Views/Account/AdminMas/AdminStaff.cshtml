@@ -228,60 +228,87 @@
     }
 
     // 3. Save New or Updated Staff Account
-    function saveStaffAccount(event) {
-        event.preventDefault();
+async function saveStaffAccount(event) {
+    event.preventDefault();
 
-        const fname = document.getElementById("stf-fname").value.trim();
-        const lname = document.getElementById("stf-lname").value.trim();
-        const role = document.getElementById("stf-role").value;
-        const contact = document.getElementById("stf-contact").value.trim();
-        const email = document.getElementById("stf-email").value.trim();
+    const fname = document.getElementById("stf-fname").value.trim();
+    const lname = document.getElementById("stf-lname").value.trim();
+    const role = document.getElementById("stf-role").value;
+    const contact = document.getElementById("stf-contact").value.trim();
+    const email = document.getElementById("stf-email").value.trim();
 
-        const fullName = `${fname} ${lname}`.trim();
-        const roleKey = role.toLowerCase();
+    const isEdit = Boolean(activeStaffId);
 
-        const tbody = document.getElementById("crudBody");
-        let tr = activeStaffId ? tbody.querySelector(`tr[data-id="${activeStaffId}"]`) : null;
+    // Ask for confirmation before saving.
+    const confirmed = await showConfirm(
+        isEdit
+            ? "Are you sure you want to save these staff account changes?"
+            : "Are you sure you want to create this new staff account?",
+        isEdit ? "Confirm Staff Update" : "Confirm Staff Creation"
+    );
 
-        if (!tr) {
-            const nextNum = String(tbody.querySelectorAll("tr").length + 1).padStart(2, "0");
-            const newId = `STF-${nextNum}`;
-            tr = document.createElement("tr");
-            tr.dataset.id = newId;
-            tr.innerHTML = `
-                    <td>${newId}</td>
-                    <td data-f="name"><strong>${fullName}</strong></td>
-                    <td data-f="role"><span class="status-badge status-${roleKey}">${role}</span></td>
-                    <td data-f="email">${email}</td>
-                    <td data-f="contact">${contact}</td>
-                    <td class="row-actions">
-                        <button type="button" class="btn-icon edit" title="Edit" onclick="editStaffRow(this)">&#9998;</button>
-                        <button type="button" class="btn-icon del" title="Deactivate" onclick="openRemoveStaffModal(this)">&#128465;</button>
-                    </td>
-                `;
-            tbody.appendChild(tr);
-        } else {
-            tr.querySelector('[data-f="name"]').innerHTML = `<strong>${fullName}</strong>`;
-            tr.querySelector('[data-f="role"]').innerHTML = `<span class="status-badge status-${roleKey}">${role}</span>`;
-            tr.querySelector('[data-f="email"]').textContent = email;
-            tr.querySelector('[data-f="contact"]').textContent = contact;
-        }
+    if (!confirmed) return;
 
-        tr.dataset.fname = fname;
-        tr.dataset.lname = lname;
-        tr.dataset.filter = roleKey;
+    const fullName = `${fname} ${lname}`.trim();
+    const roleKey = role.toLowerCase();
 
-        refreshStaffStats();
-        applyStaffRoleFilter();
-        closeStaffModal();
+    const tbody = document.getElementById("crudBody");
+    let tr = activeStaffId
+        ? tbody.querySelector(`tr[data-id="${activeStaffId}"]`)
+        : null;
+
+    if (!tr) {
+        const nextNum = String(tbody.querySelectorAll("tr").length + 1).padStart(2, "0");
+        const newId = `STF-${nextNum}`;
+
+        tr = document.createElement("tr");
+        tr.dataset.id = newId;
+
+        tr.innerHTML = `
+            <td>${newId}</td>
+            <td data-f="name"><strong>${fullName}</strong></td>
+            <td data-f="role"><span class="status-badge status-${roleKey}">${role}</span></td>
+            <td data-f="email">${email}</td>
+            <td data-f="contact">${contact}</td>
+            <td class="row-actions">
+                <button type="button" class="btn-icon edit" title="Edit" onclick="editStaffRow(this)">&#9998;</button>
+                <button type="button" class="btn-icon del" title="Deactivate" onclick="openRemoveStaffModal(this)">&#128465;</button>
+            </td>
+        `;
+
+        tbody.appendChild(tr);
+    } else {
+        tr.querySelector('[data-f="name"]').innerHTML = `<strong>${fullName}</strong>`;
+        tr.querySelector('[data-f="role"]').innerHTML =
+            `<span class="status-badge status-${roleKey}">${role}</span>`;
+        tr.querySelector('[data-f="email"]').textContent = email;
+        tr.querySelector('[data-f="contact"]').textContent = contact;
     }
+
+    tr.dataset.fname = fname;
+    tr.dataset.lname = lname;
+    tr.dataset.filter = roleKey;
+
+    refreshStaffStats();
+    applyStaffRoleFilter();
+    closeStaffModal();
+
+    // Display success popup.
+    window.showPopup(
+    isEdit
+        ? "Staff account updated successfully!"
+        : "New staff account created successfully!",
+    "success",
+    isEdit ? "Staff Updated" : "Staff Created"
+    );
+}
 
     // 4. Confirm Removal Modal ("Trash" icon)
     function openRemoveStaffModal(btn) {
         const tr = btn.closest("tr");
         pendingRemoveStaffRow = tr;
         document.getElementById("remove-staff-text").textContent =
-            `Are you sure you want to deactivate ${tr.dataset.id}?`;
+            `Are you sure you want to remove ${tr.dataset.id}?`;
         document.getElementById("remove-staff-modal").classList.add("show");
     }
 
