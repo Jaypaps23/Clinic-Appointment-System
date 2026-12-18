@@ -134,26 +134,55 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             }
 
             await using var tx = await _context.Database.BeginTransactionAsync();
-
-            var schedules = await _context.DoctorSchedule
-                .Where(ds => ds.DocId == id)
-                .ToListAsync();
-            if (schedules.Count > 0)
+            try
             {
-                _context.DoctorSchedule.RemoveRange(schedules);
-            }
+              
+                var appointmentIds = await _context.Appointment
+                    .Where(a => a.DocId == id)
+                    .Select(a => a.AppId)
+                    .ToListAsync();
 
-            var appointments = await _context.Appointment
-                .Where(a => a.DocId == id)
-                .ToListAsync();
-            if (appointments.Count > 0)
+                var consultations = await _context.ConsultationRecord
+                    .Where(c => c.DocId == id || appointmentIds.Contains(c.AppId))
+                    .ToListAsync();
+                if (consultations.Count > 0)
+                {
+                    _context.ConsultationRecord.RemoveRange(consultations);
+                    await _context.SaveChangesAsync();
+                }
+
+                //delete schedule
+                var schedules = await _context.DoctorSchedule
+                    .Where(ds => ds.DocId == id)
+                    .ToListAsync();
+                if (schedules.Count > 0)
+                {
+                    _context.DoctorSchedule.RemoveRange(schedules);
+                    await _context.SaveChangesAsync();
+                }
+
+                //delete appointment tied to rizz
+                var appointments = await _context.Appointment
+                    .Where(a => a.DocId == id)
+                    .ToListAsync();
+                if (appointments.Count > 0)
+                {
+                    _context.Appointment.RemoveRange(appointments);
+                    await _context.SaveChangesAsync();
+                }
+
+                // 4. Now safely delete the Doctor row
+                _context.Doctor.Remove(doctor);
+                await _context.SaveChangesAsync();
+
+                await tx.CommitAsync();
+                TempData["Success"] = $"Doctor #{id} deleted successfully!";
+            }
+            catch (DbUpdateException)
             {
-                _context.Appointment.RemoveRange(appointments);
+                await tx.RollbackAsync();
+                TempData["Error"] = $"Could not delete Doctor #{id} due to remaining database references.";
             }
-
-            _context.Doctor.Remove(doctor);
-            await _context.SaveChangesAsync();
-            await tx.CommitAsync();
 
             return RedirectToAction(nameof(Index));
         }
