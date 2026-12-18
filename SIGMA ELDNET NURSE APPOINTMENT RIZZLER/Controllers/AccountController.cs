@@ -68,10 +68,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             {
                 return View("Receptionist/ReceptionistAppointment");
             }
-            else if (account.Role == "Nurse")
-            {
-                return View("~/Views/Account/StaffDomainExpansion/_StaffLayout.cshtml");
-            }
+            
 
             else
             {
