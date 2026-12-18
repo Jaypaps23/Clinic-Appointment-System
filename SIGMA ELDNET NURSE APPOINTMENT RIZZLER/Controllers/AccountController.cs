@@ -28,7 +28,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             // Find the account using the submitted username.
             var account = await db.Accounts
                 .AsNoTracking()
-                .FirstOrDefaultAsync(a => a.Username == model.Username);
+                .FirstOrDefaultAsync(a => a.Username == model.Username && a.PasswordHash == model.PasswordHash);
 
             // Check if the account exists first.
             if (account == null)
@@ -37,7 +37,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
                 return View("Login");
             }
 
-            // Find staff information after confirming the account exists.
+            // staff check rizz
             var staff = await db.ClinicStaff
                 .AsNoTracking()
                 .FirstOrDefaultAsync(s => s.StaffId == account.StaffId);
@@ -68,7 +68,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             {
                 return View("Receptionist/ReceptionistAppointment");
             }
-            else if (model.Username == "user4")
+            else if (account.Username == "user4")
             {
                 return View("Patient/PatientDashboard");
             }

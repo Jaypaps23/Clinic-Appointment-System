@@ -190,7 +190,7 @@
     function openStaffModal(data = null) {
         const isEdit = Boolean(data && data.id);
         activeStaffId = isEdit ? data.id : null;
-
+        //DB shiz
         document.getElementById("staff-modal-badge").textContent =
             isEdit ? `UPDATE STAFF • ${data.id}` : "RBAC ACCESS • CLINIC STAFF";
 
