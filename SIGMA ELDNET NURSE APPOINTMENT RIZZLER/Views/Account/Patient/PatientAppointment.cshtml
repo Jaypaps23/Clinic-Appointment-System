@@ -1,52 +1,195 @@
-﻿@{
+@{
     Layout = "~/Views/Account/Patient/_PatientLayout.cshtml";
     ViewData["Title"] = "My Appointments";
+    ViewData["Subtitle"] = "My Appointments & Real-Time Status Tracking";
     ViewData["Active"] = "Appointments";
 }
 
-<div class="page-top">
-    <div class="page-heading">
-        <h2>My Appointments</h2>
-        <p>Book and track your appointments</p>
+<div class="page-heading">
+    <div class="hero-left">
+        <h2>Appointment Tracking</h2>
+        <p>Monitor live approval statuses, assigned clinic nurses, reschedule dates, or cancel pending visits.</p>
     </div>
-    <button type="button" class="btn-primary" id="newAppt">+ Book Appointment</button>
-</div>
-
-<div class="pill-row">
-    <button type="button" class="filter-pill active" data-status="">All (<span class="count">0</span>)</button>
-    <button type="button" class="filter-pill" data-status="Pending">Pending (<span class="count">0</span>)</button>
-    <button type="button" class="filter-pill" data-status="Approved">Approved (<span class="count">0</span>)</button>
-    <button type="button" class="filter-pill" data-status="Completed">Completed (<span class="count">0</span>)</button>
-    <button type="button" class="filter-pill" data-status="Cancelled">Cancelled (<span class="count">0</span>)</button>
+    <a asp-controller="Account" asp-action="PatientBookAppointment" class="btn-primary">+ Request New Booking</a>
 </div>
 
 <section class="panel">
+    <div class="panel-header">
+        <h2>My Scheduled &amp; Past Visits (pt_id: @(ViewBag.PatientCode ?? "PT-001"))</h2>
+        <div class="panel-tools" id="myApptFilterTabs">
+            <button type="button" class="filter-pill active" data-filter-status="ALL">All (3)</button>
+            <button type="button" class="filter-pill" data-filter-status="Pending">Pending</button>
+            <button type="button" class="filter-pill" data-filter-status="Approved">Approved</button>
+            <button type="button" class="filter-pill" data-filter-status="Completed">Completed</button>
+        </div>
+    </div>
     <table>
-        <thead><tr><th>Doctor</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>Attending Doctor</th>
+                <th>Assigned Nurse</th>
+                <th>Schedule Date &amp; Time</th>
+                <th>Reason for Visit</th>
+                <th>Status</th>
+                <th>Manage</th>
+            </tr>
+        </thead>
         <tbody id="apptBody">
-            
+            <tr data-mongo-id="" data-booking-id="APP-01" data-status="Pending" data-doctor="Dr. Ernest Allen" data-date="2026-12-02" data-time="09:00" data-reason="General Checkup">
+                <td>APP-01</td>
+                <td><strong>Dr. Ernest Allen</strong> <span style="color:#64748b;">(General)</span></td>
+                <td><span style="color:#94a3b8;font-style:italic;">Awaiting Assignment</span></td>
+                <td>2026-12-02 &bull; 09:00 AM</td>
+                <td>General Checkup</td>
+                <td><span class="status-badge status-pending">Pending</span></td>
+                <td class="row-actions">
+                    <button type="button" class="btn-outline-sm" onclick="openModifyModal(this)">Modify</button>
+                    <button type="button" class="btn-row-cancel" onclick="openPatientCancelModal('APP-01')">Cancel</button>
+                </td>
+            </tr>
+            <tr data-mongo-id="" data-booking-id="APP-05" data-status="Approved" data-doctor="Dr. John Paul Manubag" data-date="2026-12-05" data-time="10:30" data-reason="BP Follow-Up">
+                <td>APP-05</td>
+                <td><strong>Dr. John Paul Manubag</strong> <span style="color:#64748b;">(Internal)</span></td>
+                <td>Nurse John Paul Matias</td>
+                <td>2026-12-05 &bull; 10:30 AM</td>
+                <td>BP Follow-Up</td>
+                <td><span class="status-badge status-approved">Approved</span></td>
+                <td class="row-actions">
+                    <button type="button" class="btn-blue-sm" onclick="openEmailSlipModal('APP-05', 'Dr. John Paul Manubag', '2026-12-05 • 10:30 AM', 'Nurse John Paul Matias')">Email Slip</button>
+                </td>
+            </tr>
+            <tr data-mongo-id="" data-booking-id="APP-00" data-status="Completed" data-doctor="Dr. Ernest Allen" data-date="2026-11-18" data-time="14:00" data-reason="Mild Hypertension">
+                <td>APP-00</td>
+                <td><strong>Dr. Ernest Allen</strong> <span style="color:#64748b;">(General)</span></td>
+                <td>Nurse John Paul Matias</td>
+                <td>2026-11-18 &bull; 02:00 PM</td>
+                <td>Mild Hypertension</td>
+                <td><span class="status-badge status-completed">Completed</span></td>
+                <td class="row-actions">
+                    <a asp-controller="Account" asp-action="PatientConsultation" class="btn-primary" style="padding:.34rem .75rem;font-size:.74rem;">View Consultation</a>
+                </td>
+            </tr>
         </tbody>
     </table>
 </section>
 
-<div class="modal" id="apptModal">
+<!-- Modify Pending Booking Modal (Backend POST) -->
+<div class="modal" id="modifyBookingModal" onclick="if (event.target === this) closeModifyModal()">
     <div class="modal-box">
-        <h3>Book Appointment</h3>
-        <form id="apptForm" novalidate>
-            <div class="form-group">
-                <label>Doctor</label>
-                <select name="doctor" required>
-                    <option>Dr. John Smith</option>
-                    <option>Dr. Emily Cruz</option>
-                </select>
+        <div class="sched-head">
+            <div>
+                <span class="sched-pill">RESCHEDULE PENDING VISIT</span>
+                <h3 id="modModalTitle">Modify Booking</h3>
             </div>
-            <div class="form-group"><label>Date</label><input type="date" name="date" required /></div>
-            <div class="form-group"><label>Time</label><input type="time" name="time" required /></div>
-            <div class="form-group"><label>Reason</label><input type="text" name="reason" required /></div>
-            <div class="modal-actions">
-                <button type="button" class="btn-cancel" id="apptClose">Close</button>
-                <button type="submit" class="btn-action">Book</button>
+            <button type="button" onclick="closeModifyModal()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">&times;</button>
+        </div>
+        <form asp-controller="Account" asp-action="ModifyMyAppointment" method="post" class="sched-body">
+            <input type="hidden" name="BookingId" id="modBookingId" />
+            <div class="sched-grid">
+                <div class="form-group">
+                    <label>New Preferred Date</label>
+                    <input type="date" name="AppointmentDate" id="modDateInput" required />
+                </div>
+                <div class="form-group">
+                    <label>New Preferred Time</label>
+                    <input type="time" name="AppointmentTime" id="modTimeInput" required />
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Reason for Visit</label>
+                <input type="text" name="Reason" id="modReasonInput" required />
+            </div>
+            <div class="sched-footer">
+                <button type="button" class="btn-outline-sm" onclick="closeModifyModal()">Close</button>
+                <button type="submit" class="btn-action">Save Changes</button>
             </div>
         </form>
     </div>
 </div>
+
+<!-- Cancel Pending Booking Modal (Backend POST) -->
+<div class="modal" id="patientCancelModal" onclick="if (event.target === this) closePatientCancelModal()">
+    <div class="modal-box">
+        <div class="sched-head cancel-head">
+            <div>
+                <span class="sched-pill">CANCEL APPOINTMENT</span>
+                <h3 id="ptCancelTitle">Cancel Booking</h3>
+            </div>
+            <button type="button" onclick="closePatientCancelModal()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">&times;</button>
+        </div>
+        <form asp-controller="Account" asp-action="CancelMyAppointment" method="post" class="sched-body">
+            <input type="hidden" name="BookingId" id="ptCancelBookingId" />
+            <div class="form-group">
+                <label>Reason for Cancellation</label>
+                <input type="text" name="CancelReason" placeholder="e.g. Schedule conflict" required />
+            </div>
+            <div class="sched-footer">
+                <button type="button" class="btn-outline-sm" onclick="closePatientCancelModal()">Keep Booking</button>
+                <button type="submit" class="btn-row-cancel" style="padding:.55rem 1rem;">Confirm Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Approved Email Confirmation Slip Modal -->
+<div class="modal" id="emailSlipModal" onclick="if (event.target === this) closeEmailSlipModal()">
+    <div class="modal-box">
+        <div class="sched-head">
+            <div>
+                <span class="sched-pill" id="slipCodeBadge">CONFIRMATION SLIP</span>
+                <h3>Approved Clinic Visit Pass</h3>
+            </div>
+            <button type="button" onclick="closeEmailSlipModal()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">&times;</button>
+        </div>
+        <div class="sched-body">
+            <p style="font-size:.86rem;margin-bottom:.45rem;"><strong>Attending Doctor:</strong> <span id="slipDoctor"></span></p>
+            <p style="font-size:.86rem;margin-bottom:.45rem;"><strong>Assigned Nurse:</strong> <span id="slipNurse"></span></p>
+            <p style="font-size:.86rem;margin-bottom:.45rem;"><strong>Confirmed Schedule:</strong> <span id="slipSchedule"></span></p>
+            <div class="sched-footer">
+                <button type="button" class="btn-outline-sm" onclick="closeEmailSlipModal()">Close</button>
+                <button type="button" class="btn-action" onclick="window.print()">Print Slip</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll("#myApptFilterTabs .filter-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll("#myApptFilterTabs .filter-pill").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const st = btn.dataset.filterStatus;
+            document.querySelectorAll("#apptBody tr").forEach(row => {
+                row.style.display = (st === "ALL" || row.dataset.status === st) ? "" : "none";
+            });
+        });
+    });
+
+    function openModifyModal(btn) {
+        const tr = btn.closest("tr");
+        document.getElementById("modModalTitle").textContent = "Modify " + tr.dataset.bookingId;
+        document.getElementById("modBookingId").value = tr.dataset.bookingId;
+        document.getElementById("modDateInput").value = tr.dataset.date;
+        document.getElementById("modTimeInput").value = tr.dataset.time;
+        document.getElementById("modReasonInput").value = tr.dataset.reason;
+        document.getElementById("modifyBookingModal").classList.add("show");
+    }
+    function closeModifyModal() { document.getElementById("modifyBookingModal").classList.remove("show"); }
+
+    function openPatientCancelModal(bookingId) {
+        document.getElementById("ptCancelBookingId").value = bookingId;
+        document.getElementById("ptCancelTitle").textContent = "Cancel " + bookingId;
+        document.getElementById("patientCancelModal").classList.add("show");
+    }
+    function closePatientCancelModal() { document.getElementById("patientCancelModal").classList.remove("show"); }
+
+    function openEmailSlipModal(code, doc, sched, nurse) {
+        document.getElementById("slipCodeBadge").textContent = "CONFIRMATION SLIP • " + code;
+        document.getElementById("slipDoctor").textContent = doc;
+        document.getElementById("slipSchedule").textContent = sched;
+        document.getElementById("slipNurse").textContent = nurse;
+        document.getElementById("emailSlipModal").classList.add("show");
+    }
+    function closeEmailSlipModal() { document.getElementById("emailSlipModal").classList.remove("show"); }
+</script>

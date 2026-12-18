@@ -9,9 +9,9 @@
     <div class="hero-left">
         <h2>Staff Management</h2>
         <p>Manage Admin, Receptionist, and Nurse accounts, contact details, and encrypted RBAC permissions.</p>
-        <button type="button" class="btn-primary" data-open>+ Add Staff</button>
+        <button type="button" class="btn-primary" onclick="openStaffModal()">+ Add Staff</button>
     </div>
-   
+    
 </div>
 
 <section class="stat-row">
@@ -19,7 +19,7 @@
         <div class="stat-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M12 8v8M8 12h8" /></svg></div>
         <div>
             <div class="label">Total Staff</div>
-            <div class="num">4</div>
+            <div class="num" id="statTotalStaff">3</div>
             <div class="sub">Active Clinic Accounts</div>
         </div>
     </div>
@@ -27,7 +27,7 @@
         <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h4" /></svg></div>
         <div>
             <div class="label">Receptionists</div>
-            <div class="num">2</div>
+            <div class="num" id="statReceptionists">1</div>
             <div class="sub">Front Desk Operations</div>
         </div>
     </div>
@@ -35,7 +35,7 @@
         <div class="stat-ico teal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3" /><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4" /></svg></div>
         <div>
             <div class="label">Nurses</div>
-            <div class="num">1</div>
+            <div class="num" id="statNurses">1</div>
             <div class="sub">Clinic Ward &amp; Triage</div>
         </div>
     </div>
@@ -66,288 +66,266 @@
             </tr>
         </thead>
         <tbody id="crudBody">
-            <tr data-filter="admin">
+            <tr data-filter="admin" data-id="STF-01" data-fname="Edrian" data-lname="Maglinte">
                 <td>STF-01</td>
                 <td data-f="name"><strong>Edrian Maglinte</strong></td>
                 <td data-f="role"><span class="status-badge status-admin">Admin</span></td>
                 <td data-f="email">admin@clinicare.ph</td>
                 <td data-f="contact">0917-888-0101</td>
                 <td class="row-actions">
-                    <button type="button" class="btn-icon edit" title="Edit">&#9998;</button>
-                    <button type="button" class="btn-icon del" title="Delete">&#128465;</button>
+                    <button type="button" class="btn-icon edit" title="Edit" onclick="editStaffRow(this)">&#9998;</button>
+                    <button type="button" class="btn-icon del" title="Deactivate" onclick="openRemoveStaffModal(this)">&#128465;</button>
                 </td>
             </tr>
-            <tr data-filter="receptionist">
+            <tr data-filter="receptionist" data-id="STF-02" data-fname="Johnkent" data-lname="Maratas">
                 <td>STF-02</td>
                 <td data-f="name"><strong>Johnkent Maratas</strong></td>
                 <td data-f="role"><span class="status-badge status-receptionist">Receptionist</span></td>
                 <td data-f="email">desk@clinicare.ph</td>
                 <td data-f="contact">0917-888-0102</td>
                 <td class="row-actions">
-                    <button type="button" class="btn-icon edit" title="Edit">&#9998;</button>
-                    <button type="button" class="btn-icon del" title="Delete">&#128465;</button>
+                    <button type="button" class="btn-icon edit" title="Edit" onclick="editStaffRow(this)">&#9998;</button>
+                    <button type="button" class="btn-icon del" title="Deactivate" onclick="openRemoveStaffModal(this)">&#128465;</button>
                 </td>
             </tr>
-            <tr data-filter="nurse">
+            <tr data-filter="nurse" data-id="STF-03" data-fname="John Paul" data-lname="Matias">
                 <td>STF-03</td>
                 <td data-f="name"><strong>John Paul Matias</strong></td>
                 <td data-f="role"><span class="status-badge status-nurse">Nurse</span></td>
                 <td data-f="email">nurse@clinicare.ph</td>
                 <td data-f="contact">0917-888-0103</td>
                 <td class="row-actions">
-                    <button type="button" class="btn-icon edit" title="Edit">&#9998;</button>
-                    <button type="button" class="btn-icon del" title="Delete">&#128465;</button>
+                    <button type="button" class="btn-icon edit" title="Edit" onclick="editStaffRow(this)">&#9998;</button>
+                    <button type="button" class="btn-icon del" title="Deactivate" onclick="openRemoveStaffModal(this)">&#128465;</button>
                 </td>
             </tr>
         </tbody>
     </table>
 </section>
 
-<div class="modal" data-title="Staff">
-    <div class="modal-box">
-        <h3>Add Staff</h3>
-        <form class="crud-form" novalidate>
-            <div class="form-group"><label>Complete Name</label><input type="text" name="name" required /></div>
-            <div class="form-group"><label>Assigned Role</label><select name="role" required><option>Admin</option><option>Receptionist</option><option>Nurse</option></select></div>
-            <div class="form-group"><label>Email</label><input type="email" name="email" required /></div>
-            <div class="form-group"><label>Contact Number</label><input type="tel" name="contact" required /></div>
-            <div class="modal-actions">
-                <button type="button" class="btn-cancel" data-close>Cancel</button>
-                <button type="submit" class="btn-action">Save</button>
+<!-- 1. Add / Edit Staff Account Modal -->
+<div id="staff-modal"
+     class="modal"
+     onclick="if (event.target === this) closeStaffModal()">
+    <div class="modal-box sched-modal">
+        <div class="sched-head">
+            <div>
+                <span id="staff-modal-badge" class="sched-pill">RBAC ACCESS &bull; CLINIC STAFF</span>
+                <h3 id="staff-modal-title">Add Clinic Staff Account</h3>
+            </div>
+            <button type="button" onclick="closeStaffModal()" aria-label="Close staff modal" class="sched-x">&times;</button>
+        </div>
+
+        <form id="staff-form" onsubmit="saveStaffAccount(event)" class="sched-body">
+            <div class="sched-grid">
+                <div class="form-group">
+                    <label for="stf-fname">FIRST NAME (STAFF_FNAME)</label>
+                    <input id="stf-fname" type="text" placeholder="First Name" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="stf-lname">LAST NAME (STAFF_LNAME)</label>
+                    <input id="stf-lname" type="text" placeholder="Last Name" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="stf-role">ASSIGNED ROLE (STAFF_ROLE)</label>
+                    <select id="stf-role">
+                        <option value="Receptionist">Receptionist</option>
+                        <option value="Admin">Admin</option>
+                        <option value="Nurse">Nurse</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="stf-contact">CONTACT NUMBER</label>
+                    <input id="stf-contact" type="tel" placeholder="0917-888-0104" required />
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+                <label for="stf-email">LOGIN EMAIL (STAFF_EMAIL)</label>
+                <input id="stf-email" type="email" placeholder="staff@clinicare.ph" required />
+            </div>
+
+            <div class="sched-footer">
+                <button type="button" onclick="closeStaffModal()" class="btn-modal-close">Close</button>
+                <button id="staff-save-btn" type="submit" class="btn-action">Create Account</button>
             </div>
         </form>
     </div>
 </div>
 
+<!-- 2. Confirm Removal Modal -->
+<div id="remove-staff-modal"
+     class="modal"
+     onclick="if (event.target === this) closeRemoveStaffModal()">
+    <div class="modal-box sched-modal" style="width: 460px;">
+        <div class="sched-head">
+            <div>
+                <span class="sched-pill">CLINICARE ADMIN</span>
+                <h3>Confirm Removal</h3>
+            </div>
+            <button type="button" onclick="closeRemoveStaffModal()" aria-label="Close confirm removal" class="sched-x">&times;</button>
+        </div>
+
+        <div class="sched-body">
+            <p id="remove-staff-text" style="font-size: .88rem; color: var(--text); margin: .25rem 0 0;">
+                Are you sure you want to deactivate STF-01?
+            </p>
+
+            <div class="sched-footer">
+                <button type="button" onclick="closeRemoveStaffModal()" class="btn-modal-close">Close</button>
+                <button type="button" onclick="confirmRemoveStaff()" class="btn-action">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
+    let activeStaffId = null;
+    let pendingRemoveStaffRow = null;
 
-        // Get the important HTML elements
-        const modal = document.querySelector(".modal");
-        const form = document.querySelector(".crud-form");
-        const tableBody = document.getElementById("crudBody");
-        const addButton = document.querySelector("[data-open]");
-        const cancelButton = document.querySelector("[data-close]");
-        const modalTitle = modal.querySelector("h3");
+    // 1. Open Add / Edit Staff Modal
+    function openStaffModal(data = null) {
+        const isEdit = Boolean(data && data.id);
+        activeStaffId = isEdit ? data.id : null;
 
-        // Get the form fields
-        const fields = {
-            name: form.querySelector('[name="name"]'),
-            role: form.querySelector('[name="role"]'),
-            email: form.querySelector('[name="email"]'),
-            contact: form.querySelector('[name="contact"]')
-        };
+        document.getElementById("staff-modal-badge").textContent =
+            isEdit ? `UPDATE STAFF • ${data.id}` : "RBAC ACCESS • CLINIC STAFF";
 
-        let editingRow = null;
+        document.getElementById("staff-modal-title").textContent =
+            isEdit ? `Edit Staff Account (${data.id})` : "Add Clinic Staff Account";
 
-        // Open modal
-        function openModal(title) {
-            modalTitle.textContent = title;
-            modal.classList.add("show");
+        document.getElementById("stf-fname").value = isEdit ? data.fname : "";
+        document.getElementById("stf-lname").value = isEdit ? data.lname : "";
+        document.getElementById("stf-role").value = isEdit ? data.role : "Receptionist";
+        document.getElementById("stf-contact").value = isEdit ? data.contact : "";
+        document.getElementById("stf-email").value = isEdit ? data.email : "";
+
+        document.getElementById("staff-save-btn").textContent =
+            isEdit ? "Save Changes" : "Create Account";
+
+        document.getElementById("staff-modal").classList.add("show");
+    }
+
+    function closeStaffModal() {
+        activeStaffId = null;
+        document.getElementById("staff-modal").classList.remove("show");
+    }
+
+    // 2. Edit Row Handler
+    function editStaffRow(btn) {
+        const tr = btn.closest("tr");
+        openStaffModal({
+            id: tr.dataset.id,
+            fname: tr.dataset.fname || "",
+            lname: tr.dataset.lname || "",
+            role: tr.querySelector('[data-f="role"]').textContent.trim(),
+            email: tr.querySelector('[data-f="email"]').textContent.trim(),
+            contact: tr.querySelector('[data-f="contact"]').textContent.trim()
+        });
+    }
+
+    // 3. Save New or Updated Staff Account
+    function saveStaffAccount(event) {
+        event.preventDefault();
+
+        const fname = document.getElementById("stf-fname").value.trim();
+        const lname = document.getElementById("stf-lname").value.trim();
+        const role = document.getElementById("stf-role").value;
+        const contact = document.getElementById("stf-contact").value.trim();
+        const email = document.getElementById("stf-email").value.trim();
+
+        const fullName = `${fname} ${lname}`.trim();
+        const roleKey = role.toLowerCase();
+
+        const tbody = document.getElementById("crudBody");
+        let tr = activeStaffId ? tbody.querySelector(`tr[data-id="${activeStaffId}"]`) : null;
+
+        if (!tr) {
+            const nextNum = String(tbody.querySelectorAll("tr").length + 1).padStart(2, "0");
+            const newId = `STF-${nextNum}`;
+            tr = document.createElement("tr");
+            tr.dataset.id = newId;
+            tr.innerHTML = `
+                    <td>${newId}</td>
+                    <td data-f="name"><strong>${fullName}</strong></td>
+                    <td data-f="role"><span class="status-badge status-${roleKey}">${role}</span></td>
+                    <td data-f="email">${email}</td>
+                    <td data-f="contact">${contact}</td>
+                    <td class="row-actions">
+                        <button type="button" class="btn-icon edit" title="Edit" onclick="editStaffRow(this)">&#9998;</button>
+                        <button type="button" class="btn-icon del" title="Deactivate" onclick="openRemoveStaffModal(this)">&#128465;</button>
+                    </td>
+                `;
+            tbody.appendChild(tr);
+        } else {
+            tr.querySelector('[data-f="name"]').innerHTML = `<strong>${fullName}</strong>`;
+            tr.querySelector('[data-f="role"]').innerHTML = `<span class="status-badge status-${roleKey}">${role}</span>`;
+            tr.querySelector('[data-f="email"]').textContent = email;
+            tr.querySelector('[data-f="contact"]').textContent = contact;
         }
 
-        // Close modal
-        function closeModal() {
-            modal.classList.remove("show");
-            form.reset();
-            editingRow = null;
+        tr.dataset.fname = fname;
+        tr.dataset.lname = lname;
+        tr.dataset.filter = roleKey;
+
+        refreshStaffStats();
+        applyStaffRoleFilter();
+        closeStaffModal();
+    }
+
+    // 4. Confirm Removal Modal ("Trash" icon)
+    function openRemoveStaffModal(btn) {
+        const tr = btn.closest("tr");
+        pendingRemoveStaffRow = tr;
+        document.getElementById("remove-staff-text").textContent =
+            `Are you sure you want to deactivate ${tr.dataset.id}?`;
+        document.getElementById("remove-staff-modal").classList.add("show");
+    }
+
+    function closeRemoveStaffModal() {
+        pendingRemoveStaffRow = null;
+        document.getElementById("remove-staff-modal").classList.remove("show");
+    }
+
+    function confirmRemoveStaff() {
+        if (!pendingRemoveStaffRow) return;
+        pendingRemoveStaffRow.remove();
+        refreshStaffStats();
+        closeRemoveStaffModal();
+    }
+
+    // 5. Stat Counters & Role Filter Pills
+    function refreshStaffStats() {
+        const rows = Array.from(document.querySelectorAll("#crudBody tr"));
+        document.getElementById("statTotalStaff").textContent = rows.length;
+        document.getElementById("statReceptionists").textContent = rows.filter(r => r.dataset.filter === "receptionist").length;
+        document.getElementById("statNurses").textContent = rows.filter(r => r.dataset.filter === "nurse").length;
+    }
+
+    function applyStaffRoleFilter() {
+        const activePill = document.querySelector(".filter-pill.active");
+        const filter = activePill ? activePill.dataset.filter : "all";
+        document.querySelectorAll("#crudBody tr").forEach(row => {
+            row.style.display = (filter === "all" || row.dataset.filter === filter) ? "" : "none";
+        });
+    }
+
+    document.querySelectorAll(".filter-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+            document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active", "teal"));
+            pill.classList.add("active", "teal");
+            applyStaffRoleFilter();
+        });
+    });
+
+    // 6. Close Modals on Escape Key
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeStaffModal();
+            closeRemoveStaffModal();
         }
-
-        // Add Staff button
-        addButton.addEventListener("click", function() {
-            form.reset();
-            editingRow = null;
-            openModal("Add Staff");
-        });
-
-        // Cancel button
-        cancelButton.addEventListener("click", closeModal);
-
-        // Generate staff ID
-        function generateStaffID() {
-            let highestNumber = 0;
-
-            tableBody.querySelectorAll("tr").forEach(row => {
-                const id = row.cells[0].textContent;
-                const number = parseInt(id.replace("STF-", ""));
-
-                if (!isNaN(number) && number > highestNumber) {
-                    highestNumber = number;
-                }
-            });
-
-            return "STF-" + String(highestNumber + 1).padStart(2, "0");
-        }
-
-        // Update role badge
-        function createRoleBadge(role) {
-            const roleClass = role.toLowerCase();
-
-            return `<span class="status-badge status-${roleClass}">${role}</span>`;
-        }
-
-        // Edit and Delete buttons
-        tableBody.addEventListener("click", function(event) {
-            const button = event.target.closest("button");
-
-            if (!button) return;
-
-            const row = button.closest("tr");
-
-            // Edit Staff
-            if (button.classList.contains("edit")) {
-                editingRow = row;
-
-                fields.name.value = row.querySelector('[data-f="name"]').textContent.trim();
-                fields.role.value = row.querySelector('[data-f="role"] .status-badge').textContent.trim();
-                fields.email.value = row.querySelector('[data-f="email"]').textContent.trim();
-                fields.contact.value = row.querySelector('[data-f="contact"]').textContent.trim();
-
-                openModal("Edit Staff");
-            }
-
-            // Delete Staff
-            if (button.classList.contains("del")) {
-                const staffName = row.querySelector('[data-f="name"]').textContent.trim();
-
-                showConfirm(
-                    "Are you sure you want to delete " + staffName + "?",
-                    "Confirm Staff Deletion"
-                ).then(function(confirmed) {
-
-                    if (confirmed) {
-                        row.remove();
-
-                        showPopup(
-                            staffName + " has been deleted successfully.",
-                            "success",
-                            "Staff Deleted"
-                        );
-                    }
-
-                });
-            }
-        });
-
-        // Save Staff
-                // Save Staff
-        form.addEventListener("submit", async function(event) {
-            event.preventDefault();
-
-            const name = fields.name.value.trim();
-            const role = fields.role.value;
-            const email = fields.email.value.trim();
-            const contact = fields.contact.value.trim();
-
-            // Check required fields
-            if (!name || !role || !email || !contact) {
-                showPopup(
-                    "Please complete all staff information.",
-                    "error",
-                    "Incomplete Form"
-                );
-                return;
-            }
-
-            // Check email format
-            if (!fields.email.checkValidity()) {
-                showPopup(
-                    "Please enter a valid email address.",
-                    "error",
-                    "Invalid Email"
-                );
-                return;
-            }
-
-            // Ask for confirmation before adding or updating
-            const confirmed = await showConfirm(
-                editingRow
-                    ? "Are you sure you want to update this staff member?"
-                    : "Are you sure you want to add this staff member?",
-                editingRow
-                    ? "Confirm Staff Update"
-                    : "Confirm New Staff"
-            );
-
-            // Cancel the action if the user selects Cancel
-            if (!confirmed) {
-                closeModal();
-                return;
-            }
-
-            if (editingRow) {
-                // Update existing staff member
-                editingRow.querySelector('[data-f="name"]').innerHTML = `<strong></strong>`;
-                editingRow.querySelector('[data-f="name"] strong').textContent = name;
-                editingRow.querySelector('[data-f="role"]').innerHTML = createRoleBadge(role);
-                editingRow.querySelector('[data-f="email"]').textContent = email;
-                editingRow.querySelector('[data-f="contact"]').textContent = contact;
-
-                editingRow.dataset.filter = role.toLowerCase();
-
-                closeModal();
-
-                showPopup(
-                    "Staff information updated successfully!",
-                    "success",
-                    "Staff Updated"
-                );
-
-            } else {
-                // Add new staff member
-                const newRow = document.createElement("tr");
-
-                newRow.dataset.filter = role.toLowerCase();
-
-                newRow.innerHTML = `
-                        <td>${generateStaffID()}</td>
-                        <td data-f="name"><strong></strong></td>
-                        <td data-f="role"></td>
-                        <td data-f="email"></td>
-                        <td data-f="contact"></td>
-                        <td class="row-actions">
-                            <button type="button" class="btn-icon edit" title="Edit">&#9998;</button>
-                            <button type="button" class="btn-icon del" title="Delete">&#128465;</button>
-                        </td>
-                    `;
-
-                newRow.querySelector('[data-f="name"] strong').textContent = name;
-                newRow.querySelector('[data-f="role"]').innerHTML = createRoleBadge(role);
-                newRow.querySelector('[data-f="email"]').textContent = email;
-                newRow.querySelector('[data-f="contact"]').textContent = contact;
-
-                tableBody.appendChild(newRow);
-
-                closeModal();
-
-                showPopup(
-                    "Staff added successfully!",
-                    "success",
-                    "Staff Added"
-                );
-            }
-        });
-
-        // Role Filters
-        const filterButtons = document.querySelectorAll("[data-filter]");
-
-        filterButtons.forEach(button => {
-            button.addEventListener("click", function() {
-
-                filterButtons.forEach(btn => btn.classList.remove("active"));
-                button.classList.add("active");
-
-                const selectedRole = button.dataset.filter;
-
-                tableBody.querySelectorAll("tr").forEach(row => {
-                    if (selectedRole === "all" || row.dataset.filter === selectedRole) {
-                        row.style.display = "";
-                    } else {
-                        row.style.display = "none";
-                    }
-                });
-            });
-        });
-
     });
 </script>

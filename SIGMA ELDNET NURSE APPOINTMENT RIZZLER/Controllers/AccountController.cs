@@ -66,7 +66,7 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             }
             else if (account.Role == "Nurse")
             {
-                return View("StaffDomainExpansion/StaffAppointment");
+                return View("Receptionist/ReceptionistAppointment");
             }
             else if (model.Username == "user4")
             {
@@ -143,7 +143,14 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("AdminMas/AdminSettings");
         }
-
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CreateAppointment(string pt_id, string doc_id, string staff_id, string app_status, DateTime app_date, string app_time)
+        {
+            // TODO: Save appointment record to PostgreSQL database
+            TempData["SuccessMessage"] = $"Appointment created for {pt_id} on {app_date:yyyy-MM-dd} at {app_time}.";
+            return RedirectToAction("Appointment");
+        }
 
 
         //Doctor nav bar
@@ -162,36 +169,40 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("DoctorDomain/DoctorConsultationRecord");
         }
-        
+
 
 
         //staff nav bar
         [HttpGet]
-        public IActionResult stfSchedule()
+        public IActionResult ReceptionistDashboard()
         {
-            return View("StaffDomainExpansion/StaffSchedule");
+            return View("Receptionist/ReceptionistDashboard");
         }
+
         [HttpGet]
-        public IActionResult stfAppointment()
+        public IActionResult ReceptionistAppointment()
         {
-            return View("StaffDomainExpansion/StaffAppointment");
+            return View("Receptionist/ReceptionistAppointment");
         }
+
         [HttpGet]
-        public IActionResult stfConsultationRecord()
+        public IActionResult ReceptionistConsultation()
         {
-            return View("StaffDomainExpansion/StaffConsultationRecords");
+            return View("Receptionist/ReceptionistConsultation");
         }
-       
+
         [HttpGet]
-        public IActionResult stfPatient()
+        public IActionResult ReceptionistPatients()
         {
-            return View("StaffDomainExpansion/StaffPatient");
+            return View("Receptionist/ReceptionistPatients");
         }
+
         [HttpGet]
-        public IActionResult stfDoctor()
+        public IActionResult ReceptionistDoctor()
         {
-            return View("StaffDomainExpansion/StaffDoctor");
+            return View("Receptionist/ReceptionistDoctor");
         }
+
 
 
         //patient nav bar
@@ -200,21 +211,25 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
         {
             return View("Patient/PatientDashboard");
         }
+
         [HttpGet]
-        public IActionResult PatientDoctor()
+        public IActionResult PatientBookAppointment()
         {
-            return View("Patient/PatientDoctor");
+            return View("Patient/PatientBookAppointment");
         }
+
         [HttpGet]
         public IActionResult PatientAppointment()
         {
             return View("Patient/PatientAppointment");
         }
+
         [HttpGet]
-        public IActionResult PatientRecords()
+        public IActionResult PatientConsultation()
         {
-            return View("Patient/PatientRecords");
+            return View("Patient/PatientConsultation");
         }
+
 
     }
 }

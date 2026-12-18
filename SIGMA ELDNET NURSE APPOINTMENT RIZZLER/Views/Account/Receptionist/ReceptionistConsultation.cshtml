@@ -1,0 +1,117 @@
+@{
+    Layout = "~/Views/Account/Receptionist/_ReceptionistLayout.cshtml";
+    ViewData["Title"] = "Consultation Logs";
+    ViewData["Subtitle"] = "Consultation Logs & Front-Desk Checkout (Confidentiality Enforced)";
+    ViewData["Active"] = "Consultation";
+}
+
+<div class="page-heading">
+    <div class="hero-left">
+        <h2>Consultation Logs &amp; Visit Billing</h2>
+        <p>View completed visit summaries, verify treatment charges for checkout, and schedule follow-up appointments.</p>
+    </div>
+    <div class="hero-right">
+        <div class="glass-big" style="min-width:250px;">
+            <span>SRS 5.3 Privacy Rule</span>
+            <strong style="font-size:.95rem;">Confidential clinical notes masked</strong>
+        </div>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Completed Consultation Logs</h2>
+        <span style="font-size:.74rem;color:#64748b;font-weight:700;">Showing 3 clinic consultation records</span>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Record ID</th>
+                <th>Patient Name</th>
+                <th>Attending Doctor</th>
+                <th>Visit Date</th>
+                <th>Clinical Summary</th>
+                <th>Treatment Cost</th>
+                <th>Front-Desk Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>CONS-01</td>
+                <td><strong>Juan San Carlos</strong></td>
+                <td>Dr. Mabanag</td>
+                <td>2026-12-03</td>
+                <td><span class="status-badge status-confidential">Confidential Medical Note</span></td>
+                <td><strong>&#8369;850.00</strong></td>
+                <td class="row-actions">
+                    <button type="button" class="btn-green-sm" onclick="openReceiptModal('CONS-01','Juan San Carlos','Dr. Mabanag','2026-12-03','₱850.00')">Print Receipt</button>
+                    <a asp-controller="Account" asp-action="ReceptionistAppointment" class="btn-blue-soft">+ Follow-Up</a>
+                </td>
+            </tr>
+            <tr>
+                <td>CONS-02</td>
+                <td><strong>Mark Zuckericeberg</strong></td>
+                <td>Dr. Manubag</td>
+                <td>2026-12-02</td>
+                <td>Routine Check &bull; Normal Vitals</td>
+                <td><strong>&#8369;600.00</strong></td>
+                <td class="row-actions">
+                    <button type="button" class="btn-green-sm" onclick="openReceiptModal('CONS-02','Mark Zuckericeberg','Dr. Manubag','2026-12-02','₱600.00')">Print Receipt</button>
+                    <a asp-controller="Account" asp-action="ReceptionistAppointment" class="btn-blue-soft">+ Follow-Up</a>
+                </td>
+            </tr>
+            <tr>
+                <td>CONS-03</td>
+                <td><strong>Jorj Washthetone</strong></td>
+                <td>Dr. Allen</td>
+                <td>2026-12-02</td>
+                <td><span class="status-badge status-confidential">Confidential Medical Note</span></td>
+                <td><strong>&#8369;950.00</strong></td>
+                <td class="row-actions">
+                    <button type="button" class="btn-green-sm" onclick="openReceiptModal('CONS-03','Jorj Washthetone','Dr. Allen','2026-12-02','₱950.00')">Print Receipt</button>
+                    <a asp-controller="Account" asp-action="ReceptionistAppointment" class="btn-blue-soft">+ Follow-Up</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="privacy-note-bar">
+        <span><strong>Role Access Note:</strong> Only authorized Doctors and Admins may view or modify restricted diagnosis/symptom notes when <code>cons_is_confidential = true</code>.</span>
+        <strong>SRS Section 5.3 &amp; 5.5</strong>
+    </div>
+</section>
+
+<!-- Checkout Receipt Modal -->
+<div class="modal" id="receiptModal" onclick="if (event.target === this) closeReceiptModal()">
+    <div class="modal-box">
+        <div class="sched-head">
+            <div>
+                <span class="sched-pill" id="recCode">BILLING RECEIPT</span>
+                <h3>Clinic Checkout Summary</h3>
+            </div>
+            <button type="button" onclick="closeReceiptModal()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">&times;</button>
+        </div>
+        <div class="sched-body">
+            <p style="font-size:.86rem;margin-bottom:.45rem;"><strong>Patient:</strong> <span id="recPatient"></span></p>
+            <p style="font-size:.86rem;margin-bottom:.45rem;"><strong>Attending Doctor:</strong> <span id="recDoctor"></span></p>
+            <p style="font-size:.86rem;margin-bottom:.45rem;"><strong>Visit Date:</strong> <span id="recDate"></span></p>
+            <p style="font-size:1rem;margin-top:.65rem;"><strong>Total Amount Due:</strong> <span id="recCost" style="color:#0d9488;font-weight:800;"></span></p>
+            <div class="sched-footer">
+                <button type="button" class="btn-outline-sm" onclick="closeReceiptModal()">Close</button>
+                <button type="button" class="btn-action" onclick="window.print()">Print Receipt</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openReceiptModal(id, pt, doc, date, cost) {
+        document.getElementById("recCode").textContent = "BILLING RECEIPT • " + id;
+        document.getElementById("recPatient").textContent = pt;
+        document.getElementById("recDoctor").textContent = doc;
+        document.getElementById("recDate").textContent = date;
+        document.getElementById("recCost").textContent = cost;
+        document.getElementById("receiptModal").classList.add("show");
+    }
+    function closeReceiptModal() { document.getElementById("receiptModal").classList.remove("show"); }
+</script>

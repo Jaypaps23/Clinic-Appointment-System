@@ -9,12 +9,12 @@
     <div class="hero-left">
         <h2>Appointments Management</h2>
         <p>Schedule visits, assign nurses, and update booking statuses (Pending, Approved, Completed, Cancelled).</p>
-        <button type="button" class="btn-primary" data-open>+ New Appointment</button>
+        <button type="button" class="btn-primary" onclick="openAppointmentModal()">+ New Appointment</button>
     </div>
     <div class="hero-right">
         <div class="glass glass-big">
             <span>Total Scheduled Logs</span>
-            <strong>4 Bookings</strong>
+            <strong id="totalBookingsCount">4 Bookings</strong>
             <small>All linked to active doctors</small>
         </div>
     </div>
@@ -24,7 +24,7 @@
     <div class="stat-tile">
         <div>
             <div class="label">Pending</div>
-            <div class="num">1</div>
+            <div class="num" id="statPending">1</div>
             <div class="sub">Requires Review</div>
         </div>
         <div class="stat-ico amber"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M12 8v8M8 12h8" /></svg></div>
@@ -32,7 +32,7 @@
     <div class="stat-tile">
         <div>
             <div class="label">Approved</div>
-            <div class="num">1</div>
+            <div class="num" id="statApproved">1</div>
             <div class="sub">Scheduled Visits</div>
         </div>
         <div class="stat-ico teal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3" /><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4" /></svg></div>
@@ -40,7 +40,7 @@
     <div class="stat-tile">
         <div>
             <div class="label">Completed</div>
-            <div class="num">1</div>
+            <div class="num" id="statCompleted">1</div>
             <div class="sub">Fulfilled Consultations</div>
         </div>
         <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h4" /></svg></div>
@@ -51,7 +51,7 @@
     <div class="panel-header">
         <h2>All Clinic Appointments</h2>
         <div class="panel-tools">
-            <button type="button" class="filter-pill active" data-filter="all">All (4)</button>
+            <button type="button" class="filter-pill active" data-filter="all" id="pillAll">All (4)</button>
             <button type="button" class="filter-pill" data-filter="pending">Pending</button>
             <button type="button" class="filter-pill" data-filter="approved">Approved</button>
             <button type="button" class="filter-pill" data-filter="completed">Completed</button>
@@ -71,8 +71,8 @@
                 <th>Actions</th>
             </tr>
         </thead>
-        <tbody id="crudBody" data-soft-cancel>
-            <tr data-filter="pending">
+        <tbody id="crudBody">
+            <tr data-filter="pending" data-id="APP-01">
                 <td>APP-01</td>
                 <td data-f="patient"><strong>Jorj Washthetone</strong></td>
                 <td data-f="nurse">&mdash;</td>
@@ -81,11 +81,11 @@
                 <td data-f="reason">General Checkup</td>
                 <td data-f="status"><span class="status-badge status-pending">Pending</span></td>
                 <td class="row-actions">
-                    <button type="button" class="btn-approve">Approve</button>
-                    <button type="button" class="btn-icon edit" title="Edit">&#9998;</button>
+                    <button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button>
+                    <button type="button" class="btn-row-cancel" onclick="cancelRowBooking(this)">Cancel</button>
                 </td>
             </tr>
-            <tr data-filter="approved">
+            <tr data-filter="approved" data-id="APP-02">
                 <td>APP-02</td>
                 <td data-f="patient"><strong>Mark Zuckericeberg</strong></td>
                 <td data-f="nurse">John Paul Matias</td>
@@ -94,11 +94,11 @@
                 <td data-f="reason">Follow-up Consultation</td>
                 <td data-f="status"><span class="status-badge status-approved">Approved</span></td>
                 <td class="row-actions">
-                    <button type="button" class="btn-icon" title="View">&#128065;</button>
-                    <button type="button" class="btn-icon edit" title="Edit">&#9998;</button>
+                    <button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button>
+                    <button type="button" class="btn-row-cancel" onclick="cancelRowBooking(this)">Cancel</button>
                 </td>
             </tr>
-            <tr data-filter="completed">
+            <tr data-filter="completed" data-id="APP-03">
                 <td>APP-03</td>
                 <td data-f="patient"><strong>Juan San Carlos</strong></td>
                 <td data-f="nurse">John Paul Matias</td>
@@ -107,10 +107,10 @@
                 <td data-f="reason">Fever &amp; Cough</td>
                 <td data-f="status"><span class="status-badge status-completed">Completed</span></td>
                 <td class="row-actions">
-                    <a asp-controller="Account" asp-action="ConsultationRecords" class="btn-view">View Record</a>
+                    <button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button>
                 </td>
             </tr>
-            <tr data-filter="cancelled">
+            <tr data-filter="cancelled" data-id="APP-04">
                 <td>APP-04</td>
                 <td data-f="patient"><strong>Felix San Thomas</strong></td>
                 <td data-f="nurse">&mdash;</td>
@@ -119,378 +119,310 @@
                 <td data-f="reason">Routine Screening</td>
                 <td data-f="status"><span class="status-badge status-cancelled">Cancelled</span></td>
                 <td class="row-actions">
-                    <button type="button" class="btn-icon" title="View">&#128065;</button>
+                    <button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button>
                 </td>
             </tr>
         </tbody>
     </table>
 </section>
 
-<div class="modal" data-title="Appointment">
-    <div class="modal-box">
-        <h3>Add Appointment</h3>
-        <form class="crud-form" novalidate>
-            <div class="form-group"><label>Patient Name</label><input type="text" name="patient" required /></div>
-            <div class="form-group"><label>Assigned Nurse</label><input type="text" name="nurse" required /></div>
-            <div class="form-group"><label>Doctor</label><input type="text" name="doctor" required /></div>
-            <div class="form-group">
-                <label>Appointment Date</label>
-                <input type="date" name="appointmentDate" required />
+<!-- Appointment Modal (New & View/Edit) -->
+<div id="appointment-modal"
+     class="modal"
+     onclick="if (event.target === this) closeAppointmentModal()">
+    <div class="modal-box sched-modal">
+        <!-- Header -->
+        <div class="sched-head">
+            <div>
+                <span id="appointment-modal-badge" class="sched-pill">CLINIC SCHEDULING</span>
+                <h3 id="appointment-modal-title">New Clinic Appointment</h3>
             </div>
 
-            <div class="form-group">
-                <label>Appointment Time</label>
-                <input type="time" name="appointmentTime" required />
+            <button type="button"
+                    onclick="closeAppointmentModal()"
+                    aria-label="Close appointment modal"
+                    class="sched-x">
+                &times;
+            </button>
+        </div>
+
+        <!-- Form -->
+        <form id="appointment-form" onsubmit="saveAppointment(event)" class="sched-body">
+            <div class="sched-grid">
+                <div class="form-group">
+                    <label for="appointment-patient">PATIENT (PT_ID)</label>
+                    <input id="appointment-patient" type="text" placeholder="e.g. Jorj Washthetone" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="appointment-doctor">ATTENDING DOCTOR (DOC_ID)</label>
+                    <input id="appointment-doctor" type="text" placeholder="e.g. Dr. Allen" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="appointment-nurse">ASSIGNED NURSE (STAFF_ID)</label>
+                    <input id="appointment-nurse" type="text" placeholder="e.g. John Paul Matias" />
+                </div>
+
+                <div class="form-group">
+                    <label for="appointment-status">BOOKING STATUS</label>
+                    <select id="appointment-status">
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="appointment-date">VISIT DATE (YYYY-MM-DD)</label>
+                    <input id="appointment-date" type="date" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="appointment-time">TIME SLOT</label>
+                    <input id="appointment-time" type="text" placeholder="e.g. 09:00 AM" required />
+                </div>
             </div>
-            <div class="form-group"><label>Reason for Consultation</label><input type="text" name="reason" required /></div>
-            <div class="form-group"><label>Status</label><select name="status" required><option>Pending</option><option>Approved</option><option>Completed</option><option>Cancelled</option></select></div>
-            <div class="modal-actions">
-                <button type="button" class="btn-cancel" data-close>Cancel</button>
-                <button type="submit" class="btn-action">Save</button>
+
+            <div class="form-group" style="margin-top: 1rem;">
+                <label for="appointment-reason">REASON FOR CONSULTATION (APP_REASON)</label>
+                <input id="appointment-reason" type="text" placeholder="e.g. General Checkup" required />
+            </div>
+
+            <!-- Footer -->
+            <div class="sched-footer">
+                <button type="button" onclick="closeAppointmentModal()" class="btn-modal-close">
+                    Close
+                </button>
+
+                <button id="appointment-save-button" type="submit" class="btn-action">
+                    Create Appointment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Soft Cancellation Modal (SRS Section 5.2) -->
+<div id="cancel-modal"
+     class="modal"
+     onclick="if (event.target === this) closeCancelModal()">
+    <div class="modal-box sched-modal">
+        <!-- Header -->
+        <div class="sched-head cancel-head">
+            <div>
+                <span class="sched-pill">SRS SECTION 5.2 &bull; SOFT CANCELLATION</span>
+                <h3 id="cancel-modal-title">Cancel Booking (APP-01)</h3>
+            </div>
+
+            <button type="button"
+                    onclick="closeCancelModal()"
+                    aria-label="Close cancel modal"
+                    class="sched-x">
+                &times;
+            </button>
+        </div>
+
+        <!-- Form -->
+        <form id="cancel-form" onsubmit="confirmRowCancellation(event)" class="sched-body">
+            <div class="cancel-alert" id="cancel-alert-text">
+                Are you sure you want to cancel appointment <strong>APP-01</strong> for <strong>Jorj Washthetone</strong> (2026-12-02 &bull; 09:00 AM)? Per SRS 5.2, the status will update to <strong>Cancelled</strong> without hard deletion.
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="cancel-note">CANCELLATION NOTE</label>
+                <input id="cancel-note" type="text" placeholder="e.g. Cancelled at patient or clinic request" />
+            </div>
+
+            <!-- Footer -->
+            <div class="sched-footer">
+                <button type="button" onclick="closeCancelModal()" class="btn-modal-close">
+                    Close
+                </button>
+
+                <button type="submit" class="btn-danger-solid">
+                    Confirm Cancellation
+                </button>
             </div>
         </form>
     </div>
 </div>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
+    let activeAppointmentId = null;
+    let pendingCancelRow = null;
 
-        const modal = document.querySelector(".modal");
-        const form = document.querySelector(".crud-form");
-        const tableBody = document.getElementById("crudBody");
-        const addButton = document.querySelector("[data-open]");
-        const cancelButton = document.querySelector("[data-close]");
-        const modalTitle = modal.querySelector("h3");
+    function openAppointmentModal(data = null) {
+        const isEdit = Boolean(data && data.id);
+        activeAppointmentId = isEdit ? data.id : null;
 
-        // Form fields
-        const fields = {
-            patient: form.querySelector('[name="patient"]'),
-            nurse: form.querySelector('[name="nurse"]'),
-            doctor: form.querySelector('[name="doctor"]'),
-            appointmentDate: form.querySelector('[name="appointmentDate"]'),
-            appointmentTime: form.querySelector('[name="appointmentTime"]'),
-            reason: form.querySelector('[name="reason"]'),
-            status: form.querySelector('[name="status"]')
-        };
+        document.getElementById("appointment-modal-badge").textContent =
+            isEdit ? `VIEW & MANAGE BOOKING • ${data.id}` : "CLINIC SCHEDULING";
 
-        let editingRow = null;
-        let viewingOnly = false;
+        document.getElementById("appointment-modal-title").textContent =
+            isEdit ? `Booking Details & Approval (${data.id})` : "New Clinic Appointment";
 
-        // Open modal
-        function openModal(title) {
-            modalTitle.textContent = title;
-            modal.classList.add("show");
-        }
+        document.getElementById("appointment-patient").value = isEdit ? data.patient : "";
+        document.getElementById("appointment-doctor").value = isEdit ? data.doctor : "";
+        document.getElementById("appointment-nurse").value = isEdit ? data.nurse : "";
+        document.getElementById("appointment-status").value = isEdit ? data.status : "Pending";
+        document.getElementById("appointment-date").value = isEdit ? data.date : "";
+        document.getElementById("appointment-time").value = isEdit ? data.time : "";
+        document.getElementById("appointment-reason").value = isEdit ? data.reason : "";
 
-        // Close modal
-        function closeModal() {
-            modal.classList.remove("show");
-            form.reset();
-            editingRow = null;
-            viewingOnly = false;
+        document.getElementById("appointment-save-button").textContent =
+            isEdit
+                ? (data.status === "Pending" ? "Approve & Save Booking" : "Save Booking Changes")
+                : "Create Appointment";
 
-            Object.values(fields).forEach(field => {
-                field.disabled = false;
-            });
+        document.getElementById("appointment-modal").classList.add("show");
+    }
 
-            form.querySelector('[type="submit"]').style.display = "";
-        }
+    function editRowModal(btn) {
+        const tr = btn.closest("tr");
+        const nurseRaw = tr.querySelector('[data-f="nurse"]').textContent.trim();
+        const scheduleParts = tr.querySelector('[data-f="schedule"]').textContent.split("•");
 
-        cancelButton.addEventListener("click", closeModal);
-
-        // Generate appointment ID
-        function generateAppointmentID() {
-            let highestNumber = 0;
-
-            tableBody.querySelectorAll("tr").forEach(row => {
-                const id = row.cells[0].textContent.trim();
-                const number = parseInt(id.replace("APP-", ""));
-
-                if (!isNaN(number) && number > highestNumber) {
-                    highestNumber = number;
-                }
-            });
-
-            return "APP-" + String(highestNumber + 1).padStart(2, "0");
-        }
-
-        // Create status badge
-        function createStatusBadge(status) {
-            return `<span class="status-badge status-${status.toLowerCase()}">${status}</span>`;
-        }
-
-        // Update appointment status
-        function updateStatus(row, status) {
-            row.dataset.filter = status.toLowerCase();
-
-            row.querySelector('[data-f="status"]').innerHTML =
-                createStatusBadge(status);
-        }
-
-        // Load appointment information into modal
-        // Load appointment information into modal
-        function fillForm(row) {
-            fields.patient.value = row.querySelector('[data-f="patient"]').textContent.trim();
-            fields.nurse.value = row.querySelector('[data-f="nurse"]').textContent.trim();
-            fields.doctor.value = row.querySelector('[data-f="doctor"]').textContent.trim();
-
-            const schedule = row.querySelector('[data-f="schedule"]').textContent.trim();
-
-            // Read both old and new date/time formats
-            const match = schedule.match(
-                /^(\d{4}-\d{2}-\d{2})\s*(?:•\s*)?(\d{1,2}:\d{2}\s*(?:AM|PM))$/i
-            );
-
-            if (match) {
-                fields.appointmentDate.value = match[1];
-
-                const time = match[2].trim();
-                const timeMatch = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-
-                if (timeMatch) {
-                    let hours = parseInt(timeMatch[1]);
-                    const minutes = timeMatch[2];
-                    const period = timeMatch[3].toUpperCase();
-
-                    if (period === "PM" && hours !== 12) hours += 12;
-                    if (period === "AM" && hours === 12) hours = 0;
-
-                    fields.appointmentTime.value =
-                        String(hours).padStart(2, "0") + ":" + minutes;
-                }
-            }
-
-            fields.reason.value = row.querySelector('[data-f="reason"]').textContent.trim();
-            fields.status.value = row.querySelector('[data-f="status"] .status-badge').textContent.trim();
-        }
-
-        // Add appointment
-        addButton.addEventListener("click", function() {
-            form.reset();
-            editingRow = null;
-            viewingOnly = false;
-
-            Object.values(fields).forEach(field => field.disabled = false);
-            form.querySelector('[type="submit"]').style.display = "";
-
-            openModal("Add Appointment");
+        openAppointmentModal({
+            id: tr.dataset.id,
+            patient: tr.querySelector('[data-f="patient"]').textContent.trim(),
+            nurse: (nurseRaw === "—" || nurseRaw === "-") ? "" : nurseRaw,
+            doctor: tr.querySelector('[data-f="doctor"]').textContent.trim(),
+            date: scheduleParts[0] ? scheduleParts[0].trim() : "",
+            time: scheduleParts[1] ? scheduleParts[1].trim() : "",
+            reason: tr.querySelector('[data-f="reason"]').textContent.trim(),
+            status: tr.querySelector('[data-f="status"]').textContent.trim()
         });
+    }
 
-        // Automatically open the Add Appointment modal from the Dashboard
-        const urlParams = new URLSearchParams(window.location.search);
+    function cancelRowBooking(btn) {
+        const tr = btn.closest("tr");
+        pendingCancelRow = tr;
 
-        if (urlParams.get("openCreate") === "true") {
-            addButton.click();
+        const appId = tr.dataset.id;
+        const patient = tr.querySelector('[data-f="patient"]').textContent.trim();
+        const schedule = tr.querySelector('[data-f="schedule"]').textContent.trim();
 
-            // Remove the query parameter from the address bar
-            const currentURL = new URL(window.location.href);
-            currentURL.searchParams.delete("openCreate");
+        document.getElementById("cancel-modal-title").textContent = `Cancel Booking (${appId})`;
+        document.getElementById("cancel-alert-text").innerHTML =
+            `Are you sure you want to cancel appointment <strong>${appId}</strong> for <strong>${patient}</strong> (${schedule})? Per SRS 5.2, the status will update to <strong>Cancelled</strong> without hard deletion.`;
+        document.getElementById("cancel-note").value = tr.dataset.cancelNote || "";
 
-            window.history.replaceState({}, "", currentURL);
+        document.getElementById("cancel-modal").classList.add("show");
+    }
+
+    function closeCancelModal() {
+        pendingCancelRow = null;
+        document.getElementById("cancel-modal").classList.remove("show");
+    }
+
+    function confirmRowCancellation(event) {
+        event.preventDefault();
+        if (!pendingCancelRow) return;
+
+        const note = document.getElementById("cancel-note").value.trim();
+        if (note) {
+            pendingCancelRow.dataset.cancelNote = note;
         }
 
-        // Table buttons
-        tableBody.addEventListener("click", function(event) {
+        pendingCancelRow.dataset.filter = "cancelled";
+        pendingCancelRow.querySelector('[data-f="status"]').innerHTML =
+            '<span class="status-badge status-cancelled">Cancelled</span>';
+        pendingCancelRow.querySelector(".row-actions").innerHTML =
+            '<button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button>';
 
-            const button = event.target.closest("button");
+        refreshStats();
+        applyActiveFilter();
+        closeCancelModal();
+    }
 
-            if (!button) return;
+    function closeAppointmentModal() {
+        activeAppointmentId = null;
+        document.getElementById("appointment-modal").classList.remove("show");
+    }
 
-            const row = button.closest("tr");
+    function saveAppointment(event) {
+        event.preventDefault();
 
-            // Approve appointment
-            if (button.classList.contains("btn-approve")) {
+        const patient = document.getElementById("appointment-patient").value.trim();
+        const doctor = document.getElementById("appointment-doctor").value.trim();
+        const nurseVal = document.getElementById("appointment-nurse").value.trim();
+        const nurseDisplay = nurseVal || "&mdash;";
+        const status = document.getElementById("appointment-status").value;
+        const date = document.getElementById("appointment-date").value;
+        const time = document.getElementById("appointment-time").value.trim();
+        const reason = document.getElementById("appointment-reason").value.trim();
 
-                const currentStatus = row.dataset.filter;
+        const statusKey = status.toLowerCase();
+        const actionsHtml = (statusKey === "pending" || statusKey === "approved")
+            ? '<button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button> <button type="button" class="btn-row-cancel" onclick="cancelRowBooking(this)">Cancel</button>'
+            : '<button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button>';
 
-                if (currentStatus !== "pending") return;
+        const tbody = document.getElementById("crudBody");
+        let tr = activeAppointmentId ? tbody.querySelector(`tr[data-id="${activeAppointmentId}"]`) : null;
 
-                showConfirm(
-                    "Are you sure you want to approve this appointment?",
-                    "Confirm Appointment Approval"
-                ).then(function(confirmed) {
+        if (!tr) {
+            const nextNum = String(tbody.querySelectorAll("tr").length + 1).padStart(2, "0");
+            const newId = `APP-${nextNum}`;
+            tr = document.createElement("tr");
+            tr.dataset.id = newId;
+            tr.innerHTML = `
+                    <td>${newId}</td>
+                    <td data-f="patient"><strong>${patient}</strong></td>
+                    <td data-f="nurse">${nurseDisplay}</td>
+                    <td data-f="doctor">${doctor}</td>
+                    <td data-f="schedule">${date} &bull; ${time}</td>
+                    <td data-f="reason">${reason}</td>
+                    <td data-f="status"><span class="status-badge status-${statusKey}">${status}</span></td>
+                    <td class="row-actions">${actionsHtml}</td>
+                `;
+            tbody.appendChild(tr);
+        } else {
+            tr.querySelector('[data-f="patient"]').innerHTML = `<strong>${patient}</strong>`;
+            tr.querySelector('[data-f="nurse"]').innerHTML = nurseDisplay;
+            tr.querySelector('[data-f="doctor"]').textContent = doctor;
+            tr.querySelector('[data-f="schedule"]').innerHTML = `${date} &bull; ${time}`;
+            tr.querySelector('[data-f="reason"]').textContent = reason;
+            tr.querySelector('[data-f="status"]').innerHTML = `<span class="status-badge status-${statusKey}">${status}</span>`;
+            tr.querySelector(".row-actions").innerHTML = actionsHtml;
+        }
 
-                    if (confirmed) {
-                        updateStatus(row, "Approved");
+        tr.dataset.filter = statusKey;
+        refreshStats();
+        applyActiveFilter();
+        closeAppointmentModal();
+    }
 
-                        showPopup(
-                            "Appointment approved successfully!",
-                            "success",
-                            "Appointment Approved"
-                        );
-                    }
+    function refreshStats() {
+        const rows = Array.from(document.querySelectorAll("#crudBody tr"));
+        document.getElementById("totalBookingsCount").textContent = `${rows.length} Bookings`;
+        document.getElementById("pillAll").textContent = `All (${rows.length})`;
+        document.getElementById("statPending").textContent = rows.filter(r => r.dataset.filter === "pending").length;
+        document.getElementById("statApproved").textContent = rows.filter(r => r.dataset.filter === "approved").length;
+        document.getElementById("statCompleted").textContent = rows.filter(r => r.dataset.filter === "completed").length;
+    }
 
-                });
-            }
-
-            // Edit appointment
-            else if (button.classList.contains("edit")) {
-
-                editingRow = row;
-                viewingOnly = false;
-
-                fillForm(row);
-
-                Object.values(fields).forEach(field => field.disabled = false);
-                form.querySelector('[type="submit"]').style.display = "";
-
-                openModal("Edit Appointment");
-            }
-
-            // View appointment
-            else if (button.title === "View") {
-
-                editingRow = null;
-                viewingOnly = true;
-
-                fillForm(row);
-
-                Object.values(fields).forEach(field => field.disabled = true);
-                form.querySelector('[type="submit"]').style.display = "none";
-
-                openModal("Appointment Details");
-            }
+    function applyActiveFilter() {
+        const activePill = document.querySelector(".filter-pill.active");
+        const filter = activePill ? activePill.dataset.filter : "all";
+        document.querySelectorAll("#crudBody tr").forEach(row => {
+            row.style.display = (filter === "all" || row.dataset.filter === filter) ? "" : "none";
         });
+    }
 
-        // Save appointment
-        // Save appointment
-        form.addEventListener("submit", async function(event) {
-            event.preventDefault();
-
-            if (viewingOnly) return;
-
-            const patient = fields.patient.value.trim();
-            const nurse = fields.nurse.value.trim();
-            const doctor = fields.doctor.value.trim();
-            const appointmentDate = fields.appointmentDate.value;
-            const appointmentTime = fields.appointmentTime.value;
-            const reason = fields.reason.value.trim();
-            const status = fields.status.value;
-
-            // Check if all fields are completed
-            if (!patient || !nurse || !doctor || !appointmentDate ||
-                !appointmentTime || !reason || !status) {
-
-                showPopup(
-                    "Please complete all appointment fields.",
-                    "error",
-                    "Incomplete Form"
-                );
-
-                return;
-            }
-
-            // Ask for confirmation before saving
-            const confirmed = await showConfirm(
-                "Do you want to proceed with saving this appointment?",
-                "Confirm Appointment"
-            );
-
-            // If Cancel is clicked, discard the form
-            if (!confirmed) {
-                closeModal();
-                return;
-            }
-
-            // Convert selected time into readable 12-hour format
-            function formatTime(time) {
-                const [hours, minutes] = time.split(":");
-                const hour = parseInt(hours);
-
-                const period = hour >= 12 ? "PM" : "AM";
-                const formattedHour = hour % 12 || 12;
-
-                return String(formattedHour).padStart(2, "0") +
-                    ":" + minutes + " " + period;
-            }
-
-            const schedule = appointmentDate + " " + formatTime(appointmentTime);
-
-            // Update existing appointment
-            if (editingRow) {
-
-                editingRow.querySelector('[data-f="patient"]').innerHTML =
-                    `<strong>${patient}</strong>`;
-
-                editingRow.querySelector('[data-f="nurse"]').textContent = nurse;
-                editingRow.querySelector('[data-f="doctor"]').textContent = doctor;
-                editingRow.querySelector('[data-f="schedule"]').textContent = schedule;
-                editingRow.querySelector('[data-f="reason"]').textContent = reason;
-
-                updateStatus(editingRow, status);
-
-                closeModal();
-
-                showPopup(
-                    "Appointment updated successfully!",
-                    "success",
-                    "Appointment Updated"
-                );
-
-            } else {
-
-                // Create a new appointment
-                const newRow = document.createElement("tr");
-
-                newRow.innerHTML = `
-                <td>${generateAppointmentID()}</td>
-                <td data-f="patient"><strong></strong></td>
-                <td data-f="nurse"></td>
-                <td data-f="doctor"></td>
-                <td data-f="schedule"></td>
-                <td data-f="reason"></td>
-                <td data-f="status"></td>
-                <td class="row-actions">
-                    <button type="button" class="btn-icon edit" title="Edit">&#9998;</button>
-                    <button type="button" class="btn-icon" title="View">&#128065;</button>
-                </td>
-            `;
-
-                newRow.querySelector('[data-f="patient"] strong').textContent = patient;
-                newRow.querySelector('[data-f="nurse"]').textContent = nurse;
-                newRow.querySelector('[data-f="doctor"]').textContent = doctor;
-                newRow.querySelector('[data-f="schedule"]').textContent = schedule;
-                newRow.querySelector('[data-f="reason"]').textContent = reason;
-
-                updateStatus(newRow, status);
-
-                tableBody.appendChild(newRow);
-
-                closeModal();
-
-                showPopup(
-                    "Appointment added successfully!",
-                    "success",
-                    "Appointment Added"
-                );
-            }
+    document.querySelectorAll(".filter-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+            document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+            pill.classList.add("active");
+            applyActiveFilter();
         });
+    });
 
-        // Appointment status filters
-        const filterButtons = document.querySelectorAll(".panel-tools [data-filter]");
-
-        filterButtons.forEach(button => {
-
-            button.addEventListener("click", function() {
-
-                filterButtons.forEach(btn => btn.classList.remove("active"));
-                button.classList.add("active");
-
-                const selectedStatus = button.dataset.filter;
-
-                tableBody.querySelectorAll("tr").forEach(row => {
-
-                    if (selectedStatus === "all" || row.dataset.filter === selectedStatus) {
-                        row.style.display = "";
-                    } else {
-                        row.style.display = "none";
-                    }
-
-                });
-
-            });
-
-        });
-
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeAppointmentModal();
+            closeCancelModal();
+        }
     });
 </script>
