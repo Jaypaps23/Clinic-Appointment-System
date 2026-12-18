@@ -1,4 +1,5 @@
-﻿@{
+﻿@model SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers.ConsultationPageVm
+@{
     Layout = "~/Views/Account/AdminMas/_AdminLayout.cshtml";
     ViewData["Title"] = "Consultation";
     ViewData["Subtitle"] = "Consultation Records & Logs • Confidential Medical History";
@@ -11,7 +12,6 @@
         <p>Confidential patient diagnosis, symptoms, treatment notes, prescriptions, and privacy flags.</p>
         <button type="button" class="btn-primary" onclick="openRecordFormModal()">+ New Record</button>
     </div>
-   
 </div>
 
 <section class="stat-row">
@@ -19,7 +19,7 @@
         <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h4" /></svg></div>
         <div>
             <div class="label">Total Records</div>
-            <div class="num" id="statTotalRecords">3</div>
+            <div class="num" id="statTotalRecords">@Model.TotalRecords</div>
             <div class="sub">Active Clinic History</div>
         </div>
     </div>
@@ -27,7 +27,7 @@
         <div class="stat-ico amber"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V6l-8-3Z" /><circle cx="12" cy="11" r="2" /><path d="M12 13v3" /></svg></div>
         <div>
             <div class="label">Confidential Logs</div>
-            <div class="num" id="statConfidential">2</div>
+            <div class="num" id="statConfidential">@Model.ConfidentialCount</div>
             <div class="sub">Restricted Access</div>
         </div>
     </div>
@@ -35,7 +35,7 @@
         <div class="stat-ico teal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3" /><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4" /></svg></div>
         <div>
             <div class="label">Completed Today</div>
-            <div class="num" id="statCompletedToday">1</div>
+            <div class="num" id="statCompletedToday">@Model.CompletedTodayCount</div>
             <div class="sub">Updated Records</div>
         </div>
     </div>
@@ -44,7 +44,7 @@
 <section class="panel">
     <div class="panel-header">
         <h2>Medical Consultation Logs</h2>
-        <span class="entity-tag">Entity: Consultation Record (cons_id)</span>
+        <span class="entity-tag">Entity: ConsultationRecord (ConsId)</span>
     </div>
     <table>
         <thead>
@@ -59,55 +59,54 @@
             </tr>
         </thead>
         <tbody id="crudBody">
-            <tr data-id="CONS-01" data-patient="Juan San Carlos" data-doctor="Dr. Mabanag" data-symptoms="Fever & Cough" data-diagnosis="Viral URI" data-rx-full="Paracetamol 500mg TID" data-cost="850.00" data-confidential="true">
-                <td>CONS-01</td>
-                <td data-f="patient"><strong>Juan San Carlos</strong> &bull; Dr. Mabanag</td>
-                <td data-f="date">2026-12-03</td>
-                <td data-f="diagnosis">Fever &amp; Cough &bull; <strong>Viral URI</strong></td>
-                <td data-f="prescription">Paracetamol 500mg</td>
-                <td data-f="privacy"><span class="status-badge status-confidential">&#128274; Confidential</span></td>
-                <td class="row-actions">
-                    <button type="button" class="btn-status" onclick="viewRecordRow(this)">View</button>
-                    <button type="button" class="btn-edit" onclick="editRecordRow(this)">Edit</button>
-                </td>
-            </tr>
-            <tr data-id="CONS-02" data-patient="Mark Zuckericeberg" data-doctor="Dr. Manubag" data-symptoms="Routine Check" data-diagnosis="Normal Vitals" data-rx-full="Multivitamins" data-cost="500.00" data-confidential="false">
-                <td>CONS-02</td>
-                <td data-f="patient"><strong>Mark Zuckericeberg</strong> &bull; Dr. Manubag</td>
-                <td data-f="date">2026-12-02</td>
-                <td data-f="diagnosis">Routine Check &bull; <strong>Normal Vitals</strong></td>
-                <td data-f="prescription">Multivitamins</td>
-                <td data-f="privacy"><span class="status-badge status-cancelled">Standard</span></td>
-                <td class="row-actions">
-                    <button type="button" class="btn-status" onclick="viewRecordRow(this)">View</button>
-                    <button type="button" class="btn-edit" onclick="editRecordRow(this)">Edit</button>
-                </td>
-            </tr>
-            <tr data-id="CONS-03" data-patient="Jorj Washthetone" data-doctor="Dr. Allen" data-symptoms="Mild Hypertension" data-diagnosis="Stage 1 BP" data-rx-full="Amlodipine 5mg" data-cost="1200.00" data-confidential="true">
-                <td>CONS-03</td>
-                <td data-f="patient"><strong>Jorj Washthetone</strong> &bull; Dr. Allen</td>
-                <td data-f="date">2026-12-02</td>
-                <td data-f="diagnosis">Mild Hypertension &bull; <strong>Stage 1 BP</strong></td>
-                <td data-f="prescription">Amlodipine 5mg</td>
-                <td data-f="privacy"><span class="status-badge status-confidential">&#128274; Confidential</span></td>
-                <td class="row-actions">
-                    <button type="button" class="btn-status" onclick="viewRecordRow(this)">View</button>
-                    <button type="button" class="btn-edit" onclick="editRecordRow(this)">Edit</button>
-                </td>
-            </tr>
+            @foreach (var rec in Model.Records)
+            {
+                <tr data-id="@rec.ConsId"
+                    data-app-id="@rec.AppId"
+                    data-pt-id="@rec.PtId"
+                    data-doc-id="@rec.DocId"
+                    data-patient="@rec.PatientName"
+                    data-doctor="@rec.DoctorName"
+                    data-date="@rec.ConsDate.ToString("yyyy-MM-dd")"
+                    data-symptoms="@rec.ConsSymptoms"
+                    data-diagnosis="@rec.ConsDiagnosis"
+                    data-rx-full="@rec.ConsPrescription"
+                    data-cost="@rec.ConsTreatmentCosts.ToString("0.00")"
+                    data-confidential="@(rec.ConsIsConfidential ? "true" : "false")">
+                    <td>CONS-@rec.ConsId.ToString("D2")</td>
+                    <td data-f="patient"><strong>@rec.PatientName</strong> &bull; @rec.DoctorName</td>
+                    <td data-f="date">@rec.ConsDate.ToString("yyyy-MM-dd")</td>
+                    <td data-f="diagnosis">@rec.ConsSymptoms &bull; <strong>@rec.ConsDiagnosis</strong></td>
+                    <td data-f="prescription">@rec.ConsPrescription</td>
+                    <td data-f="privacy">
+                        @if (rec.ConsIsConfidential)
+                        {
+                            <span class="status-badge status-confidential">&#128274; Confidential</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge status-cancelled">Standard</span>
+                        }
+                    </td>
+                    <td class="row-actions">
+                        <button type="button" class="btn-status" onclick="viewRecordRow(this)">View</button>
+                        <button type="button" class="btn-edit" onclick="editRecordRow(this)">Edit</button>
+                    </td>
+                </tr>
+            }
         </tbody>
     </table>
 </section>
 
-<!-- 1. Consultation Record View Modal (CONS-01) -->
+<!-- 1. Consultation Record View Modal -->
 <div id="record-view-modal"
      class="modal"
      onclick="if (event.target === this) closeRecordViewModal()">
     <div class="modal-box sched-modal">
         <div class="sched-head">
             <div>
-                <span id="rec-view-badge" class="sched-pill">MEDICAL RECORD &bull; CONS-01</span>
-                <h3 id="rec-view-title">Consultation Record (CONS-01)</h3>
+                <span id="rec-view-badge" class="sched-pill">MEDICAL RECORD</span>
+                <h3 id="rec-view-title">Consultation Record</h3>
             </div>
             <button type="button" onclick="closeRecordViewModal()" aria-label="Close record details" class="sched-x">&times;</button>
         </div>
@@ -115,31 +114,31 @@
         <div class="sched-body">
             <div class="doc-profile-card">
                 <div>
-                    <div class="doc-profile-name" id="rec-view-patient">Juan San Carlos</div>
-                    <div style="font-size: .76rem; color: #64748b; margin-top: .15rem;" id="rec-view-meta">Attending: Dr. Mabanag &bull; 2026-12-03</div>
+                    <div class="doc-profile-name" id="rec-view-patient"></div>
+                    <div style="font-size: .76rem; color: #64748b; margin-top: .15rem;" id="rec-view-meta"></div>
                 </div>
                 <span id="rec-view-privacy" class="status-badge status-confidential">&#128274; Confidential</span>
             </div>
 
             <div class="doc-info-grid">
                 <div class="doc-info-box">
-                    <div class="doc-info-label">SYMPTOMS</div>
-                    <div class="doc-info-val" id="rec-view-symptoms">Fever &amp; Cough</div>
+                    <div class="doc-info-label">SYMPTOMS (ConsSymptoms)</div>
+                    <div class="doc-info-val" id="rec-view-symptoms"></div>
                 </div>
                 <div class="doc-info-box">
-                    <div class="doc-info-label">DIAGNOSIS</div>
-                    <div class="doc-info-val" id="rec-view-diagnosis">Viral URI</div>
+                    <div class="doc-info-label">DIAGNOSIS (ConsDiagnosis)</div>
+                    <div class="doc-info-val" id="rec-view-diagnosis"></div>
                 </div>
             </div>
 
             <div class="doc-info-grid" style="margin-bottom: 0;">
                 <div class="doc-info-box">
-                    <div class="doc-info-label">PRESCRIPTION</div>
-                    <div class="cons-rx-val" id="rec-view-rx">Paracetamol 500mg TID</div>
+                    <div class="doc-info-label">PRESCRIPTION (ConsPrescription)</div>
+                    <div class="cons-rx-val" id="rec-view-rx"></div>
                 </div>
                 <div class="cons-cost-box">
-                    <div class="doc-info-label">TREATMENT COST</div>
-                    <div class="cons-cost-val" id="rec-view-cost">&#8369;850.00</div>
+                    <div class="doc-info-label">TREATMENT COST (ConsTreatmentCosts)</div>
+                    <div class="cons-cost-val" id="rec-view-cost"></div>
                 </div>
             </div>
 
@@ -164,32 +163,55 @@
             <button type="button" onclick="closeRecordFormModal()" aria-label="Close record form" class="sched-x">&times;</button>
         </div>
 
-        <form id="record-form" onsubmit="saveConsultationRecord(event)" class="sched-body">
+        <form id="record-form"
+              asp-controller="ConsultationRecord"
+              asp-action="Create"
+              method="post"
+              onsubmit="return submitRecordForm(event)"
+              class="sched-body">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="rec-cons-id" name="ConsId" value="0" />
+
             <div class="sched-grid">
                 <div class="form-group">
-                    <label for="rec-patient">PATIENT</label>
-                    <input id="rec-patient" type="text" placeholder="e.g. Juan San Carlos" required />
+                    <label for="rec-app-id">APPOINTMENT (AppId)</label>
+                    <select id="rec-app-id" name="AppId" required>
+                        @foreach (var app in Model.Appointments)
+                        {
+                            <option value="@app.AppId">@app.Label</option>
+                        }
+                    </select>
                 </div>
 
                 <div class="form-group">
-                    <label for="rec-cost">TREATMENT COST (&#8369;)</label>
-                    <input id="rec-cost" type="number" step="0.01" placeholder="850.00" required />
+                    <label for="rec-date">CONSULTATION DATE (ConsDate)</label>
+                    <input id="rec-date" name="ConsDate" type="date" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="rec-cost">TREATMENT COST (ConsTreatmentCosts)</label>
+                    <input id="rec-cost" name="ConsTreatmentCosts" type="number" step="0.01" value="850.00" required />
                 </div>
             </div>
 
             <div class="form-group" style="margin-top: 1rem;">
-                <label for="rec-diagnosis">SYMPTOMS &amp; DIAGNOSIS</label>
-                <input id="rec-diagnosis" type="text" placeholder="e.g. Viral URI" required />
+                <label for="rec-symptoms">SYMPTOMS (ConsSymptoms)</label>
+                <input id="rec-symptoms" name="ConsSymptoms" type="text" placeholder="e.g. Fever & Cough" required />
             </div>
 
             <div class="form-group">
-                <label for="rec-prescription">PRESCRIPTION (CONS_PRESCRIPTION)</label>
-                <input id="rec-prescription" type="text" placeholder="e.g. Paracetamol 500mg TID" required />
+                <label for="rec-diagnosis">DIAGNOSIS (ConsDiagnosis)</label>
+                <input id="rec-diagnosis" name="ConsDiagnosis" type="text" placeholder="e.g. Viral URI" required />
+            </div>
+
+            <div class="form-group">
+                <label for="rec-prescription">PRESCRIPTION (ConsPrescription)</label>
+                <input id="rec-prescription" name="ConsPrescription" type="text" placeholder="e.g. Paracetamol 500mg TID" required />
             </div>
 
             <label class="confidential-check-card">
-                <input id="rec-confidential" type="checkbox" checked />
-                <span>Mark as Confidential Record (cons_is_confidential = true)</span>
+                <input id="rec-confidential" name="ConsIsConfidential" type="checkbox" value="true" checked />
+                <span>Mark as Confidential Record (ConsIsConfidential = true)</span>
             </label>
 
             <div class="sched-footer">
@@ -200,30 +222,41 @@
     </div>
 </div>
 
+@if (TempData["Success"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof window.showPopup === "function") {
+                window.showPopup("@TempData["Success"]", "success", "Saved");
+            }
+        });
+    </script>
+}
+
 <script>
     let activeRecordId = null;
 
     function getRowRecordData(tr) {
         return {
             id: tr.dataset.id,
+            appId: tr.dataset.appId,
             patient: tr.dataset.patient || "",
             doctor: tr.dataset.doctor || "Dr. Allen",
-            date: tr.querySelector('[data-f="date"]').textContent.trim(),
+            date: tr.dataset.date || "",
             symptoms: tr.dataset.symptoms || "",
             diagnosis: tr.dataset.diagnosis || "",
-            rxShort: tr.querySelector('[data-f="prescription"]').textContent.trim(),
-            rxFull: tr.dataset.rxFull || tr.querySelector('[data-f="prescription"]').textContent.trim(),
+            rxFull: tr.dataset.rxFull || "",
             cost: tr.dataset.cost || "850.00",
             isConfidential: tr.dataset.confidential === "true"
         };
     }
 
-    // 1. View Record Modal ("View" button)
     function viewRecordRow(btn) {
         const data = getRowRecordData(btn.closest("tr"));
+        const code = `CONS-${String(data.id).padStart(2, "0")}`;
 
-        document.getElementById("rec-view-badge").textContent = `MEDICAL RECORD • ${data.id}`;
-        document.getElementById("rec-view-title").textContent = `Consultation Record (${data.id})`;
+        document.getElementById("rec-view-badge").textContent = `MEDICAL RECORD • ${code}`;
+        document.getElementById("rec-view-title").textContent = `Consultation Record (${code})`;
         document.getElementById("rec-view-patient").textContent = data.patient;
         document.getElementById("rec-view-meta").textContent = `Attending: ${data.doctor} • ${data.date}`;
         document.getElementById("rec-view-symptoms").textContent = data.symptoms || "Clinical Assessment";
@@ -247,24 +280,36 @@
         document.getElementById("record-view-modal").classList.remove("show");
     }
 
-    // 2. Open New / Edit Record Form Modal
     function editRecordRow(btn) {
-        const data = getRowRecordData(btn.closest("tr"));
-        openRecordFormModal(data);
+        openRecordFormModal(getRowRecordData(btn.closest("tr")));
     }
 
     function openRecordFormModal(data = null) {
         const isEdit = Boolean(data && data.id);
         activeRecordId = isEdit ? data.id : null;
 
-        document.getElementById("rec-form-title").textContent =
-            isEdit ? `Edit Record (${data.id})` : "New Consultation Record";
+        const form = document.getElementById("record-form");
+        form.action = isEdit ? "/ConsultationRecord/Edit" : "/ConsultationRecord/Create";
 
-        document.getElementById("rec-patient").value = isEdit ? data.patient : "";
-        document.getElementById("rec-cost").value = isEdit ? data.cost : "850.00";
-        document.getElementById("rec-diagnosis").value = isEdit ? data.diagnosis : "";
-        document.getElementById("rec-prescription").value = isEdit ? data.rxFull : "";
-        document.getElementById("rec-confidential").checked = isEdit ? data.isConfidential : true;
+        document.getElementById("rec-cons-id").value = isEdit ? data.id : "0";
+        document.getElementById("rec-form-title").textContent =
+            isEdit ? `Edit Record (CONS-${String(data.id).padStart(2, "0")})` : "New Consultation Record";
+
+        if (isEdit) {
+            document.getElementById("rec-app-id").value = data.appId;
+            document.getElementById("rec-date").value = data.date || "";
+            document.getElementById("rec-cost").value = data.cost;
+            document.getElementById("rec-symptoms").value = data.symptoms;
+            document.getElementById("rec-diagnosis").value = data.diagnosis;
+            document.getElementById("rec-prescription").value = data.rxFull;
+            document.getElementById("rec-confidential").checked = data.isConfidential;
+        } else {
+            form.reset();
+            document.getElementById("rec-cons-id").value = "0";
+            document.getElementById("rec-date").value = new Date().toISOString().slice(0, 10);
+            document.getElementById("rec-cost").value = "850.00";
+            document.getElementById("rec-confidential").checked = true;
+        }
 
         document.getElementById("record-form-modal").classList.add("show");
     }
@@ -274,100 +319,24 @@
         document.getElementById("record-form-modal").classList.remove("show");
     }
 
-        // 3. Save New or Updated Consultation Record
-    async function saveConsultationRecord(event) {
+    async function submitRecordForm(event) {
         event.preventDefault();
-
-        const patient = document.getElementById("rec-patient").value.trim();
-        const costVal = parseFloat(document.getElementById("rec-cost").value || "0").toFixed(2);
-        const diagnosisInput = document.getElementById("rec-diagnosis").value.trim();
-        const rxInput = document.getElementById("rec-prescription").value.trim();
-        const isConfidential = document.getElementById("rec-confidential").checked;
-
+        const form = event.currentTarget;
         const isEdit = Boolean(activeRecordId);
 
-        // Ask for confirmation before saving.
-        const confirmed = await window.showConfirm(
-            isEdit
-                ? "Are you sure you want to save these consultation record changes?"
-                : "Are you sure you want to create this new consultation record?",
-            isEdit ? "Confirm Record Update" : "Confirm Record Creation"
-        );
+        const confirmed = typeof window.showConfirm === "function"
+            ? await window.showConfirm(
+                isEdit
+                    ? "Are you sure you want to save these consultation record changes?"
+                    : "Are you sure you want to create this new consultation record?",
+                isEdit ? "Confirm Record Update" : "Confirm Record Creation"
+            )
+            : confirm(isEdit ? "Save changes?" : "Create record?");
 
-        if (!confirmed) return;
-
-        const todayStr = new Date().toISOString().slice(0, 10);
-
-        const privacyHtml = isConfidential
-            ? '<span class="status-badge status-confidential">&#128274; Confidential</span>'
-            : '<span class="status-badge status-cancelled">Standard</span>';
-
-        const tbody = document.getElementById("crudBody");
-
-        let tr = activeRecordId
-            ? tbody.querySelector(`tr[data-id="${activeRecordId}"]`)
-            : null;
-
-        if (!tr) {
-            const nextNum = String(tbody.querySelectorAll("tr").length + 1).padStart(2, "0");
-            const newId = `CONS-${nextNum}`;
-
-            tr = document.createElement("tr");
-            tr.dataset.id = newId;
-            tr.dataset.doctor = "Dr. Allen";
-            tr.dataset.symptoms = "Clinical Assessment";
-
-            tr.innerHTML = `
-                <td>${newId}</td>
-                <td data-f="patient"><strong>${patient}</strong> &bull; Dr. Allen</td>
-                <td data-f="date">${todayStr}</td>
-                <td data-f="diagnosis">Clinical Assessment &bull; <strong>${diagnosisInput}</strong></td>
-                <td data-f="prescription">${rxInput}</td>
-                <td data-f="privacy">${privacyHtml}</td>
-                <td class="row-actions">
-                    <button type="button" class="btn-status" onclick="viewRecordRow(this)">View</button>
-                    <button type="button" class="btn-edit" onclick="editRecordRow(this)">Edit</button>
-                </td>
-            `;
-
-            tbody.appendChild(tr);
-        } else {
-            const doctor = tr.dataset.doctor || "Dr. Allen";
-            const symptoms = tr.dataset.symptoms || "Clinical Assessment";
-
-            tr.querySelector('[data-f="patient"]').innerHTML =
-                `<strong>${patient}</strong> &bull; ${doctor}`;
-
-            tr.querySelector('[data-f="diagnosis"]').innerHTML =
-                `${symptoms} &bull; <strong>${diagnosisInput}</strong>`;
-
-            tr.querySelector('[data-f="prescription"]').textContent = rxInput;
-            tr.querySelector('[data-f="privacy"]').innerHTML = privacyHtml;
+        if (confirmed) {
+            form.submit();
         }
-
-        tr.dataset.patient = patient;
-        tr.dataset.diagnosis = diagnosisInput;
-        tr.dataset.rxFull = rxInput;
-        tr.dataset.cost = costVal;
-        tr.dataset.confidential = isConfidential ? "true" : "false";
-
-        refreshRecordStats();
-        closeRecordFormModal();
-
-        // Display success popup.
-        window.showPopup(
-            isEdit
-                ? "Consultation record updated successfully!"
-                : "New consultation record created successfully!",
-            "success",
-            isEdit ? "Record Updated" : "Record Created"
-        );
-    }
-
-    function refreshRecordStats() {
-        const rows = Array.from(document.querySelectorAll("#crudBody tr"));
-        document.getElementById("statTotalRecords").textContent = rows.length;
-        document.getElementById("statConfidential").textContent = rows.filter(r => r.dataset.confidential === "true").length;
+        return false;
     }
 
     document.addEventListener("keydown", function (event) {

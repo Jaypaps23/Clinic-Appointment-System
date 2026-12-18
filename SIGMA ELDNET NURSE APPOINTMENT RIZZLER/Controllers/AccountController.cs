@@ -49,8 +49,8 @@ namespace SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers
             HttpContext.Session.SetString("FullName", staff != null ? $"{staff.StaffFname} {staff.StaffLname}" : account.Username);
             if (account.Role == "Admin")
             {
-               
-                return View("AdminMas/Admin");
+
+                return RedirectToAction("Index", "Admin");
             }
             else if (account.Role == "Doctor")
 

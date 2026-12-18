@@ -32,7 +32,7 @@
             </div>
         </div>
         <nav class="pill-nav">
-            <a asp-controller="Account" asp-action="Dashboard" class="@Cls("Dashboard")">
+            <a asp-controller="Admin" asp-action="Index" class="@Cls("Dashboard")">
                 <svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z" /></svg>
                 Dashboard
             </a>
@@ -52,7 +52,7 @@
                 <svg class="ico" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm7 1a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm-7 2c-3.33 0-6 1.67-6 3.75V20h12v-2.25C15 15.67 12.33 14 9 14Zm7 1c-.82 0-1.58.14-2.26.39A4.8 4.8 0 0 1 16.5 19.5V20H21v-1.75c0-1.8-2.24-3.25-5-3.25Z" /></svg>
                 Staff
             </a>
-            <a asp-controller="Account" asp-action="ConsultationRecords" class="@Cls("Records")">
+            <a asp-controller="ConsultationRecord" asp-action="Index" class="@Cls("Records")">
                 <svg class="ico" viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 1.5V8h4.5L14 3.5ZM8 12h8v1.5H8V12Zm0 4h8v1.5H8V16Z" /></svg>
                 Consultation
             </a>
