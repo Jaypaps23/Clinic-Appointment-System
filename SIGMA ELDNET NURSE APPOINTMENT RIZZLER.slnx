@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="SIGMA ELDNET NURSE APPOINTMENT RIZZLER/SIGMA ELDNET NURSE APPOINTMENT RIZZLER.csproj" />
+  <Project Path="NurseAppointment.Tests/NurseAppointment.Tests.csproj" />
+  <Project Path="TESTQ/PlaywrightTests.csproj" />
 </Solution>
