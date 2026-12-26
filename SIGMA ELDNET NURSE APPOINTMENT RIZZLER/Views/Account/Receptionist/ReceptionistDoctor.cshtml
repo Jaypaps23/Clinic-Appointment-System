@@ -1,0 +1,53 @@
+@model List<SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers.ReceptionistDoctorRowVm>
+@{
+    var docs = Model ?? new List<SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers.ReceptionistDoctorRowVm>();
+    Layout = "~/Views/Account/Receptionist/_ReceptionistLayout.cshtml";
+    ViewData["Title"] = "Doctor Schedules";
+    ViewData["Subtitle"] = "Active Clinic Physicians & Contact Directory";
+    ViewData["Active"] = "Doctors";
+}
+
+<div class="page-heading">
+    <div class="hero-left">
+        <h2>Doctors &amp; Availability</h2>
+        <p>Check physician duty statuses and specializations before booking.</p>
+    </div>
+    <input type="search" class="search-hero-input" id="docSearch" placeholder="Search doctor or specialty..." />
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Clinic Doctors (@docs.Count)</h2>
+        <a asp-controller="Receptionist" asp-action="Appointments" class="btn-primary">+ Book Appointment</a>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Doctor</th>
+                <th>Specialization</th>
+                <th>Contact</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="docBody">
+            @foreach (var d in docs)
+            {
+                <tr>
+                    <td><strong>@d.DoctorName</strong></td>
+                    <td>@d.DocSpec</td>
+                    <td>@d.Contact</td>
+                    <td><span class="status-badge">@(d.IsActive ? "Available" : "Inactive")</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+<script>
+    document.getElementById("docSearch")?.addEventListener("input", function () {
+        const q = this.value.toLowerCase();
+        document.querySelectorAll("#docBody tr").forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+        });
+    });
+</script>

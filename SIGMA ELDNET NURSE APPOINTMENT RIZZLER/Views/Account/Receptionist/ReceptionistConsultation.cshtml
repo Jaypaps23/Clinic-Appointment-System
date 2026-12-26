@@ -1,0 +1,27 @@
+@model List<SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers.ReceptionistConsultationRowVm>
+@{
+    var rows = Model ?? new List<SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers.ReceptionistConsultationRowVm>();
+    Layout = "~/Views/Account/Receptionist/_ReceptionistLayout.cshtml";
+    ViewData["Title"] = "Consultation Logs";
+    ViewData["Active"] = "Consultation";
+}
+
+<section class="panel">
+    <div class="panel-header"><h2>Completed Consultation Logs (@rows.Count)</h2></div>
+    <table>
+        <thead><tr><th>Record ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Summary</th><th>Cost</th></tr></thead>
+        <tbody>
+            @foreach (var r in rows)
+            {
+                <tr>
+                    <td>CONS-@r.ConsId.ToString("D2")</td>
+                    <td><strong>@r.PatientName</strong></td>
+                    <td>@r.DoctorName</td>
+                    <td>@r.ConsDate.ToString("yyyy-MM-dd")</td>
+                    <td>@r.Summary</td>
+                    <td><strong>&#8369;@r.TreatmentCost.ToString("N2")</strong></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

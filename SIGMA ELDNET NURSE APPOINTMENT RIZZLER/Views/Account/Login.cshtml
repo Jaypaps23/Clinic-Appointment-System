@@ -1,144 +1,68 @@
-﻿@model SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Models.LoginViewModel
-
-<style>
-    :root {
-        --dark-azure: #0d3858;
-        --gray: #646060;
-        --yellow: #ffde59;
-        --black: #000000;
-    }
-
-    body {
-        background-image: linear-gradient(rgba(13, 56, 88, 0.55), rgba(13, 56, 88, 0.55));
-        background-color: #f4f6f8;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        color: var(--black);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
-        margin: 0;
-    }
-
-    .login-card {
-        background-color: #ffffff;
-        border-top: 6px solid var(--dark-azure);
-        border-radius: 10px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-        padding: 2.5rem 2rem;
-        width: 100%;
-        max-width: 400px;
-    }
-
-    .brand-header {
-        text-align: center;
-        margin-bottom: 1.5rem;
-    }
-
-    .brand-title {
-        font-size: 1.4rem;
-        font-weight: 800;
-        color: var(--gray);
-        margin: 0;
-        text-transform: uppercase;
-        line-height: 1.2;
-    }
-
-    .brand-highlight {
-        display: block;
-        color: var(--yellow);
-        background-color: var(--dark-azure);
-        padding: 4px 10px;
-        border-radius: 4px;
-        margin-top: 6px;
-        letter-spacing: 1px;
-    }
-
-    .tagline {
-        font-size: 0.75rem;
-        font-weight: 700;
-        color: var(--dark-azure);
-        letter-spacing: 3px;
-        margin-top: 10px;
-        text-transform: uppercase;
-    }
-
-    .form-group {
-        margin-bottom: 1.25rem;
-    }
-
-        .form-group label {
-            display: block;
-            font-weight: 700;
-            color: var(--gray);
-            margin-bottom: 0.4rem;
-            font-size: 0.9rem;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 0.7rem 0.85rem;
-            border: 2px solid var(--gray);
-            border-radius: 6px;
-            font-size: 1rem;
-            color: var(--black);
-            box-sizing: border-box;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-
-            .form-group input:focus {
-                outline: none;
-                border-color: var(--dark-azure);
-                box-shadow: 0 0 0 3px rgba(13, 56, 88, 0.15);
-            }
-
-    .btn-login {
-        width: 100%;
-        padding: 0.8rem;
-        background-color: var(--dark-azure);
-        color: var(--yellow);
-        border: none;
-        border-radius: 6px;
-        font-size: 1rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-        cursor: pointer;
-        transition: background-color 0.2s, transform 0.1s;
-    }
-
-        .btn-login:hover {
-            background-color: #09273e;
-        }
-
-        .btn-login:active {
-            transform: scale(0.99);
-        }
-</style>
-@{
+﻿@{
     Layout = null;
 }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="~/css/LoginStyle.css">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Log in - CliniCare</title>
+</head>
+<body>
+    <div class="login-stage" id="top">
+        <div class="login-card">
+            <h2>Welcome to CliniCare!</h2>
 
+            
+            <div asp-validation-summary="ModelOnly" class="login-error"></div>
+            @if (ViewBag.Error != null)
+            {
+                <div class="login-error">@ViewBag.Error</div>
+            }
 
+            
+            <form method="post" asp-controller="Account" asp-action="Login" id="loginForm" novalidate>
+                <div class="field">
+                    <div class="input-row">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
+                        <span class="sep"></span>
+                        <input type="text" name="Username" placeholder="Email" autocomplete="username" required />
+                    </div>
+                </div>
+                <div class="field">
+                    <div class="input-row">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="16.5" r="3.5" /><path d="M10 14l8-8M15 9l2 2M17.5 6.5l2 2" /></svg>
+                        <span class="sep"></span>
+                        <input type="password" name="PasswordHash" placeholder="Password" autocomplete="current-password" required />
+                    </div>
+                </div>
 
-<div class="login-card">
-    <div class="brand-header">
-        <h2 class="brand-title">
-            Clinic Appointment
-            <span class="brand-highlight">Shenanigans</span>
-        </h2>
-        <div class="tagline">Safe &bull; Stable &bull; Official</div>
+                <div class="options">
+                    <label><input type="checkbox" name="RememberMe" value="true" /> Remember me</label>
+                    <a href="#">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M10 17l5-5-5-5M15 12H3" /></svg>
+                    LOG IN
+                </button>
+            </form>
+        </div>
+
+        <div class="login-brand">
+            <svg viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M42 8h24a6 6 0 0 1 6 6v22h22a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H72v22a6 6 0 0 1-6 6H42a6 6 0 0 1-6-6V84H14a6 6 0 0 1-6-6V42a6 6 0 0 1 6-6h22V14a6 6 0 0 1 6-6z" stroke="#4fb3ff" stroke-width="6" />
+                <rect x="30" y="38" width="48" height="42" rx="6" fill="#fff" />
+                <rect x="30" y="38" width="48" height="10" rx="5" fill="#4fb3ff" />
+                <g fill="#0a84c6"><rect x="38" y="56" width="6" height="6" rx="1" /><rect x="51" y="56" width="6" height="6" rx="1" /><rect x="64" y="56" width="6" height="6" rx="1" /><rect x="38" y="67" width="6" height="6" rx="1" /><rect x="51" y="67" width="6" height="6" rx="1" /><rect x="64" y="67" width="6" height="6" rx="1" /></g>
+                <path d="M78 34l9 9 18-22" stroke="#fff" stroke-width="7" />
+            </svg>
+            <h1>Clini<b>Care</b></h1>
+            <p>CLINIC APPOINTMENTS</p>
+        </div>
     </div>
 
-    <form asp-action="Login" method="post">
-        <div class="form-group">
-            <label asp-for="Username"></label>
-            <input asp-for="Username" placeholder="Enter your username" />
-        </div>
-        <div class="form-group">
-            <label asp-for="Password"></label>
-            <input asp-for="Password" type="password" placeholder="Enter your password" />
-        </div>
-        <button type="submit" class="btn-login">Log In</button>
-    </form>
-</div>
+    
+</body>
+</html>

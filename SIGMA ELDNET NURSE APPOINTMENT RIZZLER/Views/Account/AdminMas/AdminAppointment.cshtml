@@ -1,46 +1,366 @@
-﻿@{
-    Layout = "AdminMas/_AdminLayout";
+﻿@model SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers.AppointmentPageVm
+@{
+    Layout = "~/Views/Account/AdminMas/_AdminLayout.cshtml";
     ViewData["Title"] = "Appointments";
+    ViewData["Subtitle"] = "Appointments Management • Scheduling & Tracking";
     ViewData["Active"] = "Appointment";
 }
 
 <div class="page-heading">
-    <h2>Appointments</h2>
-    <p>Manage clinic appointments</p>
+    <div class="hero-left">
+        <h2>Appointments Management</h2>
+        <p>Schedule visits, assign nurses, and update booking statuses (Pending, Approved, Scheduled, Completed, Cancelled).</p>
+        <button type="button" class="btn-primary" onclick="openAppointmentModal()">+ New Appointment</button>
+    </div>
+    <div class="hero-right">
+        <div class="glass glass-big">
+            <span>Total Scheduled Logs</span>
+            <strong id="totalBookingsCount">@Model.TotalCount Bookings</strong>
+            <small>All linked to active doctors</small>
+        </div>
+    </div>
 </div>
+
+<section class="stat-row">
+    <div class="stat-tile">
+        <div>
+            <div class="label">Pending</div>
+            <div class="num" id="statPending">@Model.PendingCount</div>
+            <div class="sub">Requires Review</div>
+        </div>
+        <div class="stat-ico amber"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M12 8v8M8 12h8" /></svg></div>
+    </div>
+    <div class="stat-tile">
+        <div>
+            <div class="label">Approved</div>
+            <div class="num" id="statApproved">@Model.ApprovedCount</div>
+            <div class="sub">Scheduled Visits</div>
+        </div>
+        <div class="stat-ico teal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3" /><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4" /></svg></div>
+    </div>
+    <div class="stat-tile">
+        <div>
+            <div class="label">Completed</div>
+            <div class="num" id="statCompleted">@Model.CompletedCount</div>
+            <div class="sub">Fulfilled Consultations</div>
+        </div>
+        <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h4" /></svg></div>
+    </div>
+</section>
 
 <section class="panel">
     <div class="panel-header">
-        <h2>Appointments List</h2>
+        <h2>All Clinic Appointments</h2>
         <div class="panel-tools">
-            <input type="search" class="search-box" placeholder="Search..." />
-            <button type="button" class="btn-action" data-open>+ Add Appointment</button>
+            <button type="button" class="filter-pill active" data-filter="all" id="pillAll">All (@Model.TotalCount)</button>
+            <button type="button" class="filter-pill" data-filter="pending">Pending</button>
+            <button type="button" class="filter-pill" data-filter="approved">Approved</button>
+            <button type="button" class="filter-pill" data-filter="scheduled">Scheduled</button>
+            <button type="button" class="filter-pill" data-filter="completed">Completed</button>
+            <button type="button" class="filter-pill" data-filter="cancelled">Cancelled</button>
         </div>
     </div>
     <table>
-        <thead><tr><th>Patient Name</th><th>Assigned Nurse</th><th>Doctor</th><th>Schedule</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead>
+            <tr>
+                <th>App ID</th>
+                <th>Patient</th>
+                <th>Assigned Nurse</th>
+                <th>Doctor</th>
+                <th>Date &amp; Time</th>
+                <th>Reason for Consultation</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
         <tbody id="crudBody">
-            <tr><td data-f="patient">lexi lore</td><td data-f="nurse">—</td><td data-f="doctor">Dr. Allen</td><td data-f="schedule">2026-12-02</td><td data-f="status"><span class="status-badge status-pending">Pending</span></td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
-            <tr><td data-f="patient">ivana alawi</td><td data-f="nurse">—</td><td data-f="doctor">Dr. Manubag</td><td data-f="schedule">2026-12-02</td><td data-f="status"><span class="status-badge status-approved">Approved</span></td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
-            <tr><td data-f="patient">juan carlos</td><td data-f="nurse">—</td><td data-f="doctor">Dr. Mabanag</td><td data-f="schedule">2026-12-03</td><td data-f="status"><span class="status-badge status-completed">Completed</span></td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
-            <tr><td data-f="patient">gattouz</td><td data-f="nurse">—</td><td data-f="doctor">Dr. Oten</td><td data-f="schedule">2026-12-04</td><td data-f="status"><span class="status-badge status-cancelled">Cancelled</span></td><td class="row-actions"><button type="button" class="btn-edit">Edit</button> <button type="button" class="btn-delete">Delete</button></td></tr>
+            @foreach (var app in Model.Appointments)
+            {
+                var statusKey = (app.AppStatus ?? "Pending").ToLowerInvariant();
+                <tr data-filter="@statusKey"
+                    data-id="@app.AppId"
+                    data-pt-id="@app.PtId"
+                    data-doc-id="@app.DocId"
+                    data-staff-id="@app.StaffId"
+                    data-date="@app.AppDate.ToString("yyyy-MM-dd")"
+                    data-time="@app.AppTime.ToString(@"hh\:mm")"
+                    data-reason="@app.AppReason"
+                    data-status="@app.AppStatus">
+                    <td>APP-@app.AppId.ToString("D2")</td>
+                    <td data-f="patient"><strong>@app.PatientName</strong></td>
+                    <td data-f="nurse">@app.NurseName</td>
+                    <td data-f="doctor">@app.DoctorName</td>
+                    <td data-f="schedule">@app.AppDate.ToString("yyyy-MM-dd") &bull; @app.AppTime.ToString(@"hh\:mm")</td>
+                    <td data-f="reason">@app.AppReason</td>
+                    <td data-f="status"><span class="status-badge status-@statusKey">@app.AppStatus</span></td>
+                    <td class="row-actions">
+                        <button type="button" class="btn-row-view" onclick="editRowModal(this)">View</button>
+                        @if (statusKey == "pending" || statusKey == "approved" || statusKey == "scheduled")
+                        {
+                            <button type="button" class="btn-row-cancel" onclick="cancelRowBooking(this)">Cancel</button>
+                        }
+                    </td>
+                </tr>
+            }
         </tbody>
     </table>
 </section>
 
-<div class="modal" data-title="Appointment">
-    <div class="modal-box">
-        <h3></h3>
-        <form class="crud-form">
-            <div class="form-group"><label>Patient Name</label><input type="text" name="patient" required /></div>
-            <div class="form-group"><label>Assigned Nurse</label><input type="text" name="nurse" required /></div>
-            <div class="form-group"><label>Doctor</label><input type="text" name="doctor" required /></div>
-            <div class="form-group"><label>Schedule</label><input type="date" name="schedule" required /></div>
-            <div class="form-group"><label>Status</label><select name="status" required><option>Pending</option><option>Approved</option><option>Completed</option><option>Cancelled</option></select></div>
-            <div class="modal-actions">
-                <button type="button" class="btn-cancel" data-close>Cancel</button>
-                <button type="submit" class="btn-action">Save</button>
+<!-- Appointment Modal (Create & Edit) -->
+<div id="appointment-modal"
+     class="modal"
+     onclick="if (event.target === this) closeAppointmentModal()">
+    <div class="modal-box sched-modal">
+        <div class="sched-head">
+            <div>
+                <span id="appointment-modal-badge" class="sched-pill">CLINIC SCHEDULING</span>
+                <h3 id="appointment-modal-title">New Clinic Appointment</h3>
+            </div>
+            <button type="button" onclick="closeAppointmentModal()" aria-label="Close appointment modal" class="sched-x">&times;</button>
+        </div>
+
+        <form id="appointment-form"
+              asp-controller="Appointment"
+              asp-action="Create"
+              method="post"
+              onsubmit="return submitAppointmentForm(event)"
+              class="sched-body">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="appointment-id" name="AppId" value="0" />
+
+            <div class="sched-grid">
+                <div class="form-group">
+                    <label for="appointment-patient">PATIENT (PtId)</label>
+                    <select id="appointment-patient" name="PtId" required>
+                        @foreach (var p in Model.Patients)
+                        {
+                            <option value="@p.pt_id">@p.pt_fname @p.pt_lname (#@p.pt_id)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="appointment-doctor">ATTENDING DOCTOR (DocId)</label>
+                    <select id="appointment-doctor" name="DocId" required>
+                        @foreach (var d in Model.Doctors)
+                        {
+                            <option value="@d.DocId">@d.Label</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="appointment-nurse">ASSIGNED NURSE / STAFF (StaffId)</label>
+                    <select id="appointment-nurse" name="StaffId" required>
+                        @foreach (var n in Model.Nurses)
+                        {
+                            <option value="@n.StaffId">@n.Label</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="appointment-status">BOOKING STATUS (AppStatus)</label>
+                    <select id="appointment-status" name="AppStatus">
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Scheduled">Scheduled</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="appointment-date">VISIT DATE (AppDate)</label>
+                    <input id="appointment-date" name="AppDate" type="date" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="appointment-time">TIME SLOT (AppTime)</label>
+                    <input id="appointment-time" name="AppTime" type="time" required />
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+                <label for="appointment-reason">REASON FOR CONSULTATION (AppReason)</label>
+                <input id="appointment-reason" name="AppReason" type="text" placeholder="e.g. General Checkup" required />
+            </div>
+
+            <div class="sched-footer">
+                <button type="button" onclick="closeAppointmentModal()" class="btn-modal-close">Close</button>
+                <button id="appointment-save-button" type="submit" class="btn-action">Create Appointment</button>
             </div>
         </form>
     </div>
 </div>
+
+<!-- Soft Cancellation Modal (SRS Section 5.2) -->
+<div id="cancel-modal"
+     class="modal"
+     onclick="if (event.target === this) closeCancelModal()">
+    <div class="modal-box sched-modal">
+        <div class="sched-head cancel-head">
+            <div>
+                <span class="sched-pill">SRS SECTION 5.2 &bull; SOFT CANCELLATION</span>
+                <h3 id="cancel-modal-title">Cancel Booking</h3>
+            </div>
+            <button type="button" onclick="closeCancelModal()" aria-label="Close cancel modal" class="sched-x">&times;</button>
+        </div>
+
+        <form id="cancel-form"
+              asp-controller="Appointment"
+              asp-action="Cancel"
+              method="post"
+              class="sched-body">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="cancel-app-id" name="id" />
+
+            <div class="cancel-alert" id="cancel-alert-text"></div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="cancel-note">CANCELLATION NOTE</label>
+                <input id="cancel-note" name="cancelNote" type="text" placeholder="e.g. Cancelled at patient or clinic request" />
+            </div>
+
+            <div class="sched-footer">
+                <button type="button" onclick="closeCancelModal()" class="btn-modal-close">Close</button>
+                <button type="submit" class="btn-danger-solid">Confirm Cancellation</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div id="appointmentSuccessOverlay" class="logout-confirm-overlay show">
+        <div class="logout-confirm-box">
+            <div class="logout-confirm-icon" style="color: #16a34a;">✓</div>
+            <h3>Success!</h3>
+            <p>@TempData["Success"]</p>
+            <div class="logout-confirm-actions">
+                <button type="button" onclick="document.getElementById('appointmentSuccessOverlay').classList.remove('show')">OK</button>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+    let activeAppointmentId = null;
+
+    function openAppointmentModal(data = null) {
+        const isEdit = Boolean(data && data.id);
+        activeAppointmentId = isEdit ? data.id : null;
+
+        const form = document.getElementById("appointment-form");
+        form.action = isEdit ? "/Appointment/Edit" : "/Appointment/Create";
+
+        document.getElementById("appointment-id").value = isEdit ? data.id : "0";
+        document.getElementById("appointment-modal-badge").textContent =
+            isEdit ? `VIEW & MANAGE BOOKING • APP-${String(data.id).padStart(2, "0")}` : "CLINIC SCHEDULING";
+        document.getElementById("appointment-modal-title").textContent =
+            isEdit ? `Booking Details & Approval (APP-${String(data.id).padStart(2, "0")})` : "New Clinic Appointment";
+
+        if (isEdit) {
+            document.getElementById("appointment-patient").value = data.ptId;
+            document.getElementById("appointment-doctor").value = data.docId;
+            document.getElementById("appointment-nurse").value = data.staffId;
+            document.getElementById("appointment-status").value = data.status || "Pending";
+            document.getElementById("appointment-date").value = data.date || "";
+            document.getElementById("appointment-time").value = data.time || "";
+            document.getElementById("appointment-reason").value = data.reason || "";
+        } else {
+            form.reset();
+            document.getElementById("appointment-id").value = "0";
+            document.getElementById("appointment-status").value = "Pending";
+        }
+
+        document.getElementById("appointment-save-button").textContent =
+            isEdit ? "Save Booking Changes" : "Create Appointment";
+
+        document.getElementById("appointment-modal").classList.add("show");
+    }
+
+    function editRowModal(btn) {
+        const tr = btn.closest("tr");
+        openAppointmentModal({
+            id: tr.dataset.id,
+            ptId: tr.dataset.ptId,
+            docId: tr.dataset.docId,
+            staffId: tr.dataset.staffId,
+            date: tr.dataset.date,
+            time: tr.dataset.time,
+            reason: tr.dataset.reason,
+            status: tr.dataset.status
+        });
+    }
+
+    function closeAppointmentModal() {
+        activeAppointmentId = null;
+        document.getElementById("appointment-modal").classList.remove("show");
+    }
+
+    function cancelRowBooking(btn) {
+        const tr = btn.closest("tr");
+        const appId = tr.dataset.id;
+        const patient = tr.querySelector('[data-f="patient"]').textContent.trim();
+        const schedule = tr.querySelector('[data-f="schedule"]').textContent.trim();
+
+        document.getElementById("cancel-app-id").value = appId;
+        document.getElementById("cancel-modal-title").textContent = `Cancel Booking (APP-${String(appId).padStart(2, "0")})`;
+        document.getElementById("cancel-alert-text").innerHTML =
+            `Are you sure you want to cancel appointment <strong>APP-${String(appId).padStart(2, "0")}</strong> for <strong>${patient}</strong> (${schedule})? Per SRS 5.2, the status will update to <strong>Cancelled</strong> without hard deletion.`;
+        document.getElementById("cancel-note").value = "";
+
+        document.getElementById("cancel-modal").classList.add("show");
+    }
+
+    function closeCancelModal() {
+        document.getElementById("cancel-modal").classList.remove("show");
+    }
+
+    function submitAppointmentForm(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const isEdit = Boolean(activeAppointmentId);
+        const msg = isEdit
+            ? "Are you sure you want to save these appointment changes?"
+            : "Are you sure you want to create this appointment?";
+
+        if (typeof window.showConfirm === "function") {
+            window.showConfirm(msg, isEdit ? "Confirm Changes" : "Confirm Appointment")
+                .then(confirmed => { if (confirmed) form.submit(); });
+        } else {
+            form.submit();
+        }
+        return false;
+    }
+
+    function applyActiveFilter() {
+        const activePill = document.querySelector(".filter-pill.active");
+        const filter = activePill ? activePill.dataset.filter : "all";
+        document.querySelectorAll("#crudBody tr").forEach(row => {
+            row.style.display = (filter === "all" || row.dataset.filter === filter) ? "" : "none";
+        });
+    }
+
+    document.querySelectorAll(".filter-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+            document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+            pill.classList.add("active");
+            applyActiveFilter();
+        });
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeAppointmentModal();
+            closeCancelModal();
+        }
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+        if (new URLSearchParams(window.location.search).get("openCreate") === "true") {
+            openAppointmentModal();
+        }
+    });
+</script>

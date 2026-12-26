@@ -1,0 +1,84 @@
+@model SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers.ReceptionistDashboardVm
+@{
+    var vm = Model ?? new SIGMA_ELDNET_NURSE_APPOINTMENT_RIZZLER.Controllers.ReceptionistDashboardVm();
+    Layout = "~/Views/Account/Receptionist/_ReceptionistLayout.cshtml";
+    ViewData["Title"] = "Front Desk";
+    ViewData["Subtitle"] = "Front-Desk Overview • Check-Ins, Booking Queue & Nurse Dispatch";
+    ViewData["Active"] = "Dashboard";
+}
+
+<div class="page-heading">
+    <div class="hero-left">
+        <span class="hero-pill">RECEPTIONIST WORKSPACE</span>
+        <h2>Front-Desk Operations &amp; Check-In</h2>
+        <p>Review incoming patient booking requests, register walk-in patients, and assign on-duty nurses and doctors.</p>
+        <div class="hero-actions">
+            <a asp-controller="Receptionist" asp-action="Patients" class="btn-primary">+ Register Walk-In Patient</a>
+            <a asp-controller="Receptionist" asp-action="Appointments" class="btn-blue">+ Book Appointment</a>
+        </div>
+    </div>
+    <div class="hero-right">
+        <div class="glass-big">
+            <span>Incoming Requests Awaiting Action:</span>
+            <strong>@vm.IncomingCount Bookings</strong>
+        </div>
+    </div>
+</div>
+
+<section class="stat-row">
+    <div class="stat-tile"><div><div class="label">INCOMING REQUESTS</div><div class="num">@vm.IncomingCount</div><div class="sub">Pending Front-Desk Approval</div></div></div>
+    <div class="stat-tile"><div><div class="label">CHECKED-IN TODAY</div><div class="num">@vm.CheckedInTodayCount</div><div class="sub">Approved &amp; Walk-In Patients</div></div></div>
+    <div class="stat-tile"><div><div class="label">AVAILABLE DOCTORS</div><div class="num">@vm.AvailableDoctorsCount</div><div class="sub">Active Clinic Schedules</div></div></div>
+</section>
+
+<section class="dash-bottom">
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Appointment Check-In &amp; Approval Queue</h2>
+            <a asp-controller="Receptionist" asp-action="Appointments" class="btn-outline-sm">Full Queue</a>
+        </div>
+        <table>
+            <thead><tr><th>Patient</th><th>Doctor &amp; Time</th><th>Assigned Nurse</th><th>Status</th><th>Front-Desk Actions</th></tr></thead>
+            <tbody>
+                @foreach (var item in vm.Queue)
+                {
+                    <tr>
+                        <td><strong>@item.PatientName</strong><br /><small style="color:#64748b;">PT-@item.PtId.ToString("D3") &bull; @item.AppReason</small></td>
+                        <td>@item.DoctorName &bull; @item.AppTime.ToString(@"hh\:mm")</td>
+                        <td>@(string.IsNullOrWhiteSpace(item.NurseName) ? "Unassigned" : item.NurseName)</td>
+                        <td><span class="status-badge">@item.AppStatus</span></td>
+                        <td class="row-actions">
+                            <form asp-controller="Receptionist" asp-action="UpdateAppointment" method="post" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="BookingId" value="@item.AppId" />
+                                <input type="hidden" name="DocId" value="@item.DocId" />
+                                <input type="hidden" name="StaffId" value="@item.StaffId" />
+                                <input type="hidden" name="AppointmentDate" value="@item.AppDate.ToString("yyyy-MM-dd")" />
+                                <input type="hidden" name="AppointmentTime" value="@item.AppTime.ToString(@"hh\:mm")" />
+                                <input type="hidden" name="Reason" value="@item.AppReason" />
+                                <input type="hidden" name="Status" value="Approved" />
+                                <input type="hidden" name="ReturnTo" value="Dashboard" />
+                                <button type="submit" class="btn-green-sm">Approve</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header"><h2>Doctors On Duty Today</h2></div>
+        <div class="panel-body">
+            <div class="doc-duty-list">
+                @foreach (var d in vm.Doctors)
+                {
+                    <div class="doc-duty-item">
+                        <strong>@d.DoctorName</strong>
+                        <span class="status-badge">@(d.IsActive ? "Available" : "Inactive")</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
